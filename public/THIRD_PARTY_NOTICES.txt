@@ -37,3 +37,7 @@ DM Sans and Manrope fonts are locally bundled under /fonts/, under SIL Open Font
 
 Pyodide 314.0.7 / CPython 3.14.2
 The Python workspace bundles the unchanged official core distribution. Pyodide uses MPL-2.0; CPython and bundled runtime components retain their respective upstream licenses. See /python/NOTICE.txt, /python/LICENSE-PYODIDE.txt and the other LICENSE files in /python/. Exact release, source commit, upstream source URLs and SHA-256 identities are included in /python/upstream-release.json and /python/runtime-manifest.json. DUETBlox's separate integration is AGPL-3.0-only.
+
+Version 0.9 (Python Blocks) additions:
+Blockly 13.5.0: Google LLC and Raspberry Pi Foundation, Apache-2.0. https://github.com/RaspberryPiFoundation/blockly
+Python Blocks uses Blockly's core editor, built-in blocks, Python generator, English and Hindi messages, and unchanged interface images served from /pyblocks/media/ (see /pyblocks/media/NOTICE.txt). The DUETBlox turtle module, turtle blocks, Hinglish wording, activities, checker and drawing renderer are original DUETBlox code under AGPL-3.0-only. Python Blocks runs on the same pinned Pyodide runtime as the Python workspace and does not load a turtle library from elsewhere.
