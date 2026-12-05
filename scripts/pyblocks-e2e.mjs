@@ -213,6 +213,29 @@ try {
     check(`${name} has no console errors`, tabSeen.problems.length === 0, tabSeen.problems.slice(0, 3).join(' | '));
     await context.close();
   }
+  // ---------------------------------------------------------------- offline (production build only)
+  const swResponse = await fetch(new URL('sw.js', BASE)).catch(() => null);
+  if (swResponse?.ok && /javascript/.test(swResponse.headers.get('content-type') || '')) {
+    const context = await browser.newContext({viewport: {width: 1366, height: 860}});
+    const off = await context.newPage();
+    const offSeen = watch(off, 'offline');
+    await off.goto(BASE, {waitUntil: 'networkidle'});
+    await off.locator('nav button[title="Offline"]').click();
+    await off.locator('button', {hasText: 'Make available offline'}).click();
+    await off.waitForFunction(() => /Your offline pack is ready/.test(document.body.innerText), null, {timeout: 180000});
+    await off.locator('.offline-mode input[type="checkbox"]').click();
+    await off.waitForFunction(() => document.querySelector('.offline-mode input[type="checkbox"]')?.checked, null, {timeout: 20000});
+    await context.setOffline(true);
+    await off.reload({waitUntil: 'load'});
+    await openStudio(off);
+    await openActivity(off, 'hexagon');
+    await loadSolution(off);
+    const offlineOutcome = await runAndWait(off);
+    check('offline (prepared pack, network off): Python Blocks loads, runs and checks', offlineOutcome.pass);
+    await off.screenshot({path: path.join(SHOTS, 'desktop-offline-hexagon.png')});
+    check('offline run has no console errors', offSeen.problems.length === 0, offSeen.problems.slice(0, 3).join(' | '));
+    await context.close();
+  } else console.log('SKIP offline check: this server has no service worker (run the full production build).');
 } catch (error) {
   check('test script finished without an exception', false, error.stack?.split('\n').slice(0, 3).join(' '));
 } finally {

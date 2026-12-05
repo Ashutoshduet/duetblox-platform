@@ -123,7 +123,7 @@ export function comparePictures(userItems, targetItems, options = {}) {
   for (const {mode, anchored} of candidates) {
     const moved = anchored ? user : transformed(user, userInfo, targetInfo, mode);
     let userHits = 0, userTotal = 0, targetHits = 0, colourHits = 0;
-    const missing = [], extra = [], groups = new Map();
+    const missing = [], extra = [], wrongColour = [], groups = new Map();
     for (let i = 0; i < moved.length; i++) {
       if (moved[i]) {
         userTotal++;
@@ -136,7 +136,7 @@ export function comparePictures(userItems, targetItems, options = {}) {
         if (nearby(moved, i, tolerance, () => true)) {
           targetHits++;
           if (nearby(moved, i, tolerance, value => colourClose(value, target[i]))) {colourHits++; group.hits++;}
-          else if (options.colours) missing.push(i);
+          else if (options.colours) wrongColour.push(i);
         } else missing.push(i);
       }
     }
@@ -144,14 +144,42 @@ export function comparePictures(userItems, targetItems, options = {}) {
     // (eyes, a flame, dots) count even when a big filled area dominates the picture.
     let weakest = 1;
     for (const group of groups.values()) if (group.total >= 3) weakest = Math.min(weakest, group.hits / group.total);
-    const result = {mode, anchored, precision: userTotal ? userHits / userTotal : 0, recall: targetHits / targetInfo.count, colour: targetHits ? colourHits / targetHits : 0, weakest, missing, extra};
+    const result = {mode, anchored, precision: userTotal ? userHits / userTotal : 0, recall: targetHits / targetInfo.count, colour: targetHits ? colourHits / targetHits : 0, weakest, missing, extra, wrongColour};
     result.score = Math.min(result.precision, result.recall, options.colours ? result.weakest : 1);
     if (!best || result.score > best.score + 0.01) best = result;
   }
-  const colourOk = !options.colours || (best.colour >= (options.colourThreshold ?? 0.85) && best.weakest >= (options.detailThreshold ?? 0.75));
+  // A whole missing, extra or wrongly coloured part (an eye, a petal, a stray
+  // line) fails the check even when it is small compared with the full picture.
+  const partLimit = options.partLimit ?? 14;
+  const colourOk = !options.colours || (best.colour >= (options.colourThreshold ?? 0.85) && best.weakest >= (options.detailThreshold ?? 0.75) && largestCluster(best.wrongColour) <= partLimit);
+  const largestMissing = largestCluster(best.missing), largestExtra = largestCluster(best.extra);
+  const partsOk = largestMissing <= partLimit && largestExtra <= partLimit;
   const shift = best.anchored ? {x: 0, y: 0} : {x: (targetInfo.cx - userInfo.cx) * CELL, y: (userInfo.cy - targetInfo.cy) * CELL};
-  return {pass: best.precision >= threshold && best.recall >= threshold && colourOk, colourOk, precision: best.precision, recall: best.recall, colour: best.colour,
-    mode: best.mode, shift, missing: toPoints(best.missing), extra: toPoints(best.extra)};
+  return {pass: best.precision >= threshold && best.recall >= threshold && colourOk && partsOk, colourOk, partsOk, largestMissing, largestExtra, precision: best.precision, recall: best.recall, colour: best.colour,
+    mode: best.mode, shift, missing: toPoints(best.missing.concat(best.wrongColour)), extra: toPoints(best.extra)};
+}
+
+// Size of the biggest 8-connected group of grid cells.
+function largestCluster(cells) {
+  if (!cells.length) return 0;
+  const set = new Set(cells), seen = new Set();
+  let largest = 0;
+  for (const start of cells) {
+    if (seen.has(start)) continue;
+    let size = 0;
+    const stack = [start];
+    seen.add(start);
+    while (stack.length) {
+      const cell = stack.pop(), col = cell % SIZE, row = (cell - col) / SIZE;
+      size++;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const c = col + dc, r = row + dr, next = r * SIZE + c;
+        if ((dr || dc) && c >= 0 && r >= 0 && c < SIZE && r < SIZE && set.has(next) && !seen.has(next)) {seen.add(next); stack.push(next);}
+      }
+    }
+    largest = Math.max(largest, size);
+  }
+  return largest;
 }
 
 function sample(grid, accept) {

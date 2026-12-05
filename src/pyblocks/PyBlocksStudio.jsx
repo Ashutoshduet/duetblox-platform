@@ -52,7 +52,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
   const [answers, setAnswers] = useState(saved.input ?? activity.input ?? '');
   const [runState, setRunState] = useState('idle');
   const [runnerState, setRunnerState] = useState('idle');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(null); // {key, values}: translated when shown
   const [runningLine, setRunningLine] = useState(null);
   const [problem, setProblem] = useState(null);
   const [output, setOutput] = useState([]);
@@ -95,7 +95,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     setMode(entry.mode === 'text' ? 'text' : 'blocks');
     setTextCode(entry.text || '');
     setAnswers(entry.input ?? activity.input ?? '');
-    setProblem(null); setResult(null); setOutput([]); setShowDiff(false); setRunningLine(null); setReplaced(null); setMessage('');
+    setProblem(null); setResult(null); setOutput([]); setShowDiff(false); setRunningLine(null); setReplaced(null); setMessage(null);
     setHelpOpen(!(entry.stars > 0) && window.innerWidth > 820);
     blocks.current?.load(entry.workspace || activity.starter);
     stage.current?.reset();
@@ -154,18 +154,18 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     blocks.current?.warn(null);
     if (window.innerWidth <= 1180) setTab('stage');
     setRunState('running');
-    setMessage(runner.current.state === 'ready' ? L('running') : L('loadingPython'));
+    setMessage({key: runner.current.state === 'ready' ? 'running' : 'loadingPython'});
     let response;
     try {
       response = await runner.current.run(runCode, {input: answers});
     } catch (error) {
       setRunState('idle');
-      setMessage(error.reason === 'stopped' ? L('stopped') : error.reason === 'timeout' ? L('timeLimit') : L('pythonFailed'));
+      setMessage({key: error.reason === 'stopped' ? 'stopped' : error.reason === 'timeout' ? 'timeLimit' : 'pythonFailed'});
       return;
     }
     if (activityRef.current !== id) {setRunState('idle'); return;}
     setRunState('animating');
-    setMessage(L('animating'));
+    setMessage({key: 'animating'});
     let lastLine = null;
     const outcome = await stage.current.play(response.events, {
       onLine: line => {
@@ -181,15 +181,15 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     setRunningLine(null);
     blocks.current?.highlight(null);
     setRunState('idle');
-    if (outcome.stopped) {setMessage(L('stopped')); return;}
+    if (outcome.stopped) {setMessage({key: 'stopped'}); return;}
     lastRun.current = {events: response.events, code: runCode};
     if (response.error) {
       setProblem(response.error);
-      setMessage(response.error.line ? L('problemLine', {n: response.error.line}) : L('problem'));
+      setMessage(response.error.line ? {key: 'problemLine', values: {n: response.error.line}} : {key: 'problem'});
       if (lineBlocks && response.error.line) blocks.current?.warn(lineBlocks[response.error.line], response.error.message);
       return;
     }
-    setMessage(L('finished', {ms: response.elapsed}));
+    setMessage({key: 'finished', values: {ms: response.elapsed}});
     const current = findActivity(id);
     if (!current?.check) return;
     const targetNow = targets.current.get(id) || target;
@@ -202,7 +202,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     if (verdict.stars) store.recordResult(id, verdict.stars);
   };
 
-  const stopRun = () => {stopAll(); setMessage(L('stopped'));};
+  const stopRun = () => {stopAll(); setMessage({key: 'stopped'});};
   const choose = id => {setDrawer(false); if (id !== activity.id) store.setCurrent(id);};
   const index = ALL.findIndex(item => item.id === activity.id);
   const step = delta => {const next = ALL[index + delta]; if (next) choose(next.id);};
@@ -254,7 +254,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
   const ideaLabel = activity.idea ? ideaName(locale, activity.idea) : null;
   const level = LEVELS.find(item => item.id === activity.level);
   const loadingPython = runnerState === 'loading';
-  const statusText = message || (loadingPython ? L('loadingPython') : activity.solution && !target?.events ? L('preparingTarget') : L('ready'));
+  const statusText = message ? L(message.key, message.values) : (loadingPython ? L('loadingPython') : activity.solution && !target?.events ? L('preparingTarget') : L('ready'));
   const diff = showDiff && result?.picture?.missing ? {missing: result.picture.missing, extra: result.picture.extra, shift: result.picture.shift || {x: 0, y: 0}} : null;
 
   return <div className="pyb" data-tab={tab} lang={locale === 'hg' ? 'hi-Latn' : locale}>
@@ -396,10 +396,10 @@ function Result({part, result, activity, locale, showDiff, onToggleDiff, onNext}
     }
   } else if (picture.empty) items.push(<li key="empty" className="no">{L('empty')}</li>);
   else {
-    const threshold = activity.check?.threshold ?? 0.9;
-    if (picture.recall < threshold) items.push(<li key="missing" className="no">{L('missing')}</li>);
-    if (picture.precision < threshold) items.push(<li key="extra" className="no">{L('extra')}</li>);
-    if (picture.recall >= threshold && picture.precision >= threshold && picture.colourOk === false) items.push(<li key="colour" className="no">{L('colours')}</li>);
+    const threshold = activity.check?.threshold ?? 0.9, limit = activity.check?.partLimit ?? 14;
+    if (picture.recall < threshold || picture.largestMissing > limit) items.push(<li key="missing" className="no">{L('missing')}</li>);
+    if (picture.precision < threshold || picture.largestExtra > limit) items.push(<li key="extra" className="no">{L('extra')}</li>);
+    if (!items.length && picture.colourOk === false) items.push(<li key="colour" className="no">{L('colours')}</li>);
     if (picture.textOk === false) items.push(<li key="text" className="no">{L('textWrong')}</li>);
     if (!items.length) items.push(<li key="colour" className="no">{L('colours')}</li>);
   }

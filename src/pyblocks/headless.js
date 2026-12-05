@@ -25,7 +25,7 @@ export async function runtimeAvailable() {
 export async function loadPython() {
   const {loadPyodide} = await import(runtimeDir + 'pyodide.mjs');
   const {describeError, PROGRAM_NAME} = await import('./errors.js');
-  const py = await loadPyodide({indexURL: runtimeDir});
+  const py = await loadPyodide({indexURL: runtimeDir, jsglobals: Object.freeze({})});
   py.FS.mkdirTree('/duetblox');
   py.FS.writeFile('/duetblox/turtle.py', await readFile(new URL('./turtle.py', import.meta.url), 'utf8'));
   py.runPython('import sys\nsys.path.insert(0, "/duetblox")\nsys.dont_write_bytecode = True');
