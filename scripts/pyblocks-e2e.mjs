@@ -80,6 +80,32 @@ try {
   check('activity 1 auto-check passes with 3 stars', outcome.pass && outcome.stars === 3, `${outcome.stars} stars`);
   await page.screenshot({path: path.join(SHOTS, 'desktop-activity1-pass.png')});
 
+  // Activity 2 built by dragging blocks from the toolbox, as a student would.
+  await openActivity(page, 'corner');
+  const dragFromToolbox = async (category, label) => {
+    await page.locator('.pyb-blockly .blocklyToolboxCategory', {hasText: category}).first().click();
+    const source = page.locator('.pyb-blockly svg.blocklyFlyout .blocklyBlockCanvas > g', {hasText: label}).first();
+    await source.waitFor({state: 'visible'});
+    const from = await source.boundingBox();
+    const stack = await page.locator('.pyb-blockly svg.blocklySvg .blocklyBlockCanvas > g').first().boundingBox();
+    await page.mouse.move(from.x + 10, from.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 60, from.y + 40, {steps: 5});
+    await page.mouse.move(stack.x + 10, stack.y + stack.height - 2, {steps: 12});
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+  };
+  await dragFromToolbox('Turtle', 'turn left');
+  await dragFromToolbox('Turtle', 'move forward');
+  const corner = await pythonText(page);
+  check('dragging blocks from the toolbox builds the program', /turtle\.forward\(100\)\n\s*turtle\.left\(90\)\n\s*turtle\.forward\(100\)/.test(corner), corner.replace(/\n/g, '⏎').slice(0, 90));
+  outcome = await runAndWait(page);
+  check('activity 2 (dragged blocks) passes with 3 stars', outcome.pass && outcome.stars === 3, `${outcome.stars} stars`);
+  const download = page.waitForEvent('download', {timeout: 10000});
+  await page.locator('.pyb-chip', {hasText: 'PNG'}).click();
+  check('Save PNG downloads the drawing', /corner-drawing\.png$/.test((await download).suggestedFilename()));
+  await page.screenshot({path: path.join(SHOTS, 'desktop-activity2-dragged.png')});
+
   // Square with a loop: starter fails, the solution passes and shows a for loop.
   await openActivity(page, 'square-loop');
   outcome = await runAndWait(page);
