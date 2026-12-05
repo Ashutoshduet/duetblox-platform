@@ -77,7 +77,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
   // One warm Python worker for this page; it closes when the page closes.
   useEffect(() => {
     runner.current = new TurtleRunner({onState: setRunnerState});
-    runner.current.load().catch(() => {});
+    runner.current.load().catch(() => setMessage({key: 'pythonFailed'}));
     return () => {flushSave(); runner.current?.dispose(); runner.current = null;};
   }, []);
   useEffect(() => {if (!active) stopAll();}, [active]);

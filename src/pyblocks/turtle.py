@@ -2,7 +2,9 @@
 turtle drawing commands.
 
 Programs written for the standard ``turtle`` module run unchanged for the
-commands listed in docs/python-blocks.md.  Instead of opening a Tk window, every
+common commands (movement, pen, colour, fill, circle, dot, write, screen
+colour, speed and queries such as position() and heading()); see
+REVIEW-BUILD3.md for the list and what is not supported.  Instead of opening a Tk window, every
 drawing step is recorded together with the line of the student's program that
 caused it.  DUETBlox then animates the steps on a canvas, highlights the running
 line, and compares the finished picture with an activity's target.
@@ -462,6 +464,10 @@ class _Screen:
     def turtles(self):
         return list(_turtles)
 
+    def reset(self):
+        for turtle in _turtles:
+            turtle.reset()
+
     def textinput(self, title, prompt):
         try:
             return input(str(prompt) + ' ')
@@ -531,13 +537,16 @@ _SCREEN_FUNCTIONS = (
     'bgcolor colormode tracer update setup title screensize window_width window_height delay '
     'textinput numinput mainloop done exitonclick bye onscreenclick onkey onkeypress onkeyrelease '
     'ontimer listen turtles').split()
+_SCREEN_ALIASES = {'clearscreen': 'clear', 'resetscreen': 'reset'}
 for _name in _TURTLE_FUNCTIONS:
     globals()[_name] = _module_function(_name)
 for _name in _SCREEN_FUNCTIONS:
     if _name not in globals():
         globals()[_name] = _screen_function(_name)
-__all__ += _TURTLE_FUNCTIONS + _SCREEN_FUNCTIONS + ['getturtle', 'getpen']
-del _name
+for _name, _method in _SCREEN_ALIASES.items():
+    globals()[_name] = _screen_function(_method)
+__all__ += _TURTLE_FUNCTIONS + _SCREEN_FUNCTIONS + list(_SCREEN_ALIASES) + ['getturtle', 'getpen']
+del _name, _method
 
 
 def _sleep(seconds):

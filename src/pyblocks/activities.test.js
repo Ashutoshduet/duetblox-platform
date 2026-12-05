@@ -27,6 +27,7 @@ test('there are 50+ activities with unique ids, valid levels and full text in th
     assert.match(activity.title.hi + activity.goal.hi, /[ऀ-ॿ]/, `${activity.id} Hindi uses Devanagari`);
   }
   for (const level of LEVELS) assert.ok(ACTIVITIES.some(activity => activity.level === level.id), `level ${level.id} has activities`);
+  for (const locale of LOCALES) assert.equal(new Set(ACTIVITIES.map(activity => activity.title[locale])).size, ACTIVITIES.length, `${locale} titles are unique`);
 });
 
 test('every custom block has a message in every language', () => {

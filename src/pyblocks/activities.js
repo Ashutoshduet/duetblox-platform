@@ -100,7 +100,7 @@ act('pentagon', 2, T('Pentagon', 'पंचभुज', 'Pentagon (panchbhuj)'),
   [T('360 ÷ 5 = 72.', '360 ÷ 5 = 72।', '360 ÷ 5 = 72.')],
   {idea: 'loop', check: {flips: true}, starter: program([repeat(5, fd(100), lt(90))]), solution: program([repeat(5, fd(100), lt(72))])});
 
-act('hexagon', 2, T('Honeycomb cell', 'मधुमक्खी का छत्ता', 'Madhumakkhi ka chhatta'),
+act('hexagon', 2, T('Honeycomb cell', 'छत्ते का एक खाना', 'Chhatte ka ek khaana'),
   T('Draw an orange hexagon (6 sides of 80) with pen width 4.', 'नारंगी षट्भुज (80 की 6 भुजाएँ) पेन मोटाई 4 से बनाओ।', 'Narangi hexagon (80 ki 6 bhujayein) pen motai 4 se banaiye.'),
   T('Bees build hexagons because they fit together with no gaps. How many degrees is each turn?', 'मधुमक्खियाँ षट्भुज बनाती हैं क्योंकि वे बिना जगह छोड़े जुड़ जाते हैं। हर मोड़ कितने डिग्री का होगा?', 'Madhumakkhiyan hexagon banati hain kyunki woh bina jagah chhode jud jaate hain. Har mod kitne degree ka hoga?'),
   [T('360 ÷ 6 = 60.', '360 ÷ 6 = 60।', '360 ÷ 6 = 60.'), T('Pen colour and width go before the loop.', 'पेन का रंग और मोटाई लूप से पहले लगाओ।', 'Pen ka rang aur motai loop se pehle lagaiye.')],
@@ -455,7 +455,7 @@ act('clock', 11, T('Clock face', 'घड़ी', 'Ghadi'),
   {idea: 'loop', check: {colours: true}, starter: program([ps(4), pu(), go(0, -120), pd(), circle(120)]),
     solution: program([ps(4), pu(), go(0, -120), pd(), circle(120), pu(), home(), repeat(12, pu(), fd(100), pd(), fd(15), pu(), bk(115), rt(30)), home(), seth(90), pd(), fd(90), pu(), home(), pd(), ps(6), fd(60), pu(), home(), dot(14, 'red')])});
 
-act('snowflake', 11, T('Snowflake', 'बर्फ़ का फूल', 'Barf ka phool'),
+act('snowflake', 11, T('Snowflake', 'हिमकण (बर्फ़ का फूल)', 'Himkan (snowflake)'),
   T('Give each of the 6 arms two small branches of 25, at 70 steps from the centre.', '6 भुजाओं में से हर एक पर केंद्र से 70 कदम पर 25 की दो छोटी शाखाएँ बनाओ।', '6 arms mein se har ek par centre se 70 kadam par 25 ki do chhoti shaakhaayein banaiye.'),
   T('Real snowflakes have 6-fold symmetry. Draw one arm with its branches and the loop copies it around.', 'असली बर्फ़ के फूल में 6 तरफ़ की समरूपता होती है। एक भुजा शाखाओं के साथ बनाओ, लूप उसे चारों ओर दोहरा देगा।', 'Asli barf ke phool mein 6 taraf ki samroopta hoti hai. Ek arm shaakhaon ke saath banaiye, loop use chaaron taraf dohra dega.'),
   [T('Arm: forward 100, back 30, left 45, forward 25, back 25, right 90, forward 25, back 25, left 45, back 70, right 60.', 'भुजा: 100 आगे, 30 पीछे, बाएँ 45, 25 आगे, 25 पीछे, दाएँ 90, 25 आगे, 25 पीछे, बाएँ 45, 70 पीछे, दाएँ 60।', 'Arm: 100 aage, 30 peeche, left 45, 25 aage, 25 peeche, right 90, 25 aage, 25 peeche, left 45, 70 peeche, right 60.')],
