@@ -118,8 +118,8 @@ export const ICONS = {
 const hills = (w, h, c1, c2) => `<path d="M0 ${h * .55}Q${w * .25} ${h * .38} ${w * .5} ${h * .52}T${w} ${h * .46}V${h}H0Z" fill="${c1}"/><path d="M0 ${h * .7}Q${w * .3} ${h * .58} ${w * .6} ${h * .68}T${w} ${h * .64}V${h}H0Z" fill="${c2}"/>`;
 const cloud = (x, y, s = 1) => `<g fill="#fff" opacity=".9" transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="26" ry="12"/><ellipse cx="18" cy="-6" rx="16" ry="12"/><ellipse cx="-16" cy="-4" rx="12" ry="9"/></g>`;
 const stars = (w, h, n) => Array.from({length: n}, (_, i) => `<circle cx="${(i * 97 + 31) % w}" cy="${(i * 53 + 17) % (h * .55)}" r="${1.4 + (i % 3) * .8}" fill="#fff" opacity=".85"/>`).join('');
-export function background(kind, w, h) {
-  const gid = `kgsky-${kind}-${w}-${h}`, sky = (c1, c2) => `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${gid})"/>`;
+export function background(kind, w, h, idPrefix = '') {
+  const gid = `kgsky-${idPrefix}${kind}-${w}-${h}`, sky = (c1, c2) => `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${gid})"/>`;
   switch (kind) {
     case 'night': return sky('#1b1f4b', '#3b2f6b') + stars(w, h, 18) + `<circle cx="${w - 60}" cy="40" r="22" fill="#fff3bf"/><circle cx="${w - 50}" cy="34" r="20" fill="#1f2252"/>` + `<rect y="${h * .62}" width="${w}" height="${h * .38}" fill="#3a2c5a"/>`;
     case 'dawn': return sky('#ffd8a8', '#fff4e6') + hills(w, h, '#94d82d', '#69db7c');

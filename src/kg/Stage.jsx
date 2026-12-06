@@ -17,11 +17,13 @@ function Sticker({kind, x, y, color = '#f06595'}) {
 }
 
 /** The picture stage: a grid of squares with the lesson's place, things and characters. */
-export default function Stage({lesson, view, mini = false, onTapActor, onTapCell, tappable = [], className = ''}) {
+function Stage({lesson, view, mini = false, onTapActor, onTapCell, tappable = [], className = ''}) {
   const {cols, rows, bg} = lesson.scene, W = cols * 100, H = rows * 100;
-  const bgMarkup = useMemo(() => background(bg, W, H), [bg, W, H]);
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  // ids inside the picture are made unique per stage (the goal picture and the stage show the same place)
+  const bgMarkup = useMemo(() => background(bg, W, H, uid), [bg, W, H, uid]);
   const marks = lesson.scene.marks || [], rocks = lesson.scene.rocks || [];
-  const clip = 'kgc' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const clip = 'kgc' + uid;
   // pointer → square, through the SVG's own transform (the picture is centred inside its box)
   const cellOf = (e) => {
     const el = e.currentTarget, m = el.getScreenCTM?.();
@@ -77,3 +79,4 @@ export default function Stage({lesson, view, mini = false, onTapActor, onTapCell
     {view.tapAt && (() => { const a = view.tapAt.actor ? view.actors.find((x) => x.id === view.tapAt.actor) : null; const [x, y] = a ? [a.x, a.y] : view.tapAt.cell || [0, 0]; return <g key={'p' + view.tapAt.k} className="kg-tapfx" transform={`translate(${x * 100 + 50} ${y * 100 + 50})`}><circle r="30" fill="none" stroke="#fff" strokeWidth="6"/>{mini && <image href={artURL(ICONS.tap.replace(/stroke="#fff"/, 'stroke="#3d2c4e"'))} x="-6" y="-4" width="52" height="52"/>}</g>; })()}
   </svg>;
 }
+export default React.memo(Stage);

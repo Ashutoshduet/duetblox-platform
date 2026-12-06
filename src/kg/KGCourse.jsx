@@ -4,7 +4,7 @@ import LessonPlayer from './LessonPlayer.jsx';
 import {press} from './press.js';
 import AdultArea, {AdultGate} from './AdultArea.jsx';
 import {LESSONS, UNITS, lessonById} from './lessons.js';
-import {createKGStore, ANIMALS, unlockedLessons, totalStars} from './store.js';
+import {createKGStore, ANIMALS, MAX_PROFILES, unlockedLessons, totalStars} from './store.js';
 import {AVATARS, AVATAR_COLORS, ICONS, MARKS, ITEMS, ACTORS, ROCKS, artURL, zuniPose} from './art.js';
 import {setSoundEnabled, unlockAudio, play} from './sound.js';
 import {stopSpeaking} from './voice.js';
@@ -33,6 +33,10 @@ function ProfilePicker({data, onPick, onAdult}) {
   const [adding, setAdding] = useState(Object.keys(data.profiles).length === 0);
   const [animal, setAnimal] = useState(null);
   const profiles = Object.entries(data.profiles).sort((a, b) => a[1].created - b[1].created);
+  // every child has their own picture: an animal + colour already taken on this device cannot be picked again
+  const taken = (a, i) => Boolean(data.profiles[`${a}-${i}`]);
+  const full = profiles.length >= MAX_PROFILES;
+  const create = (a, i) => { let id = null; try { id = kgStore.addProfile(a, i); } catch { /* full or unknown: stay here */ } if (id) { play('cheer'); onPick(id); } else { play('hmm'); setAdding(false); } };
   return <div className="kg-screen kg-picker" data-kg-screen="picker">
     <div className="kg-screen-top">
       <img className="kg-logo-zuni" alt="" src={artURL(zuniPose('hello'))}/>
@@ -43,14 +47,14 @@ function ProfilePicker({data, onPick, onAdult}) {
       {profiles.map(([id, p]) => <button key={id} className="kg-avatar-btn" aria-label={`child ${p.animal} ${p.color}`} data-kg-profile={id} {...press(() => { unlockAudio(); play('pop'); onPick(id); })}>
         <Avatar profile={p} size="l"/><span className="kg-avatar-stars"><i dangerouslySetInnerHTML={{__html: ICONS.star}}/>{totalStars(p)}</span>
       </button>)}
-      <button className="kg-avatar-btn kg-avatar-add" aria-label="New child" data-kg-add {...press(() => { unlockAudio(); setAdding(true); setAnimal(null); })}><span className="kg-avatar kg-avatar-l kg-plus" dangerouslySetInnerHTML={{__html: PLUS}}/></button>
+      {!full && <button className="kg-avatar-btn kg-avatar-add" aria-label="New child" data-kg-add {...press(() => { unlockAudio(); setAdding(true); setAnimal(null); })}><span className="kg-avatar kg-avatar-l kg-plus" dangerouslySetInnerHTML={{__html: PLUS}}/></button>}
     </div>}
     {adding && <div className="kg-new">
       {!animal && <div className="kg-animal-grid" aria-label="Choose your picture">
-        {ANIMALS.map((a) => <button key={a} className="kg-animal" aria-label={`picture ${a}`} data-kg-animal={a} {...press(() => { play('pop'); setAnimal(a); })}><img alt="" src={artURL(AVATARS[a])}/></button>)}
+        {ANIMALS.map((a) => { const none = AVATAR_COLORS.every((_, i) => taken(a, i)); return <button key={a} className={`kg-animal ${none ? 'kg-taken' : ''}`} disabled={none} aria-label={`picture ${a}`} data-kg-animal={a} {...press(() => { if (none) return; play('pop'); setAnimal(a); })}><img alt="" src={artURL(AVATARS[a])}/></button>; })}
       </div>}
       {animal && <div className="kg-color-row" aria-label="Choose your colour">
-        {AVATAR_COLORS.map((c, i) => <button key={c} className="kg-color-pick" aria-label={`colour ${i}`} data-kg-color={i} style={{background: c}} {...press(() => { play('cheer'); onPick(kgStore.addProfile(animal, i)); })}><img alt="" src={artURL(AVATARS[animal])}/></button>)}
+        {AVATAR_COLORS.map((c, i) => <button key={c} className={`kg-color-pick ${taken(animal, i) ? 'kg-taken' : ''}`} disabled={taken(animal, i)} aria-label={`colour ${i}`} data-kg-color={i} style={{background: c}} {...press(() => { if (!taken(animal, i)) create(animal, i); })}><img alt="" src={artURL(AVATARS[animal])}/></button>)}
       </div>}
       {profiles.length > 0 && <button className="kg-round kg-back" aria-label="Back" {...press(() => (animal ? setAnimal(null) : setAdding(false)))}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>}
     </div>}

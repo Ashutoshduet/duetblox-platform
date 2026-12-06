@@ -23,14 +23,22 @@ function question(rand = Math.random) {
   return {a, b, right, options: [...options].sort(() => rand() - .5)};
 }
 
+// after a wrong answer the gate stays shut for 10 seconds – also when it is closed and opened again, or the page
+// is reloaded (kept for this browser tab only)
+const LOCK_KEY = 'duetblox:kg:gatelock';
+let lockUntil = 0;
+const readLock = () => { try { lockUntil = Math.max(lockUntil, Number(globalThis.sessionStorage?.getItem(LOCK_KEY)) || 0); } catch { /* memory only */ } return lockUntil; };
+const writeLock = (t) => { lockUntil = t; try { globalThis.sessionStorage?.setItem(LOCK_KEY, String(t)); } catch { /* memory only */ } };
+const secondsLeft = () => Math.max(0, Math.min(10, Math.ceil((readLock() - Date.now()) / 1000)));
+
 /** A grown-up check: two multiplication questions written in words. A wrong answer waits 10 seconds. */
 export function AdultGate({lang, onPass, onCancel}) {
-  const [step, setStep] = useState(0), [q, setQ] = useState(() => question()), [wait, setWait] = useState(0);
-  useEffect(() => { if (!wait) return undefined; const id = setTimeout(() => setWait((w) => w - 1), 1000); return () => clearTimeout(id); }, [wait]);
+  const [step, setStep] = useState(0), [q, setQ] = useState(() => question()), [wait, setWait] = useState(secondsLeft);
+  useEffect(() => { if (!wait) return undefined; const id = setTimeout(() => setWait(Math.max(0, Math.min(wait - 1, secondsLeft()))), 1000); return () => clearTimeout(id); }, [wait]);
   const words = WORDS[lang] || WORDS.en;
   const answer = (n) => {
     if (wait) return;
-    if (n !== q.right) { setWait(10); setStep(0); setQ(question()); return; }
+    if (n !== q.right) { writeLock(Date.now() + 10000); setWait(10); setStep(0); setQ(question()); return; }
     if (step === 1) onPass(); else { setStep(1); setQ(question()); }
   };
   return <div className="kg-gate-back" role="dialog" aria-modal="true" aria-label={t(lang, 'gateTitle')} lang={htmlLang(lang)}>

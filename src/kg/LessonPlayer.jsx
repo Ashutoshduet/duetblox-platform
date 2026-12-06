@@ -43,10 +43,10 @@ export function triggerIcon(trigger, message) {
 }
 export function actorArt(art) { return art === 'zuni' ? zuniPose('hello') : ACTORS[art]; }
 
-function gapIndex(nodes, x, y) {
+function gapIndex(nodes, x, y, skip = null) {
   let n = 0;
   for (const el of nodes) {
-    if (el.hasAttribute('data-kg-dragsrc')) continue;
+    if (el.hasAttribute('data-kg-dragsrc') || (skip && el.dataset.kgBlk === skip)) continue;
     const r = el.getBoundingClientRect(), cy = r.top + r.height / 2, cx = r.left + r.width / 2;
     if (r.bottom < y || (Math.abs(cy - y) <= r.height / 2 + 4 && cx < x)) n++;
   }
@@ -72,7 +72,7 @@ function GoalFilm({lesson, big, onClose, playing, onReplay, card}) {
   }, [lesson, frames, playing, round]);
   useEffect(() => { if (round >= 2) onReplay?.(false); }, [round]);
   useEffect(() => { if (playing) setRound(0); }, [playing]);
-  return <div className={`kg-goal ${big ? 'kg-goal-big' : ''}`} data-kg-goal={big ? 'big' : 'small'} onPointerDown={(e) => { if (big && e.target === e.currentTarget) onClose(); }}>
+  return <div className={`kg-goal ${big ? 'kg-goal-big' : ''}`} style={{'--kg-ar': lesson.scene.cols / lesson.scene.rows}} data-kg-goal={big ? 'big' : 'small'} onPointerDown={(e) => { if (big && e.target === e.currentTarget) onClose(); }}>
     <button className="kg-goal-frame" aria-label="Watch the goal" {...press(() => onReplay?.(true))}>
       <span className="kg-goal-eye" dangerouslySetInnerHTML={{__html: ICONS.show}}/>
       <Stage lesson={lesson} view={view} mini/>
@@ -108,23 +108,30 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   const [hint, setHint] = useState(null);
   const [activeStrip, setActiveStrip] = useState(0);
   const [wiggle, setWiggle] = useState(0);
-  const firstHint = useRef(free), events = useRef([]), token = useRef(0), dragRef = useRef(null), root = useRef(null), viewRef = useRef(view);
+  const firstHint = useRef(free), events = useRef([]), seen = useRef(new Set()), triesRef = useRef(0), token = useRef(0), dragRef = useRef(null), root = useRef(null), viewRef = useRef(view);
+  const hintTimer = useRef(null), ghostRef = useRef(null), born = useRef(Date.now());
   viewRef.current = view;
   const say = useCallback((key) => { if (settings?.voice) speak(key, lang); }, [settings?.voice, lang]);
   const flagLesson = lesson.strips.some((s) => s.trigger === 'flag');
-  const tapActors = lesson.strips.filter((s) => s.trigger === 'tap').map((s) => s.actor);
+  const tapActors = useMemo(() => lesson.strips.filter((s) => s.trigger === 'tap').map((s) => s.actor), [lesson]);
+  // what the child has to do before the program is checked: press Play and/or tap each character once
+  const needed = useMemo(() => [...new Set(lesson.trial || ['flag'])], [lesson]);
+  const clearHintTimer = () => { clearTimeout(hintTimer.current); hintTimer.current = null; };
 
-  useEffect(() => { say(tapLesson || !flagLesson ? 'tap' : 'start'); return () => { token.current++; }; }, []);
-  // the teacher's buttons in class mode
   useEffect(() => {
-    if (!command) return;
+    say(tapLesson || !flagLesson ? 'tap' : 'start');
+    return () => { token.current++; clearHintTimer(); dragRef.current?.cleanup?.(); dragRef.current = null; };
+  }, []);
+  // the teacher's buttons in class mode (a button pressed for an earlier lesson is not carried into this one)
+  useEffect(() => {
+    if (!command || (command.k && command.k < born.current)) return;
     if (command.type === 'goal') { setGoalBig(true); setGoalPlaying(true); }
     if (command.type === 'hint') showHint();
     if (command.type === 'reset') { setReward(null); reset(); }
   }, [command]);
 
-  const reset = useCallback(() => { token.current++; events.current = []; setRunning(false); setView(initialView(lesson)); setResult(null); }, [lesson]);
-  const commit = (next) => { setProgram(next); setHint(null); if (!running) { events.current = []; setView(initialView(lesson)); setResult(null); } };
+  const reset = useCallback(() => { token.current++; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); }, [lesson]);
+  const commit = (next) => { setProgram(next); setHint(null); if (!running) { events.current = []; seen.current = new Set(); setView(initialView(lesson)); setResult(null); } };
 
   // ---------- running ----------
   async function runEvents(newEvents, {fromStart}) {
@@ -145,42 +152,67 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
       await new Promise((r) => setTimeout(r, frameTime(f, (mode === 'class' ? .9 : 1) * SPEED)));
     }
     if (token.current !== my) return;
-    setRunning(false);
     setView((cur) => ({...cur, active: null, loopTurn: null}));
-    if (free) { setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'cheer', anim: 'cheer', animKey: a.animKey + 1} : a))})); play('chime'); return; }
-    const res = judge(lesson, prog, trace);
+    if (free) { setRunning(false); setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'cheer', anim: 'cheer', animKey: a.animKey + 1} : a))})); play('chime'); return; }
+    let res;
+    if (tapLesson) {
+      // balloons: checked once every balloon of the lesson has been tapped
+      if (all.length < needed.length) { setRunning(false); return; }
+      res = judge(lesson, prog, trace);
+    } else {
+      // events lessons: check only once the child has pressed Play and/or tapped each character at least once,
+      // and then always the lesson's own run (Play, then one tap on each character) – so tapping a character twice,
+      // or tapping before Play, never spoils a right program, and tapping again cannot make a part-right one pass
+      for (const e of newEvents) seen.current.add(e);
+      const missing = needed.find((e) => !seen.current.has(e));
+      if (missing) {
+        setRunning(false);
+        // nothing is wrong yet: the hand shows what to do next (tap the next character, or press Play)
+        setTimeout(() => { if (token.current === my) setHint(missing === 'flag' ? {play: true, k: Date.now()} : {tapOnly: true, actor: missing.slice(4), k: Date.now()}); }, 700 / SPEED);
+        return;
+      }
+      res = judge(lesson, prog, simulate(lesson, prog, needed).trace);
+    }
     setResult(res);
-    const expected = lesson.trial ? lesson.trial.filter((e) => e.startsWith('tap')).length : 0;
     if (res.pass) {
       setView((cur) => ({...cur, actors: cur.actors.map((a) => ({...a, pose: 'cheer', anim: 'cheer', animKey: a.animKey + 1}))}));
       play('cheer'); say('great');
-      setTimeout(() => { if (token.current === my) setReward({stars: res.stars}); }, 700 / SPEED);
+      // the reward card comes at once (it fades in after the cheer), so an excited extra tap cannot lose it
+      setRunning(false); setReward({stars: res.stars});
       onPass?.(res.stars);
-    } else if (!(tapLesson || !flagLesson) || all.filter((e) => e.startsWith('tap')).length >= Math.max(1, expected)) {
+    } else {
+      setRunning(false);
       // kind feedback: a wiggle and a thinking face, then the hint bulb glows; after two tries the hand shows the way
       setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'think', anim: 'think', animKey: a.animKey + 1} : a))}));
       play('hmm'); say('again');
-      const n = tries + 1; setTries(n);
+      const n = ++triesRef.current; setTries(n);
       if (n >= 2) setTimeout(() => { if (token.current === my) showHint(); }, 1100 / SPEED);
     }
   }
   const pressPlay = () => {
-    unlockAudio(); setGoalBig(false); setGoalPlaying(false);
+    unlockAudio(); setGoalBig(false); setGoalPlaying(false); clearHintTimer();
+    if (reward) return;
     if (running) { reset(); return; }
     if (tapLesson || !flagLesson) { reset(); return; }
     say('play'); runEvents(['flag'], {fromStart: true});
   };
   const tapActor = (id) => {
-    if (running || !tapActors.includes(id)) return;
-    unlockAudio(); setGoalBig(false); setGoalPlaying(false);
+    if (running || reward || !tapActors.includes(id)) return;
+    unlockAudio(); setGoalBig(false); setGoalPlaying(false); clearHintTimer();
     runEvents([`tap:${id}`], {fromStart: false});
   };
   const tapCell = (x, y) => {
-    if (!tapLesson || running) return;
-    unlockAudio(); setGoalBig(false); setGoalPlaying(false);
+    if (!tapLesson || running || reward) return;
+    unlockAudio(); setGoalBig(false); setGoalPlaying(false); clearHintTimer();
     if (!viewRef.current.taps.some((t) => !t.popped && t.x === x && t.y === y)) return;
     runEvents([`tapcell:${x},${y}`], {fromStart: false});
   };
+
+  // the stage is drawn again only when what it shows changes (not on every press elsewhere)
+  const latest = useRef(null); latest.current = {tapActor, tapCell};
+  const onTapActor = useCallback((id) => latest.current.tapActor(id), []);
+  const onTapCell = useCallback((x, y) => latest.current.tapCell(x, y), []);
+  const tappable = useMemo(() => (running ? [] : tapActors), [running, tapActors]);
 
   // ---------- editing ----------
   const total = countBlocks(program);
@@ -206,56 +238,79 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   // pointer drag (mouse, touch and pen): press a block, slide it, let go on the code line or the bin
   function findDrop(x, y, payload) {
     const el = document.elementFromPoint(x, y);
+    // the dragged block's own place is left out when counting the gaps (also before its picture has lifted)
+    const f = payload.source === 'strip' ? payload.from : null, skip = f && (f.inside == null ? `${f.strip}:${f.index}` : `${f.strip}:${f.inside}:${f.index}`);
     if (!el) return null;
     if (el.closest('[data-kg-bin]') || el.closest('.kg-palette')) return payload.source === 'strip' ? {kind: 'bin'} : null;
     const loop = el.closest('[data-kg-loop]');
     if (loop && payload.tpl.type !== 'repeat') {
       const [si, li] = loop.dataset.kgLoop.split(':').map(Number);
-      return {kind: 'strip', strip: si, inside: li, index: gapIndex(loop.querySelectorAll(':scope > .kg-loop-body > [data-kg-blk]'), x, y)};
+      return {kind: 'strip', strip: si, inside: li, index: gapIndex(loop.querySelectorAll(':scope > .kg-loop-body > [data-kg-blk]'), x, y, skip)};
     }
     const strip = el.closest('[data-kg-strip]');
-    if (strip) { const si = Number(strip.dataset.kgStrip); return {kind: 'strip', strip: si, inside: null, index: gapIndex(strip.querySelectorAll(':scope > .kg-strip-body > [data-kg-blk]'), x, y)}; }
+    if (strip) { const si = Number(strip.dataset.kgStrip); return {kind: 'strip', strip: si, inside: null, index: gapIndex(strip.querySelectorAll(':scope > .kg-strip-body > [data-kg-blk]'), x, y, skip)}; }
     return payload.source === 'strip' ? {kind: 'bin'} : null;
   }
+  const sameOver = (a, b) => (a === b) || (a && b && a.kind === b.kind && a.strip === b.strip && a.inside === b.inside && a.index === b.index);
   function onPress(e, payload) {
-    if (running || (e.button !== undefined && e.button > 0)) return;
-    unlockAudio(); setGoalBig(false); setGoalPlaying(false); firstHint.current = true; setHint(null);
+    // one block at a time: a second finger or a palm on the panel is ignored while a block is being dragged
+    if (running || reward || dragRef.current || (e.button !== undefined && e.button > 0)) return;
+    unlockAudio(); setGoalBig(false); setGoalPlaying(false); clearHintTimer(); firstHint.current = true; setHint(null);
     const r = e.currentTarget.getBoundingClientRect();
-    dragRef.current = {x0: e.clientX, y0: e.clientY, id: e.pointerId, payload, moved: false, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height};
+    const d = {x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, payload, moved: false, over: null, raf: 0, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height};
+    dragRef.current = d;
+    // the picture under the finger follows it on every animation frame (moved directly, without drawing the
+    // lesson again); React only redraws when the place it would drop changes – smooth on low-end tablets
+    const frame = () => {
+      d.raf = 0;
+      if (dragRef.current !== d) return;
+      const over = findDrop(d.x, d.y, d.payload);
+      if (ghostRef.current) ghostRef.current.style.transform = `translate(${d.x - d.dx}px, ${d.y - d.dy}px)`;
+      if (!d.shown || !sameOver(over, d.over)) { d.shown = true; d.over = over; setDrag({payload: d.payload, x: d.x - d.dx, y: d.y - d.dy, w: d.w, h: d.h, over}); }
+    };
     const move = (ev) => {
-      const d = dragRef.current; if (!d || ev.pointerId !== d.id) return;
+      if (dragRef.current !== d || ev.pointerId !== d.id) return;
       if (!d.moved && Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) < 10) return;
       ev.preventDefault();
-      d.moved = true; d.over = findDrop(ev.clientX, ev.clientY, d.payload);
-      setDrag({payload: d.payload, x: ev.clientX - d.dx, y: ev.clientY - d.dy, w: d.w, h: d.h, over: d.over});
+      d.moved = true; d.x = ev.clientX; d.y = ev.clientY;
+      if (!d.raf) d.raf = requestAnimationFrame(frame);
+    };
+    const cleanup = () => {
+      if (d.raf) cancelAnimationFrame(d.raf);
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
     };
     const end = (ev) => {
-      const d = dragRef.current; if (!d || ev.pointerId !== d.id) return;
-      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
-      dragRef.current = null; setDrag(null);
+      if (dragRef.current !== d || ev.pointerId !== d.id) return;
+      cleanup(); dragRef.current = null; setDrag(null);
       if (ev.type === 'pointercancel') return;
       if (!d.moved) { preview(d.payload.tpl); if (d.payload.source === 'palette') addBlock(d.payload.tpl); return; }
       drop(d.payload, findDrop(ev.clientX, ev.clientY, d.payload));
     };
+    d.cleanup = cleanup;
     window.addEventListener('pointermove', move, {passive: false}); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   }
   function drop(payload, over) {
     if (!over) return;
     const prog = clone(program);
+    let {strip, inside, index} = over;
+    if (payload.tpl.type === 'repeat' && inside !== null) { index = inside + 1; inside = null; }
+    // find where it goes BEFORE taking the block out of its old place: taking it out moves the blocks after it
+    // (a loop further along the same line would otherwise be missed, or the block would land in the next loop)
+    const target = over.kind === 'bin' ? null : listAt(prog, strip, inside);
+    if (over.kind !== 'bin' && !target) return;
     let block;
     if (payload.source === 'strip') {
-      const {strip, index, inside} = payload.from, list = listAt(prog, strip, inside);
-      block = list.splice(index, 1)[0];
+      const from = payload.from, list = listAt(prog, from.strip, from.inside);
+      if (!list || !list[from.index]) return;
+      block = list.splice(from.index, 1)[0];
       if (over.kind === 'bin') { commit(prog); play('pop'); return; }
+      if (target === list && over.inside !== null && inside === null && from.index < index) index--;
     } else {
       if (over.kind === 'bin') return;
       if (countBlocks(prog) >= limit) { setWiggle((w) => w + 1); play('hmm'); return; }
       block = newBlock(payload.tpl);
     }
-    let {strip, inside, index} = over;
-    if (block.type === 'repeat' && inside !== null) { index = inside + 1; inside = null; }
-    const list = listAt(prog, strip, inside); if (!list) return;
-    list.splice(Math.min(index, list.length), 0, block);
+    target.splice(Math.min(index, target.length), 0, block);
     setActiveStrip(strip); commit(prog); play('snap');
   }
 
@@ -267,6 +322,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     if (!h) { setHint(flagLesson ? {play: true, k: Date.now()} : {tapOnly: true, k: Date.now()}); return; }
     setHint({...h, k: Date.now()});
   }
+  const showHintRef = useRef(showHint); showHintRef.current = showHint;
   const hintGeom = useHintGeometry(root, hint, program, palette);
 
   useEffect(() => { if (!hint) return undefined; const t = setTimeout(() => setHint(null), 5200); return () => clearTimeout(t); }, [hint]);
@@ -289,8 +345,8 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     <div className="kg-main">
       <div className="kg-stage-wrap">
         {!free && <GoalFilm lesson={lesson} big={goalBig} playing={goalPlaying} card={lesson.scene.card}
-          onClose={() => { setGoalBig(false); unlockAudio(); if (!firstHint.current) { firstHint.current = true; setTimeout(showHint, 350); } }} onReplay={(on) => { setGoalPlaying(on); if (on) setGoalBig(true); }}/>}
-        <Stage lesson={lesson} view={view} onTapActor={tapActor} onTapCell={tapCell} tappable={running ? [] : tapActors} className="kg-stage-main"/>
+          onClose={() => { setGoalBig(false); unlockAudio(); if (!firstHint.current) { firstHint.current = true; clearHintTimer(); hintTimer.current = setTimeout(() => showHintRef.current(), 350); } }} onReplay={(on) => { setGoalPlaying(on); if (on) setGoalBig(true); }}/>}
+        <Stage lesson={lesson} view={view} onTapActor={onTapActor} onTapCell={onTapCell} tappable={tappable} className="kg-stage-main"/>
       </div>
       <div className={`kg-controls ${palette.length > 8 ? 'kg-wide' : ''}`}>
         {(!tapLesson && flagLesson) ? <button className={`kg-play ${running ? 'kg-stop' : ''}`} aria-label={running ? 'Stop' : 'Play'} {...press(pressPlay)} data-kg-play>
@@ -346,7 +402,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
         </div>
       </div>}
     </div>
-    {drag && <div className="kg-ghost" style={{left: drag.x, top: drag.y, width: drag.w, height: drag.h}}><div className="kg-block"><BlockFace block={drag.payload.tpl} numbers={numbers}/></div></div>}
+    {drag && <div ref={ghostRef} className="kg-ghost" style={{transform: `translate(${drag.x}px, ${drag.y}px)`, width: drag.w, height: drag.h}}><div className="kg-block"><BlockFace block={drag.payload.tpl} numbers={numbers}/></div></div>}
     {hint && hintGeom && <HintHand geom={hintGeom} hint={hint} numbers={numbers}/>}
     {reward && <div className="kg-reward" role="dialog" aria-label="Well done" data-kg-stars={reward.stars}>
       <Confetti/>
@@ -374,7 +430,7 @@ function useHintGeometry(root, hint, program, palette) {
       const rect = (sel) => box.querySelector(sel)?.getBoundingClientRect() || null;
       const center = (r) => r && {x: r.left + r.width / 2, y: r.top + r.height / 2};
       if (hint.tapOnly) {
-        const a = box.querySelector('[data-kg-stage="main"] .kg-tappable') || box.querySelector('[data-kg-stage="main"] .kg-balloon:not(.kg-popped)');
+        const a = (hint.actor && box.querySelector(`[data-kg-stage="main"] [data-kg-actor="${hint.actor}"]`)) || box.querySelector('[data-kg-stage="main"] .kg-tappable') || box.querySelector('[data-kg-stage="main"] .kg-balloon:not(.kg-popped)');
         const r = a?.getBoundingClientRect(); if (r) setGeom({kind: 'tap', to: center(r)}); return;
       }
       if (hint.play) { const r = rect('[data-kg-play]'); if (r) setGeom({kind: 'tap', to: center(r)}); return; }

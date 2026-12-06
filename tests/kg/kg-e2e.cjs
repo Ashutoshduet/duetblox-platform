@@ -74,7 +74,7 @@ async function setNumber(page, at, want) {
   return false;
 }
 /** Build our solution with real drags, run it, return the stars shown (or null). */
-async function solve(page, L, {touch = false, blocks = null, expectReward = true} = {}) {
+async function solve(page, L, {touch = false, blocks = null, expectReward = true, run = true} = {}) {
   await page.waitForSelector(`[data-kg-lesson="${L.id}"]`, {timeout: 20000});
   await closeGoal(page);
   if (L.kind === 'tap') {
@@ -98,6 +98,7 @@ async function solve(page, L, {touch = false, blocks = null, expectReward = true
         } else if (b.value && b.value > 1) await setNumber(page, `${si}:${bi}`, b.value);
       }
     }
+    if (!run) return null;
     const flag = L.strips.some((s) => s.trigger === 'flag');
     if (flag) await tap(page, '[data-kg-play]', touch);
     for (const ev of (L.trial || []).filter((e) => e.startsWith('tap:'))) {
@@ -453,6 +454,126 @@ async function passGate(page) {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       ok(`s ${set}: no sideways page scroll`, !wide);
       ok(`s ${set}: no request left this computer, no page errors`, h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
+    }
+    if (PART === 'review') {
+      // Google AI Studio review 1 of Build 10: each problem it found, tried the way a child or teacher would
+      h = await open({persistent: false});
+      const {page} = h;
+      await gotoKG(page);
+      await page.waitForSelector('[data-kg-animal]');
+      await tap(page, '[data-kg-animal="lion"]'); await tap(page, '[data-kg-color="0"]');
+      await page.waitForSelector('[data-kg-screen="map"]');
+      await tap(page, '[aria-label="Change child"]'); await tap(page, '[data-kg-add]'); await tap(page, '[data-kg-animal="lion"]');
+      ok('r1 a second child cannot take the lion in the first child\'s colour (it is greyed out), other colours are free', await page.locator('[data-kg-color="0"]').isDisabled() && !(await page.locator('[data-kg-color="1"]').isDisabled()));
+      await tap(page, '[data-kg-color="1"]');
+      await page.waitForSelector('[data-kg-screen="map"]');
+      const st = JSON.parse(await page.evaluate(() => localStorage.getItem('duetblox:kg:v1')));
+      ok('r2 …so the two lions are two children', Object.keys(st.profiles).sort().join() === 'lion-0,lion-1', Object.keys(st.profiles).join());
+      await passGate(page);
+      await page.locator('[data-kg-tabbtn="settings"]').click();
+      await page.locator('[data-kg-openall]').check();
+      await page.locator('[data-kg-close]').click();
+      await page.waitForSelector('[data-kg-screen="map"]');
+
+      // u6-3: tapping the parrot twice before the cow is not a mistake
+      await openStone(page, 'u6-3');
+      await solve(page, byId('u6-3'), {run: false});
+      const actor = (id) => `[data-kg-stage="main"] [data-kg-actor="${id}"]`;
+      await tap(page, actor('parrot')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(200);
+      await tap(page, actor('parrot')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(300);
+      ok('r3 u6-3 parrot tapped twice: no "try again" yet (nothing is wrong, the cow is still to come)', await page.locator('[data-kg-result="try"]').count() === 0 && await page.locator('.kg-hint-btn.kg-glow').count() === 0);
+      await tap(page, actor('cow'));
+      const r3 = await page.waitForSelector('[data-kg-stars]', {timeout: 30000}).catch(() => null);
+      ok('r4 …then the cow: the right program passes, 3 stars', r3 && await r3.getAttribute('data-kg-stars') === '3');
+      await toMap(page);
+
+      // u6-1: an excited extra tap right after passing does not lose the reward
+      await openStone(page, 'u6-1');
+      await solve(page, byId('u6-1'), {run: false});
+      const drum = await center(page, actor('drum')), again = await center(page, '[data-kg-reset]');
+      await page.mouse.click(drum.x, drum.y);
+      await page.waitForSelector('[data-kg-stars]', {state: 'attached', timeout: 30000});
+      await page.mouse.click(drum.x, drum.y); await page.mouse.click(again.x, again.y);
+      await sleep(1300);
+      ok('r5 u6-1 drum: extra taps on the drum and "start again" just after passing – the reward card and Next still come', await page.locator('.kg-reward [aria-label="Next lesson"]').isVisible());
+      await toMap(page);
+
+      // u7-4: tapping the friends first, then Play, passes; no "try again" before every part was done
+      await openStone(page, 'u7-4');
+      await solve(page, byId('u7-4'), {run: false});
+      await tap(page, actor('parrot')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(300);
+      const noTry1 = await page.locator('[data-kg-result="try"]').count() === 0;
+      await tap(page, actor('cow')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(300);
+      const noTry2 = await page.locator('[data-kg-result="try"]').count() === 0;
+      const hand = await page.waitForSelector('[data-kg-hint="play"]', {timeout: 4000}).catch(() => null);
+      ok('r6 u7-4 parrot and cow tapped before Play: no "try again", and the hand points at Play', noTry1 && noTry2 && Boolean(hand));
+      await tap(page, '[data-kg-play]');
+      const r7 = await page.waitForSelector('[data-kg-stars]', {timeout: 30000}).catch(() => null);
+      ok('r7 …Play: the taps were kept, the story passes (3 stars)', r7 && await r7.getAttribute('data-kg-stars') === '3');
+      await toMap(page);
+      await openStone(page, 'u7-4');
+      await solve(page, byId('u7-4'), {run: false});
+      await tap(page, '[data-kg-play]'); await page.waitForSelector('[data-kg-running="0"]', {timeout: 30000}); await sleep(300);
+      const tapHand = await page.waitForSelector('[data-kg-hint="tap"]', {timeout: 4000}).catch(() => null);
+      ok('r8 u7-4 Play first: no "try again" either; the hand shows the next character to tap', await page.locator('[data-kg-result="try"]').count() === 0 && Boolean(tapHand));
+      await toMap(page);
+
+      // u3-1: a block dragged into a loop further along the same line lands in THAT loop
+      await openStone(page, 'u3-1');
+      await closeGoal(page);
+      await mouseDrag(page, '[data-kg-pal="hop:"]', '[data-kg-slot="0"]');
+      await mouseDrag(page, '[data-kg-pal="repeat:"]', '[data-kg-slot="0"]');
+      await mouseDrag(page, '[data-kg-pal="repeat:"]', '[data-kg-slot="0"]');
+      await mouseDrag(page, '[data-kg-strip="0"] [data-kg-blk="0:0"]', '[data-kg-loop="0:1"] .kg-slot-in');
+      const inA = await page.locator('[data-kg-loop="0:0"] .kg-loop-body [data-kg-blk]').count(), inB = await page.locator('[data-kg-loop="0:1"] .kg-loop-body [data-kg-blk]').count();
+      ok('r9 u3-1 line [hop, loop A, loop B]: hop dragged into loop A goes into loop A (not B, not lost)', inA === 1 && inB === 0 && await page.locator('[data-kg-strip="0"] > .kg-strip-body > [data-kg-blk]').count() === 2, JSON.stringify([inA, inB]));
+      await mouseDrag(page, '[data-kg-loop="0:1"] .kg-loop-head', '[data-kg-bin]');
+      await tap(page, '[data-kg-play]');
+      const r10 = await page.waitForSelector('[data-kg-stars]', {timeout: 30000}).catch(() => null);
+      ok('r10 …the empty loop to the bin, Play: 3 hops, 3 stars', r10 && await r10.getAttribute('data-kg-stars') === '3');
+      await toMap(page);
+
+      // class mode: "show the hand hint", then Next – the next lesson starts with its own big goal picture
+      await passGate(page);
+      await page.locator('[data-kg-tabbtn="class"]').click();
+      await page.locator('[data-kg-classpick]').selectOption('u3-1');
+      await page.locator('[data-kg-classstart]').click();
+      await page.waitForSelector('.kg-classbar'); await closeGoal(page);
+      await page.locator('.kg-classbar .kg-pill').nth(1).click();
+      await page.waitForSelector('[data-kg-hint]', {timeout: 5000}).catch(() => null);
+      await page.locator('.kg-classbar .kg-round').nth(1).click();
+      await page.waitForSelector('[data-kg-lesson="u3-2"]'); await sleep(800);
+      ok('r11 class mode: after "hint" on one lesson, the next lesson still opens with its big goal picture', await page.locator('[data-kg-goal="big"]').count() === 1 && await page.locator('[data-kg-hint]').count() === 0);
+      // phone portrait: the big goal picture fits on the screen
+      await page.locator('.kg-classbar .kg-pill').nth(2).click();
+      await page.waitForSelector('[data-kg-screen="adult"]');
+      await page.locator('[data-kg-close]').click();
+      await page.waitForSelector('[data-kg-screen="map"]');
+      await page.setViewportSize({width: 390, height: 844});
+      for (const id of ['u1-1', 'u7-1']) {
+        await openStone(page, id); await sleep(500);
+        const b = await page.locator('[data-kg-goal="big"]').boundingBox();
+        ok(`r12 phone portrait ${id}: the big goal picture is fully on the screen`, b && b.y >= 0 && b.x >= 0 && b.y + b.height <= 844 && b.x + b.width <= 390, JSON.stringify(b));
+        if (id === 'u1-1') ok('r13 one sky picture id per stage (the goal picture and the stage do not share ids)', await page.evaluate(() => { const ids = [...document.querySelectorAll('[id^="kgsky"]')].map((e) => e.id); return ids.length >= 2 && new Set(ids).size === ids.length; }));
+        await closeGoal(page);
+        await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      }
+      await page.setViewportSize({width: 1280, height: 800});
+
+      // grown-up gate: a wrong answer, "cancel", open again – still waiting
+      await page.locator('.kg-adult-btn').first().click();
+      await page.waitForSelector('.kg-gate');
+      const q = await page.locator('[data-kg-gate-q]').getAttribute('data-kg-gate-q');
+      const [qa, qb] = q.split('x').map(Number);
+      const wrong = (await page.locator('[data-kg-answer]').evaluateAll((els) => els.map((e) => Number(e.dataset.kgAnswer)))).find((n) => n !== qa * qb);
+      await page.locator(`[data-kg-answer="${wrong}"]`).click();
+      await page.locator('.kg-gate .kg-text-btn').click();
+      await page.locator('.kg-adult-btn').first().click();
+      await page.waitForSelector('.kg-gate');
+      ok('r14 grown-up gate: wrong answer, cancel, open again – still the 10 second wait (no answers to press)', await page.locator('.kg-gate-wait').isVisible() && await page.locator('[data-kg-answer]').count() === 0);
+      await sleep(10500);
+      ok('r15 …after 10 seconds the questions come back', await page.locator('[data-kg-answer]').count() === 4);
+      ok('r16 no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
     }
   } catch (e) { ok('part ' + PART + ' ran to the end', false, e && e.stack); if (h?.page) await shot(h.page, 'b10-error-' + PART.replace(/[^a-z0-9]/gi, '_')); }
   if (h) await h.ctx.close().catch(() => {});
