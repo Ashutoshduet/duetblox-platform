@@ -211,7 +211,8 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     if (!tapLesson || running || reward || dragRef.current) return;
     unlockAudio(); setGoalBig(false); setGoalPlaying(false); clearHintTimer();
     const fresh = tryDone.current;
-    if (!fresh && !viewRef.current.taps.some((t) => !t.popped && t.x === x && t.y === y)) return;
+    // only a balloon counts (on a fresh try every balloon is back, so a popped one may be tapped again)
+    if (!viewRef.current.taps.some((t) => (fresh || !t.popped) && t.x === x && t.y === y)) return;
     tryDone.current = false;
     runEvents([`tapcell:${x},${y}`], {fromStart: fresh});
   };
