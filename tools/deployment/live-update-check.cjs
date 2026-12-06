@@ -79,11 +79,14 @@ const logLines = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim()
       await page.waitForSelector('nav, .sidebar, #root *', {timeout: 30000});
       const s4 = await status(page);
       ok('f1 with no network (server stopped) the new app opens from its offline pack', s4 && s4.version === NEW && s4.ready, JSON.stringify(s4));
-      await page.goto(BASE + '?dc=j-blox-kite&lang=en#/challenge');
+      await page.goto(BASE + '?dc=s-blox-digits&lang=en#/challenge');
       await page.waitForSelector('[data-dc=brief]', {timeout: 60000});
+      await page.waitForSelector('.pyb-pane-code textarea', {timeout: 30000});
+      await page.fill('.pyb-pane-code textarea', 'n = int(input())\nprint(sum(int(d) for d in str(n)))\n');
       await page.click('[data-dc=check]');
       await page.waitForSelector('[data-dc=result]', {timeout: 120000});
-      ok('f2 the Challenge opens offline and "Check my work" runs the program in DUETBlox\'s Python (from the pack)', true, await page.$eval('[data-dc=result]', (e) => e.dataset.score));
+      const sc = await page.$eval('[data-dc=result]', (e) => e.dataset.score);
+      ok('f2 the Challenge opens offline and "Check my work" runs a right program in DUETBlox\'s Python (from the pack): 100', sc === '100', sc);
       await shot('dx-offline-challenge');
       await page.goto(BASE + '#/pyblocks');
       await page.waitForSelector('.pyb-pane-code', {timeout: 60000});
