@@ -66,10 +66,16 @@ const logLines = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim()
       const s3 = await status(page);
       ok(`u4 the new offline pack is ready (${s3 && s3.files} files, ${((Date.now() - t0) / 1000).toFixed(0)} s)`, s3 && s3.ready && s3.version === NEW, JSON.stringify(s3));
       const got = logLines().slice(before).filter((l) => / GET /.test(l)).map((l) => l.replace(/^\d+ GET /, ''));
-      const heavy = got.filter((u) => /\/(scratch|scratch-media|models|python|firmware|fonts|pyblocks)\//.test(u));
+      // PACK (the deploy's pack.json: changed and added files): a vendor file this update really changed may be fetched (Build 11: the Scratch editor)
+      const pack = process.env.PACK ? JSON.parse(fs.readFileSync(process.env.PACK, 'utf8')) : null;
+      const changedSet = new Set(pack ? [...pack.changed, ...pack.added] : []);
+      const heavy = got.filter((u) => /\/(scratch|scratch-media|models|python|firmware|fonts|pyblocks)\//.test(u) && !changedSet.has(u.split('?')[0]));
       const bad404 = logLines().slice(before).filter((l) => /^404 /.test(l));
       ok('u5 the update fetched only the new and changed files; Scratch, its media, ML models, Python and firmware came from the old pack (' + got.length + ' requests)', heavy.length === 0, heavy.slice(0, 8).join(' '));
       ok('u6 no file was missing on the server', bad404.length === 0, bad404.slice(0, 5).join(' | '));
+      if (pack) { const shell = new Set([BASE.replace(/^https?:\/\/[^/]+/, ''), ...['sw.js', 'offline-manifest.json', 'update.html', 'index.html'].map((f) => BASE.replace(/^https?:\/\/[^/]+/, '') + f)]);
+        const other = [...new Set(got.map((u) => u.split('?')[0]))].filter((u) => !changedSet.has(u) && !shell.has(u));
+        ok('u5b every file the update fetched is one this build changed or added (' + changedSet.size + ' in the deploy)', other.length === 0, other.slice(0, 8).join(' ')); }
       console.log('  requests during the update: ' + [...new Set(got)].sort().join(' '));
       await shot('dx-new-ready');
     }
