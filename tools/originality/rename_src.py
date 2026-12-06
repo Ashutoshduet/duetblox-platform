@@ -8,7 +8,7 @@ import re, sys
 
 KEEP = {  # written into saved / exported files or compared on import: not display text
     'DuetBlox Junior', 'DUETBlox image model', 'DUETBlox sound model', 'DUETBlox pose model', 'DUETBlox experimental object finder',
-    'DUETBlox / TensorFlow.js', 'DUETBlox analog circuit', 'Choose a DuetBlox Junior .junior.json project.',
+    'DUETBlox / TensorFlow.js', 'DUETBlox analog circuit',
 }
 KEEP_FILES = {'src/hardware/firmware-source.js'}   # the board firmware's protocol answer ("DUETBLOX 1 …") is not display text
 KEEP_PREFIX = ('Junior ${', 'Junior $\ue000')   # Scratch message names inside a compiled story (never shown)

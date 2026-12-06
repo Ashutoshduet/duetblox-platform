@@ -45,7 +45,7 @@ function validateBlocks(blocks,counter,depth=0){if(!Array.isArray(blocks))throw 
 export function parseJuniorProject(input){
  if(typeof input==='string'&&input.length>35_000_000)throw new Error('Titli Blocks projects must be smaller than 35 MB.');
  const data=typeof input==='string'?JSON.parse(input):input;
- if(data?.schema!=='duetblox-junior'||![1,2].includes(data.version))throw new Error('Choose a DuetBlox Junior .junior.json project.');
+ if(data?.schema!=='duetblox-junior'||![1,2].includes(data.version))throw new Error('Choose a Titli Blocks project (a .junior.json file).');
  if(!Array.isArray(data.scenes)||!data.scenes.length||data.scenes.length>12)throw new Error('A Titli Blocks project needs between 1 and 12 scenes.');
  if(data.assets!==undefined&&(!Array.isArray(data.assets)||data.assets.length>100))throw new Error('Use at most 100 custom media assets.');
  let bytes=0;const assets=(data.assets||[]).map(asset=>{const valid=validateMediaAsset(asset);bytes+=valid.data.length;if(bytes>30_000_000)throw new Error('Custom media must total less than 30 MB.');return valid;});

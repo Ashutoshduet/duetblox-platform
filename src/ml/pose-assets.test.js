@@ -15,5 +15,5 @@ test('a controlled page can load ResNet immediately',async()=>{
  await ensurePoseAssets({architecture:'ResNet50'},{secure:true,serviceWorker:{controller:appWorker()},register:async()=>{},origin});
 });
 test('missing worker control is bounded and explains how to retry',async()=>{
- await assert.rejects(ensurePoseAssets({architecture:'ResNet50'},{secure:true,serviceWorker:new EventTarget(),register:async()=>{},timeout:2,origin}),/Reload DUETBlox/);
+ await assert.rejects(ensurePoseAssets({architecture:'ResNet50'},{secure:true,serviceWorker:new EventTarget(),register:async()=>{},timeout:2,origin}),/Reload DUET Jugnu/);
 });

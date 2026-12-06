@@ -80,7 +80,7 @@ test('nested edits and deletion keep the remaining program intact', () => {
 });
 
 test('project import rejects incompatible schema and unknown execution blocks', () => {
-  assert.throws(() => parseJuniorProject('{}'), /Junior/);
+  assert.throws(() => parseJuniorProject('{}'), /Titli Blocks/);
   const project = makeJuniorProject();
   project.scenes[0].sprites[0].scripts[0].blocks.push({type: 'execute-js'});
   assert.throws(() => parseJuniorProject(project), /Unsupported/);
@@ -245,8 +245,8 @@ test('keyboard starts and until predicates round trip without changing their mea
  const restored=parseJuniorProject(serializeJuniorProject(project)).scenes[0].sprites[0].scripts[0];
  assert.equal(restored.key,'left arrow');assert.equal(restored.trigger,'key');assert.equal(restored.blocks[0].condition.key,'space');assert.equal(restored.blocks[1].children[0].type,'move');
  sprite.scripts[0].key='Escape';assert.throws(()=>parseJuniorProject(project),/supported key/);
- for(const type of ['constructor','__proto__','toString']){assert.throws(()=>makeJuniorBlock(type),/Unknown block/);sprite.scripts=[{...makeJuniorScript(),blocks:[{type}]}];assert.throws(()=>parseJuniorProject(project),/Unsupported Junior block/);}
- sprite.scripts=[{...makeJuniorScript(),trigger:'constructor'}];assert.throws(()=>parseJuniorProject(project),/Unsupported Junior start/);
+ for(const type of ['constructor','__proto__','toString']){assert.throws(()=>makeJuniorBlock(type),/Unknown block/);sprite.scripts=[{...makeJuniorScript(),blocks:[{type}]}];assert.throws(()=>parseJuniorProject(project),/Unsupported Titli Blocks block/);}
+ sprite.scripts=[{...makeJuniorScript(),trigger:'constructor'}];assert.throws(()=>parseJuniorProject(project),/Unsupported Titli Blocks start/);
 });
 
 test('new basic blocks compile native Scratch inputs, correct menus and scene-guarded key hats',()=>{

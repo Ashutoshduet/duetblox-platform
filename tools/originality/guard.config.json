@@ -27,10 +27,10 @@
  "allow": [
   "DUETBLOX 1",
   "DUETBlox Live v1",
-  "DuetBlox Junior",
   "DUETBlox (image|sound|pose) model",
   "DUETBlox experimental object finder",
   "DUETBlox / TensorFlow\\.js",
-  "DUETBlox analog circuit"
+  "DUETBlox analog circuit",
+  "^DuetBlox Junior$"
  ]
 }

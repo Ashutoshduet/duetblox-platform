@@ -60,7 +60,7 @@ test('workspace rejects invalid Titli Blocks execution blocks', async () => {
   const junior = makeJuniorProject();
   junior.scenes[0].sprites[0].scripts[0].blocks.push({id: 'unsupported', type: 'execute-js'});
   await assert.rejects(parseWorkspace(await archive({junior})), /Unsupported/);
-  await assert.rejects(parseWorkspace(await archive({junior: {schema: 'other', version: 1}})), /Junior/);
+  await assert.rejects(parseWorkspace(await archive({junior: {schema: 'other', version: 1}})), /Titli Blocks/);
 });
 
 test('workspace rejects a nested Scratch archive without a stage', async () => {

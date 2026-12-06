@@ -59,7 +59,7 @@ test('file imports own the model operation before a deferred file read begins',a
 });
 test('dataset file reads are locked and rejected input cannot mutate a previous dataset',async()=>{
   const store=memory(),service=new TextModelService(store);service.dataset=exampleTextDataset();const previous=service.dataset;let resolve;const reading=new Promise(r=>resolve=r),importing=service.importDatasetFile({size:100,text:()=>reading});
-  assert.throws(()=>service.beginWorkspaceImport(),/Wait/);resolve('{"kind":"wrong"}');await assert.rejects(importing,/DUETBlox text dataset/);assert.equal(service.dataset,previous);assert.equal(service.state.busy,false);assert.equal(store.records.has('text-dataset'),false);
+  assert.throws(()=>service.beginWorkspaceImport(),/Wait/);resolve('{"kind":"wrong"}');await assert.rejects(importing,/DUET Jugnu text dataset/);assert.equal(service.dataset,previous);assert.equal(service.state.busy,false);assert.equal(store.records.has('text-dataset'),false);
 });
 test('failed model file decoding releases the operation and preserves the active model',async()=>{
   const service=new TextModelService(memory());await service.train(examples());const old=service.model;await assert.rejects(service.importFiles([{size:100,text:async()=>'{invalid'}]),/JSON|property name/);assert.equal(service.model,old);assert.equal(service.state.busy,false);

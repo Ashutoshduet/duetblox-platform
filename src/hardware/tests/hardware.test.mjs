@@ -22,7 +22,7 @@ function blinkProject() {
 }
 
 test('catalog separates implemented software from physical verification and plans', () => {
-  assert.equal(boardRegistry.filter(b => b.inCurrentWebCatalog).length, 14);
+  assert.equal(boardRegistry.filter(b => b.inCurrentWebCatalog).length, 5);   // Build 11: our own catalog (Uno, Mega, Nano, ESP32, micro:bit planned); ESP32-CAM stays out of the web list
   assert.equal(boardRegistry.filter(b => b.live).length, 5);
   assert.ok(boardRegistry.every(b => b.physicalVerified === false));
   assert.equal(validatePin('arduino-mega', 46, 'pwm'), 46);
