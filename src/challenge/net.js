@@ -18,12 +18,15 @@ export function readQueue() {const q = read(QKEY, []); return Array.isArray(q) ?
 function writeQueue(q) {write(QKEY, q.slice(-100));}
 export function enqueue(item) {writeQueue([...readQueue(), item]);}
 
-/** who is signed in to the LMS on this browser now ('' = nobody); remembered for use without internet */
+/** who is signed in to the LMS on this browser now ('' = nobody); remembered for use without internet. "at" is when the
+    request was sent: an older answer that arrives later never overwrites a newer one (the LMS's pages and the challenge
+    page write it too, at every sign-in and sign-out); a time from the future (a clock put back) does not count */
 export async function whoNow() {
-  const me = await api('me', {}, 'index.php');
+  const t = Date.now(), me = await api('me', {}, 'index.php');
   token = me.csrf;
   const uid = me.user && me.user.role !== 'general' ? String(me.user.id) : '';
-  write(WHO, {uid, at: Date.now()});
+  const o = read(WHO, null);
+  if (!(o && o.at > t && o.at <= Date.now() + 300000)) write(WHO, {uid, at: t});
   return uid;
 }
 /** the account last seen signed in on this browser (without internet the session is still theirs) */
