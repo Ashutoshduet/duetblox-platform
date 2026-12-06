@@ -13,7 +13,7 @@ import TurtleStage from '../pyblocks/TurtleStage.jsx';
 import {TurtleRunner} from '../pyblocks/runner.js';
 import {BLOX_TASKS, bloxTaskById, t3} from './tasks.js';
 import {checkBlox} from './check.js';
-import {api, enqueue, flushQueue, newId, onSite, readQueue} from './net.js';
+import {api, enqueue, flushQueue, keepStart, lastWho, newId, onSite, readQueue, startOf, whoNow} from './net.js';
 import '../pyblocks/pyblocks.css';
 import './challenge.css';
 
@@ -52,7 +52,12 @@ const W = {
   reDone: t3('Re-checked {n}: {v} verified, {x} lower.', '{n} दोबारा जाँचे: {v} सही, {x} कम।', '{n} dobara jaanche: {v} verified, {x} kam.'),
   late: t3('Sent after the close (offline work): {who} · {task} · {h} h late', 'बंद होने के बाद भेजा (ऑफ़लाइन काम): {who} · {task} · {h} घंटे देर', 'Band hone ke baad bheja (offline kaam): {who} · {task} · {h} ghante der'),
   reject: t3('Reject', 'अस्वीकार', 'Reject'), rejected: t3('Rejected', 'अस्वीकार किया', 'Reject kiya'),
-  err: t3('Could not open: {e}', 'नहीं खुला: {e}', 'Nahi khula: {e}'), unknown: t3('This task is not in DUETBlox.', 'यह काम DUETBlox में नहीं है।', 'Yeh kaam DUETBlox mein nahi hai.')
+  err: t3('Could not open: {e}', 'नहीं खुला: {e}', 'Nahi khula: {e}'), unknown: t3('This task is not in DUETBlox.', 'यह काम DUETBlox में नहीं है।', 'Yeh kaam DUETBlox mein nahi hai.'),
+  offWork: t3('No internet: keep working. Your submission will be kept on this device and sent when the internet is back (no time bonus for work sent later).', 'इंटरनेट नहीं: काम जारी रखिए। आपका जमा इस डिवाइस पर रखा जाएगा और इंटरनेट आने पर भेजा जाएगा (बाद में भेजे काम पर समय बोनस नहीं)।', 'Internet nahi: kaam jaari rakhiye. Aapka submission is device par rakha jayega aur internet aane par bheja jayega (baad mein bheje kaam par time bonus nahi).'),
+  others: t3('Work of another student is waiting on this device; it is sent when they sign in.', 'इस डिवाइस पर किसी दूसरे विद्यार्थी का काम रुका है; उनके साइन इन करने पर भेजा जाएगा।', 'Is device par kisi doosre student ka kaam ruka hai; unke sign in karne par bheja jayega.'),
+  lateTitle: t3('Late work (sent after the close)', 'देर से भेजा काम (बंद होने के बाद)', 'Der se bheja kaam (band hone ke baad)'),
+  lateNone: t3('No DUETBlox work waits for a decision.', 'DUETBlox का कोई काम निर्णय के इंतज़ार में नहीं।', 'DUETBlox ka koi kaam faisle ke intezaar mein nahi.'),
+  approve: t3('Check and approve', 'जाँचकर स्वीकार कीजिए', 'Jaanch kar approve kijiye'), approved: t3('Approved: {s}', 'स्वीकार: {s}', 'Approved: {s}')
 };
 const tx = (o, locale, a) => {const s = (o && (o[locale] || o.en)) || ''; return a ? s.replace(/\{(\w+)\}/g, (m, k) => (a[k] == null ? '' : typeof a[k] === 'object' ? (a[k][locale] || a[k].en || '') : String(a[k]))) : s;};
 const mmss = ms => {const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;};
@@ -93,6 +98,9 @@ export default function ChallengeStudio({active = true}) {
   const [tab, setTab] = useState('blocks');
   const [now, setNow] = useState(Date.now());
   const [vlog, setVlog] = useState(null);
+  const [uid, setUid] = useState('');               // the LMS account doing a round's task (drafts and queued work are its own)
+  const [others, setOthers] = useState(0);
+  const [late, setLate] = useState(null);           // organisers: the round's DUETBlox work sent after the close
   const runner = useRef(null), stage = useRef(null), blocks = useRef(null), saveTimer = useRef(0);
   useMemo(() => prepareBlockly(locale), [locale]);
   useEffect(() => {const l = P.get('lang'); if (['en', 'hi', 'hg'].includes(l) && l !== locale) setLessonLocale(l);}, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -101,14 +109,15 @@ export default function ChallengeStudio({active = true}) {
   useEffect(() => {
     runner.current = new TurtleRunner({});
     runner.current.load().catch(() => {});
-    const online = () => flushQueue().then(n => {if (n) setMsg({text: W.qsent});}).catch(() => {});
+    const online = () => flushQueue().then(f => {setOthers(f.others); if (f.sent) setMsg({text: W.qsent});}).catch(() => {});
     window.addEventListener('online', online); setTimeout(online, 1500);
     return () => {window.removeEventListener('online', online); runner.current?.dispose(); runner.current = null;};
   }, []);
   useEffect(() => {if (!active) {runner.current?.stop(); stage.current?.stop();}}, [active]);
   useEffect(() => {if (!start) return undefined; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t);}, [start]);
 
-  const draftKey = t => `duetblox.dc.${rid ? rid + '.' : ''}${t.id}`;
+  // a round's draft is kept under the account that did it (the next student on a shared computer starts afresh)
+  const draftKey = (t, round = rid, who = uid) => `duetblox.dc.${round ? `${who}.${round}.` : ''}${t.id}`;
   const code = task?.mode === 'text' ? textCode : blockCode.code;
   const run = useCallback((c, o) => runner.current.run(c, o), []);
 
@@ -117,7 +126,7 @@ export default function ChallengeStudio({active = true}) {
     const round = opts.rid ?? rid;
     if (!T || (!T.practice && !round && !opts.view)) {setTask(null); setList(true); setMsg({bad: true, text: W.unknown}); return;}
     setTask(T); setList(false); setHints(0); setResult(null); setProblem(null); setOutput([]); setStart(null); setMsg(null);
-    const d = opts.view ? null : store.get(`duetblox.dc.${round ? round + '.' : ''}${T.id}`);
+    const d = opts.view ? null : store.get(draftKey(T, round, opts.uid ?? uid));
     const ws = opts.view ? opts.view.data?.ws : d?.ws;
     const text = opts.view ? opts.view.data?.code : d?.text;
     setTextCode(T.mode === 'text' ? (typeof text === 'string' ? text : T.text) : '');
@@ -129,7 +138,7 @@ export default function ChallengeStudio({active = true}) {
     if (!opts.view) {
       const u = new URL(window.location.href); u.searchParams.set('dc', T.id); if (round) u.searchParams.set('dr', round); window.history.replaceState(null, '', u);
     }
-  }, [rid]);
+  }, [rid, uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // what the page was opened for
   useEffect(() => {
@@ -142,22 +151,38 @@ export default function ChallengeStudio({active = true}) {
       }).catch(e => setMsg({bad: true, text: e.code === 'login' || e.code === 'csrf' ? W.signIn : {en: tx(W.err, 'en', {e: e.message}), hi: tx(W.err, 'hi', {e: e.message}), hg: tx(W.err, 'hg', {e: e.message})}}));
       return;
     }
-    if (id && id !== 'practice') open(id); else setList(true);
+    if (!id || id === 'practice') {setList(true); return;}
+    if (!rid) {open(id); return;}
+    // a round: whose work this is (without internet: the account last signed in on this browser)
+    (onSite() ? whoNow().catch(() => lastWho()) : Promise.resolve('')).then(who => {
+      if (!who) {setRid(''); setList(true); setMsg({bad: true, text: onSite() ? W.signIn : W.offSite}); return;}
+      setUid(who); open(id, {uid: who});
+    });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // a round's task: the server starts its clock
   useEffect(() => {
-    if (!task || !rid || view) return;
+    if (!task || !rid || view || !uid) return;
     if (!onSite()) {setMsg({bad: true, text: W.offSite}); setRid(''); return;}
-    api('task.start', {rid, task: task.id}).then(r => setStart({s0: r.s0, limit: r.limit, left: r.left, skew: Date.now() - r.now}))
-      .catch(e => setMsg({bad: true, text: e.net ? W.offStart : ['login', 'csrf', 'profile'].includes(e.code) ? W.signIn : {en: e.message}}));
-  }, [task?.id, rid]); // eslint-disable-line react-hooks/exhaustive-deps
+    api('task.start', {rid, task: task.id}).then(r => {const st = {s0: r.s0, limit: r.limit, left: r.left, skew: Date.now() - r.now}; setStart(st); keepStart(uid, rid, task.id, st);})
+      .catch(e => {
+        // no internet: a task this account started before keeps its clock, and its submission waits on the device
+        const kept = e.net ? startOf(uid, rid, task.id) : null;
+        if (kept) {setStart(kept); setMsg({bad: true, text: W.offWork});}
+        else setMsg({bad: true, text: e.net ? W.offStart : ['login', 'csrf', 'profile'].includes(e.code) ? W.signIn : {en: e.message}});
+      });
+  }, [task?.id, rid, uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the work is kept on this device while it is done
+  // the work is kept on this device while it is done (and at once when the page is left: a reload loses nothing)
+  const pending = useRef(null);
+  useEffect(() => {const flush = () => {if (pending.current) {clearTimeout(saveTimer.current); pending.current(); pending.current = null;}}; window.addEventListener('pagehide', flush); return () => window.removeEventListener('pagehide', flush);}, []);
   const keep = next => {
     if (!task || view) return;
     clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => store.set(draftKey(task), {...(store.get(draftKey(task)) || {}), ...next, at: Date.now()}), 600);
+    const key = draftKey(task), all = {...(pending.current?.key === key ? pending.current.next : {}), ...next};
+    const save = () => store.set(key, {...(store.get(key) || {}), ...all, at: Date.now()});
+    pending.current = Object.assign(save, {key, next: all});
+    saveTimer.current = setTimeout(() => {pending.current?.(); pending.current = null;}, 600);
   };
   const onBlocksChange = useCallback(next => {
     setBlockCode({code: next.code, state: next.state});
@@ -195,7 +220,7 @@ export default function ChallengeStudio({active = true}) {
     const c = await check(); if (!c) return;
     const ws = task.mode === 'blocks' ? (blocks.current?.save?.() || blockCode.state) : null;
     const data = {code: c.sub.code, mode: task.mode, ...(ws && JSON.stringify(ws).length < 60000 ? {ws} : {})};
-    const body = {rid, task: task.id, data, sc: c.res.score, tests: c.res.tests.map(x => ({id: x.id, ok: x.ok, pts: x.pts, max: x.max})), cv: c.res.cv, seed: c.res.seed, fin: Date.now()};
+    const body = {rid, task: task.id, uid, data, sc: c.res.score, tests: c.res.tests.map(x => ({id: x.id, ok: x.ok, pts: x.pts, max: x.max})), cv: c.res.cv, seed: c.res.seed, fin: Date.now()};
     const qid = newId();
     setBusy(true); setMsg({text: W.sending});
     try {
@@ -203,17 +228,31 @@ export default function ChallengeStudio({active = true}) {
       // one submission every 3 seconds per student: a second one sent at once waits a moment and goes by itself
       const r = await send().catch(e => (e.status === 429 && e.code === 'rate' ? new Promise(ok => setTimeout(ok, 3500)).then(send) : Promise.reject(e)));
       setMsg({text: {en: '', hi: '', hg: ''}, sent: r});
-      setStart(s => s && {...s, left: r.left});
+      setStart(s => {if (!s) return s; const st = {...s, left: r.left}; keepStart(uid, rid, task.id, st); return st;});
     } catch (e) {
-      if (e.net) {enqueue({qid, body, at: Date.now()}); setMsg({bad: true, text: W.queued});}
+      if (e.net) {enqueue({uid, qid, body, at: Date.now()}); setMsg({bad: true, text: W.queued});}
       else setMsg({bad: true, text: ['login', 'csrf'].includes(e.code) ? W.signIn : {en: e.message}});
     }
     setBusy(false);
   }
 
-  // organisers: re-verify the round's DUETBlox work in this browser, with the server's seeds
+  // organisers: the round's DUETBlox work sent after the close, decided one by one (never by the batch re-verify)
+  const loadLate = useCallback(() => api('late.list', {rid: verifyRid}).then(j => setLate({subs: j.subs.filter(s => s.kind === 'blox'), certs: j.certs})).catch(e => setLate({subs: [], err: e.message})), [verifyRid]);
+  useEffect(() => {if (verifyRid) loadLate();}, [verifyRid, loadLate]);
+  async function decide(s, ok) {
+    try {
+      if (!ok) await api('verify.save', {id: s.id, reject: true});
+      else {
+        const T = bloxTaskById(s.task);
+        const res = T ? await checkBlox(T, {code: s.data?.code}, s.seed, run) : {score: 0, tests: []};
+        await api('verify.save', {id: s.id, sc: res.score, tests: res.tests.map(x => ({id: x.id, ok: x.ok, pts: x.pts, max: x.max})), late: 'approve'});
+      }
+    } catch (e) {setLate(l => ({...l, err: e.message}));}
+    loadLate();
+  }
+  // organisers: re-verify the round's DUETBlox work in this browser, with the server's seeds (late work is not in this list)
   async function reverify() {
-    const log = {n: 0, v: 0, x: 0, late: [], err: ''}; setVlog({...log});
+    const log = {n: 0, v: 0, x: 0, err: ''}; setVlog({...log});
     try {
       for (;;) {
         const j = await api('verify.list', {rid: verifyRid, kind: 'blox'});
@@ -222,7 +261,7 @@ export default function ChallengeStudio({active = true}) {
           const T = bloxTaskById(s.task);
           const res = T ? await checkBlox(T, {code: s.data?.code}, s.seed, run) : {score: 0, tests: []};
           const r = await api('verify.save', {id: s.id, sc: res.score, tests: res.tests.map(x => ({id: x.id, ok: x.ok, pts: x.pts, max: x.max}))});
-          log.n++; if (r.st === 'v') log.v++; else log.x++; if (s.late) log.late.push(s);
+          log.n++; if (r.st === 'v') log.v++; else log.x++;
           setVlog({...log});
         }
         if (!j.more) break;
@@ -231,7 +270,7 @@ export default function ChallengeStudio({active = true}) {
     setVlog({...log, done: true});
   }
 
-  const queue = readQueue();
+  const queue = readQueue().filter(x => x.uid === (uid || lastWho()));
   const used = start ? now - start.skew - start.s0 : 0;
   const bonus = start && task ? Math.round(task.bonus * Math.max(0, 1 - used / start.limit)) : 0;
   const target = useMemo(() => targetEvents(task), [task]);
@@ -243,7 +282,13 @@ export default function ChallengeStudio({active = true}) {
       <p className="pyb-muted">{verifyRid}</p>
       {!vlog && <button className="button primary" data-dc="verify" onClick={reverify}>{L(W.verifyGo)}</button>}
       {vlog && <p data-dc="vlog" role="status">{L(W.reDone, vlog)}{vlog.done ? ' ✓' : ' …'}{vlog.err ? ` · ${vlog.err}` : ''}</p>}
-      {vlog?.late?.map(s => <p key={s.id} className="dcb-msg">{L(W.late, {who: `${s.name}, ${s.school}`, task: s.task, h: (s.late_by / 3600000).toFixed(1)})} <RejectButton id={s.id} locale={locale}/></p>)}
+      <h2 className="dcb-late-h">{L(W.lateTitle)}</h2>
+      {late && !late.subs.length && <p className="pyb-muted" data-dc="late-none">{L(W.lateNone)}</p>}
+      {late?.subs.map(s => <p key={s.id} className="dcb-msg" data-dc-late={s.id}>{L(W.late, {who: `${s.name}, ${s.school}`, task: s.task, h: (s.late_by / 3600000).toFixed(1)})}{' '}
+        {s.st !== 'p' ? <b>{s.rej ? L(W.rejected) : L(W.approved, {s: s.vsc})}</b> : !late.certs && <>
+          <button className="pyb-small-button" data-dc="approve" onClick={() => decide(s, true)}>{L(W.approve)}</button>{' '}
+          <button className="pyb-small-button" data-dc="reject" onClick={() => decide(s, false)}>{L(W.reject)}</button></>}</p>)}
+      {late?.err && <p className="dcb-msg bad">{late.err}</p>}
       {onSite() && <a className="button secondary" href="/lms/challenge/#org"><ArrowLeft size={15}/> {L(W.hub)}</a>}
     </div></div>;
   }
@@ -284,6 +329,7 @@ export default function ChallengeStudio({active = true}) {
       </div>}
       {msg && <p className={`dcb-msg ${msg.bad ? 'bad' : ''}`} data-dc="msg" role="status">{msg.sent ? <>{L(W.sent, {p: msg.sent.pts, best: msg.sent.best ? W.sentBest : '', left: L(W.tries, {n: msg.sent.left})})} {L(W.prov)}</> : L(msg.text)}</p>}
       {queue.length > 0 && <p className="dcb-msg bad">{L(W.qn, {n: queue.length})}</p>}
+      {others > 0 && <p className="dcb-msg">{L(W.others)}</p>}
     </section>}
 
     <nav className="pyb-tabs" aria-label="Views">
@@ -318,8 +364,3 @@ export default function ChallengeStudio({active = true}) {
   </div>;
 }
 
-function RejectButton({id, locale}) {
-  const [done, setDone] = useState(false);
-  if (done) return <span>{tx(W.rejected, locale)}</span>;
-  return <button className="pyb-small-button" onClick={() => api('verify.save', {id, reject: true}).then(() => setDone(true)).catch(() => {})}>{tx(W.reject, locale)}</button>;
-}
