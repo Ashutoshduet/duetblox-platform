@@ -124,14 +124,16 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   }, []);
   // the teacher's buttons in class mode (a button pressed for an earlier lesson is not carried into this one)
   useEffect(() => {
-    if (!command || (command.k && command.k < born.current)) return;
+    if (!command || (command.k && command.k <= born.current)) return;
     if (command.type === 'goal') { setGoalBig(true); setGoalPlaying(true); }
     if (command.type === 'hint') showHint();
     if (command.type === 'reset') { setReward(null); reset(); }
   }, [command]);
 
-  const reset = useCallback(() => { token.current++; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); }, [lesson]);
-  const commit = (next) => { setProgram(next); setHint(null); if (!running) { events.current = []; seen.current = new Set(); setView(initialView(lesson)); setResult(null); } };
+  const reset = useCallback(() => { token.current++; clearHintTimer(); events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); }, [lesson]);
+  // a change to the program cancels anything still waiting from the last run (e.g. a hint for the old program)
+  const commit = (next) => { setProgram(next); setHint(null); clearHintTimer(); if (!running) { token.current++; events.current = []; seen.current = new Set(); setView(initialView(lesson)); setResult(null); } };
+  const later = (fn, ms) => { clearHintTimer(); hintTimer.current = setTimeout(() => { hintTimer.current = null; fn(); }, ms); };
 
   // ---------- running ----------
   async function runEvents(newEvents, {fromStart}) {
@@ -168,7 +170,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
       if (missing) {
         setRunning(false);
         // nothing is wrong yet: the hand shows what to do next (tap the next character, or press Play)
-        setTimeout(() => { if (token.current === my) setHint(missing === 'flag' ? {play: true, k: Date.now()} : {tapOnly: true, actor: missing.slice(4), k: Date.now()}); }, 700 / SPEED);
+        later(() => { if (token.current === my) setHint(missing === 'flag' ? {play: true, k: Date.now()} : {tapOnly: true, actor: missing.slice(4), k: Date.now()}); }, 700 / SPEED);
         return;
       }
       res = judge(lesson, prog, simulate(lesson, prog, needed).trace);
@@ -182,11 +184,12 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
       onPass?.(res.stars);
     } else {
       setRunning(false);
+      seen.current = new Set(); // the next try starts again: Play and/or each character's tap are waited for again
       // kind feedback: a wiggle and a thinking face, then the hint bulb glows; after two tries the hand shows the way
       setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'think', anim: 'think', animKey: a.animKey + 1} : a))}));
       play('hmm'); say('again');
       const n = ++triesRef.current; setTries(n);
-      if (n >= 2) setTimeout(() => { if (token.current === my) showHint(); }, 1100 / SPEED);
+      if (n >= 2) later(() => { if (token.current === my) showHintRef.current(); }, 1100 / SPEED);
     }
   }
   const pressPlay = () => {
@@ -345,7 +348,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     <div className="kg-main">
       <div className="kg-stage-wrap">
         {!free && <GoalFilm lesson={lesson} big={goalBig} playing={goalPlaying} card={lesson.scene.card}
-          onClose={() => { setGoalBig(false); unlockAudio(); if (!firstHint.current) { firstHint.current = true; clearHintTimer(); hintTimer.current = setTimeout(() => showHintRef.current(), 350); } }} onReplay={(on) => { setGoalPlaying(on); if (on) setGoalBig(true); }}/>}
+          onClose={() => { setGoalBig(false); unlockAudio(); if (!firstHint.current) { firstHint.current = true; later(() => showHintRef.current(), 350); } }} onReplay={(on) => { setGoalPlaying(on); if (on) { clearHintTimer(); setHint(null); setGoalBig(true); } }}/>}
         <Stage lesson={lesson} view={view} onTapActor={onTapActor} onTapCell={onTapCell} tappable={tappable} className="kg-stage-main"/>
       </div>
       <div className={`kg-controls ${palette.length > 8 ? 'kg-wide' : ''}`}>

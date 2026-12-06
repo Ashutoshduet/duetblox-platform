@@ -155,7 +155,9 @@
 .kg-star-on{animation:kgstar .5s calc(var(--d) + var(--rd)) both}
 @keyframes kgstar{0%{filter:grayscale(1);opacity:.25;transform:scale(.6) rotate(-30deg)}70%{transform:scale(1.25) rotate(8deg)}100%{filter:none;opacity:1;transform:scale(1)}}
 .kg-reward-hero{width:clamp(110px,22vw,180px);animation:kghop .7s calc(.3s + var(--rd)) 3}
-.kg-reward-actions{display:flex;gap:16px;align-items:center}
+.kg-reward-actions{display:flex;gap:16px;align-items:center;animation:kgreveal 0s var(--rd) both}
+/* the buttons cannot be pressed before the card is seen (an excited tap during the cheer lands on the backdrop) */
+@keyframes kgreveal{from{visibility:hidden}to{visibility:visible}}
 .kg-confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 .kg-confetti i{position:absolute;top:-20px;left:var(--x);width:14px;height:22px;background:var(--c);border-radius:4px;animation:kgfall 1.9s calc(var(--d) + var(--rd,0s)) ease-in forwards;transform:rotate(var(--r))}
 @keyframes kgfall{to{transform:translateY(110vh) rotate(calc(var(--r) + 540deg))}}

@@ -113,26 +113,27 @@ export default function KGCourse({onExit, onOpenJunior}) {
   useEffect(() => { if (!profileId && ['map', 'lesson', 'free'].includes(screen)) setScreen('picker'); }, [profileId, screen]);
   const lesson = lessonId ? lessonById(lessonId) : null;
   const nextOf = (id) => LESSONS[LESSONS.findIndex((l) => l.id === id) + 1] || null;
+  const goClass = (id) => { setCmd(null); setClassAt(id); };
   const openLesson = (id) => { setLessonId(id); setFreeProgram(null); setRunKey((k) => k + 1); setScreen('lesson'); if (profileId) kgStore.setLast(profileId, id); };
 
   if (adult) return <div className="kg-root" lang={htmlLang(lang)}><AdultArea store={kgStore} data={data} onClose={() => setAdult(false)} onExit={onExit}
-    onClass={(id) => { setAdult(false); setClassAt(id); setScreen('class'); }}
-    onTeacherLesson={(id) => { setAdult(false); setClassAt(id); setScreen('class'); }}
+    onClass={(id) => { setAdult(false); goClass(id); setScreen('class'); }}
+    onTeacherLesson={(id) => { setAdult(false); goClass(id); setScreen('class'); }}
     onOpenJunior={onOpenJunior}/></div>;
 
   let body;
   if (screen === 'class' && classAt) {
     const L = lessonById(classAt), i = LESSONS.indexOf(L), p = planFor(L.id, lang);
     const bar = <div className="kg-classbar">
-      <button className="kg-round" aria-label={t(lang, 'prev')} disabled={i === 0} {...press(() => setClassAt(LESSONS[i - 1].id))}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>
+      <button className="kg-round" aria-label={t(lang, 'prev')} disabled={i === 0} {...press(() => goClass(LESSONS[i - 1].id))}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>
       <div className="kg-classbar-title"><b>{L.unit === 'w' ? t(lang, 'warmup') : t(lang, 'unit', {n: L.unit.slice(1)})} · {t(lang, 'lesson', {n: L.id.split('-').pop().replace(/^w/, '')})}</b><span>{p.title}</span></div>
-      <button className="kg-round" aria-label={t(lang, 'next')} disabled={i === LESSONS.length - 1} {...press(() => setClassAt(LESSONS[i + 1].id))}><span dangerouslySetInnerHTML={{__html: ICONS.right}}/></button>
+      <button className="kg-round" aria-label={t(lang, 'next')} disabled={i === LESSONS.length - 1} {...press(() => goClass(LESSONS[i + 1].id))}><span dangerouslySetInnerHTML={{__html: ICONS.right}}/></button>
       <span className="kg-grow"/>
       <button className="kg-pill" {...press(() => setCmd({type: 'goal', k: Date.now()}))}>{t(lang, 'showGoal')}</button>
       <button className="kg-pill" {...press(() => setCmd({type: 'hint', k: Date.now()}))}>{t(lang, 'showHint')}</button>
       <button className="kg-pill" {...press(() => { setClassAt(null); setScreen(profileId ? 'map' : 'picker'); setAdult(true); })}>{t(lang, 'endClass')}</button>
     </div>;
-    body = <LessonPlayer key={'class-' + classAt} lesson={L} mode="class" settings={settings} classBar={bar} command={cmd} onNext={i < LESSONS.length - 1 ? () => setClassAt(LESSONS[i + 1].id) : null}/>;
+    body = <LessonPlayer key={'class-' + classAt} lesson={L} mode="class" settings={settings} classBar={bar} command={cmd} onNext={i < LESSONS.length - 1 ? () => goClass(LESSONS[i + 1].id) : null}/>;
   } else if (screen === 'lesson' && lesson && profileId) {
     const next = nextOf(lesson.id);
     body = <LessonPlayer key={`${lesson.id}-${runKey}`} lesson={lesson} mode="child" settings={settings} avatar={data.profiles[profileId]}

@@ -486,6 +486,14 @@ async function passGate(page) {
       const r3 = await page.waitForSelector('[data-kg-stars]', {timeout: 30000}).catch(() => null);
       ok('r4 …then the cow: the right program passes, 3 stars', r3 && await r3.getAttribute('data-kg-stars') === '3');
       await toMap(page);
+      await openStone(page, 'u6-3');
+      await solve(page, byId('u6-3'), {run: false, blocks: byId('u6-3').check.partial});
+      await tap(page, actor('parrot')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(200);
+      await tap(page, actor('cow')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(300);
+      const tried = await page.locator('[data-kg-result="try"]').count() === 1;
+      await tap(page, actor('parrot')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(300);
+      ok('r4b u6-3 part-right program: parrot + cow → "think again"; the next try waits for both taps again (parrot alone is not judged)', tried && await page.locator('[data-kg-result="try"]').count() === 0 && await page.locator('.kg-reward').count() === 0);
+      await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
 
       // u6-1: an excited extra tap right after passing does not lose the reward
       await openStone(page, 'u6-1');
