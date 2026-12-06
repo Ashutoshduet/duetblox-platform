@@ -443,7 +443,7 @@ function useHintGeometry(root, hint, program, palette) {
       const rect = (sel) => box.querySelector(sel)?.getBoundingClientRect() || null;
       const center = (r) => r && {x: r.left + r.width / 2, y: r.top + r.height / 2};
       if (hint.tapOnly) {
-        const a = (hint.actor && box.querySelector(`[data-kg-stage="main"] [data-kg-actor="${hint.actor}"]`)) || box.querySelector('[data-kg-stage="main"] .kg-tappable') || box.querySelector('[data-kg-stage="main"] .kg-balloon:not(.kg-popped)');
+        const a = (hint.actor && box.querySelector(`[data-kg-stage="main"] [data-kg-actor="${hint.actor}"]`)) || box.querySelector('[data-kg-stage="main"] .kg-tappable') || box.querySelector('[data-kg-stage="main"] .kg-balloon:not(.kg-popped)') || box.querySelector('[data-kg-stage="main"] .kg-balloon');
         const r = a?.getBoundingClientRect(); if (r) setGeom({kind: 'tap', to: center(r)}); return;
       }
       if (hint.play) { const r = rect('[data-kg-play]'); if (r) setGeom({kind: 'tap', to: center(r)}); return; }
