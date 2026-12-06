@@ -101,10 +101,12 @@ const logLines = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim()
       const files = await page.evaluate(async () => {
         const list = [];
         for (const name of await caches.keys()) for (const r of await (await caches.open(name)).keys()) list.push(r.url);
-        const pick = (re) => list.find((u) => re.test(u));
         const out = {};
+        // (an older pack's cache may still list an older Scratch entry page that the new worker no longer serves: any one served is enough)
         for (const [k, re] of Object.entries({model: /\/models\/.+\.json$/, shard: /\/models\/.+\.bin$/, media: /\/scratch-media\//, scratch: /\/scratch\/index-[0-9a-f]+\.html$/, python: /\/python\/runtime\/pyodide\.asm\.wasm$/})) {
-          const u = pick(re); out[k] = u ? (await fetch(u)).status : 'none';
+          const us = [...new Set(list.filter((u) => re.test(u)))].slice(0, 4);
+          const st = []; for (const u of us) st.push(await fetch(u).then((r) => r.status).catch(() => 'failed'));
+          out[k] = !us.length ? 'none' : st.includes(200) ? 200 : st[0];
         }
         return out;
       });
