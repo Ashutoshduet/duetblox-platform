@@ -9,17 +9,17 @@ const read = (page, key) => page.evaluate(key => new Promise((resolve, reject) =
   request.onerror = () => reject(request.error);
 }), key);
 
-test('a first story opens in one click, runs, and preserves existing Junior and circuit work', async ({page}) => {
+test('a first story opens in one click, runs, and preserves existing Titli Blocks and circuit work', async ({page}) => {
   await page.goto('./#/home');
   await page.getByLabel('Project name', {exact: true}).fill('Keep my classroom work');
   await navigate(page, 'Circuit Lab');
   await page.getByRole('button', {name: 'Load circuit', exact: true}).click();
-  await navigate(page, 'Junior Blocks');
+  await navigate(page, 'Titli Blocks');
   await expect(page.getByRole('button', {name: 'Play story', exact: true})).toBeEnabled({timeout: 60000});
   await page.getByRole('spinbutton', {name: 'Move pixels', exact: true}).fill('121');
   await page.getByRole('button', {name: 'Workspace', exact: true}).click();
   await page.getByRole('button', {name: 'Start my first story', exact: true}).click();
-  await expect(page.getByLabel('Junior project title')).toHaveValue('Hello from Fox');
+  await expect(page.getByLabel('Titli Blocks project title')).toHaveValue('Hello from Fox');
   await expect(page.getByRole('complementary', {name: 'Lesson guide', exact: true})).toBeVisible();
   await expect.poll(async () => (await read(page, 'workspace-recovery'))?.length).toBe(1);
   const saved = await read(page, 'current-workspace');
@@ -31,7 +31,7 @@ test('a first story opens in one click, runs, and preserves existing Junior and 
   await navigate(page, 'My projects');
   await page.getByRole('tab', {name: 'Recovery copies (1)'}).click();
   await page.getByRole('button', {name: 'Restore copy', exact: true}).click();
-  await navigate(page, 'Junior Blocks');
+  await navigate(page, 'Titli Blocks');
   await expect(page.getByRole('spinbutton', {name: 'Move pixels', exact: true})).toHaveValue('121');
   await page.getByRole('button', {name: 'Workspace', exact: true}).click();
   await navigate(page, 'Circuit Lab');
@@ -69,7 +69,7 @@ test('failed recovery blocks a starter and a persistent save warning offers a va
 test('the lesson page can open the protected starter without a file round trip', async ({page}) => {
   await page.goto('./#/learn');
   await page.getByRole('button', {name: 'Open starter story', exact: true}).click();
-  await expect(page.getByLabel('Junior project title')).toHaveValue('Hello from Fox');
+  await expect(page.getByLabel('Titli Blocks project title')).toHaveValue('Hello from Fox');
   await expect(page.getByRole('button', {name: 'Play story', exact: true})).toBeEnabled({timeout: 60000});
   expect((await read(page, 'workspace-recovery')).length).toBe(1);
 });

@@ -23,7 +23,7 @@ for(const base of ['/','/duetblox/'])test(`built preview serves only its ${base}
  const port=reserve.address().port;await new Promise(resolve=>reserve.close(resolve));
  const child=spawn(process.execPath,[path.join(root,'scripts/serve-built.mjs')],{env:{...process.env,DUETBLOX_PORT:String(port),DUETBLOX_BASE_PATH:base},stdio:['ignore','pipe','pipe']});
  t.after(async()=>{if(child.exitCode===null){child.kill();await once(child,'exit');}});
- await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Preview did not start')),5000);child.stdout.on('data',data=>{if(String(data).includes('DUETBlox:')){clearTimeout(timeout);resolve();}});child.once('error',reject);child.once('exit',code=>{if(code){clearTimeout(timeout);reject(Error('Preview exited: '+code));}});});
+ await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Preview did not start')),5000);child.stdout.on('data',data=>{if(String(data).includes('DUET Jugnu:')){clearTimeout(timeout);resolve();}});child.once('error',reject);child.once('exit',code=>{if(code){clearTimeout(timeout);reject(Error('Preview exited: '+code));}});});
  const origin=`http://127.0.0.1:${port}`;
  assert.equal(await (await fetch(origin+base)).text(),'mounted studio');
  assert.equal(await (await fetch(origin+base+'scratch/')).text(),'mounted editor');

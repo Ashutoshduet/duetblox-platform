@@ -6,10 +6,10 @@ export const HINGLISH = {
     summary: 'Character ko chalaiye, bulwaiye, aur ek baar mein ek hi cheez badliye.',
     needs: 'Camera, account ya board ki zaroorat nahi.',
     steps: {
-      open: {title: 'Apna stage dekhiye', body: 'Junior Blocks kholiye. Play story se kahani chalaiye, phir Stop story dabaiye. Naya example chahiye to Open starter story chuniye. Aapke purane workspace ki recovery copy pehle save hoti hai.', check: 'Main kahani chala aur rok sakta/sakti hoon.'},
+      open: {title: 'Apna stage dekhiye', body: 'Titli Blocks kholiye. Play story se kahani chalaiye, phir Stop story dabaiye. Naya example chahiye to Open starter story chuniye. Aapke purane workspace ki recovery copy pehle save hoti hai.', check: 'Main kahani chala aur rok sakta/sakti hoon.'},
       change: {title: 'Character ko apni awaaz dijiye', body: 'Script mein Say block dhoondhiye, ya Looks → Say se jodiye. Words to say mein apna greeting likhiye. Play story dabaiye aur speech bubble dekhiye.', check: 'Mera character mera greeting bolta hai.', hint: 'Blocks left se right chalte hain. Chhote arrow buttons se block aage ya peeche kariye.'},
       experiment: {title: 'Pehle andaaza, phir try', body: 'Motion → Go right chuniye. Number 1 se 3 kariye. Andaaza lagaiye character kitna chalega, phir play kariye. Ek square 20 pixels ka hai. Compare karne se pehle Reset starting positions dabaiye.', check: 'Maine number badla aur result compare kiya.'},
-      save: {title: 'Kahani sambhaliye', body: 'Sirf Junior kahani ke liye Save story, ya poore DUETBlox workspace ke liye Save project kariye. Downloaded file aisi jagah rakhiye jahan baad mein mil jaaye.', check: 'Maine apne computer par ek copy save ki.'}
+      save: {title: 'Kahani sambhaliye', body: 'Sirf Titli Blocks kahani ke liye Save story, ya poore DUET Jugnu workspace ke liye Save project kariye. Downloaded file aisi jagah rakhiye jahan baad mein mil jaaye.', check: 'Maine apne computer par ek copy save ki.'}
     }
   },
   'scratch-animation': {
@@ -48,10 +48,10 @@ export const HINGLISH = {
   'arduino-led': {
     title: 'Arduino Uno ki LED chalaiye',
     summary: 'Board check kariye, connect kariye aur HIGH / LOW try kariye.',
-    needs: 'Arduino Uno R3 ATmega328P, USB data cable aur Web Serial wala browser chahiye. DUETBlox ki physical board testing abhi baaki hai.',
+    needs: 'Arduino Uno R3 ATmega328P, USB data cable aur Web Serial wala browser chahiye. DUET Jugnu ki physical board testing abhi baaki hai.',
     steps: {
       board: {title: 'Bilkul sahi board chuniye', body: 'Boards & robots kholkar Arduino Uno R3 chuniye. Ready to connect? aur Exact model and pin capabilities padhiye. Board par lagi LED use kariye; is lesson mein bahar ki wiring nahi chahiye. Uno R4 ka adapter alag hota hai.', check: 'Maine apna board model aur USB data cable check kiya.'},
-      firmware: {title: 'Live control taiyaar kariye', body: 'Agar DUETBlox Live firmware pehle se nahi hai to Prepare live firmware, phir Select port & upload chuniye. Upload se board ka abhi ka program badal jaata hai; uska source pehle sambhaliye. Sahi port chunne mein teacher ki madad lijiye.', check: 'Mere board par sahi live firmware install hai.'},
+      firmware: {title: 'Live control taiyaar kariye', body: 'Agar DUET Jugnu Live firmware pehle se nahi hai to Prepare live firmware, phir Select port & upload chuniye. Upload se board ka abhi ka program badal jaata hai; uska source pehle sambhaliye. Sahi port chunne mein teacher ki madad lijiye.', check: 'Mere board par sahi live firmware install hai.'},
       led: {title: 'Board ki LED jalaiye aur bujhaiye', body: 'Connect board chunkar apna Uno chuniye. Connection check mein Output pin 13 rakhiye. Set HIGH, phir Set LOW dabaiye. Board par L likhi LED dekhiye aur jo sach mein hua wahi bataiye.', check: 'Maine board ki LED jalte aur bujhte dekhi.', hint: 'Kuch na badle to board, data cable, port aur live firmware check kariye. LED jawab na de tab tak is step ko poora mat maaniye.'},
       program: {title: 'Live block program banaiye', body: 'Program with blocks chuniye. Green flag event ke neeche set pin 13 mode OUTPUT, phir set digital pin 13 to HIGH, wait 1 seconds aur set digital pin 13 to LOW jodiye. Green flag se chalaiye. Live control ke liye USB juda rakhiye.', check: 'USB jude hone par mere blocks ne LED chalayi.', hint: 'USB hatane ke baad chalana alag workflow hai: when board starts → Generate Arduino code → local compiler → upload. Graphics aur image/sound/pose models browser mein rehte hain; chhote numbers models upload ho sakte hain.'}
     }
@@ -61,7 +61,7 @@ export const HINGLISH = {
     summary: 'Keyboard se faisla lijiye aur dono branches check kariye.',
     needs: 'Keyboard use kariye. Model, camera ya board nahi chahiye.',
     steps: {
-      decision: {title: 'Loop mein sawaal poochhiye', body: 'Pehle apni kahani save kariye. Junior mein script mein Control → Forever jodkar uska body kholiye. If / otherwise jodiye. Decision condition mein A key is pressed aur Decision key mein Space chuniye.', check: 'Mere loop mein Space key wala faisla hai.'},
+      decision: {title: 'Loop mein sawaal poochhiye', body: 'Pehle apni kahani save kariye. Titli Blocks mein script mein Control → Forever jodkar uska body kholiye. If / otherwise jodiye. Decision condition mein A key is pressed aur Decision key mein Space chuniye.', check: 'Mere loop mein Space key wala faisla hai.'},
       branches: {title: 'Har jawaab ko ek kaam dijiye', body: 'Edit then branch chunkar Go right jodiye. Back one level dabaiye, phir Edit otherwise branch mein Go left jodiye. Upar branch ka naam batata hai ki naye blocks kahan judenge.', check: 'Then mein right aur Otherwise mein left chaal hai.'},
       test: {title: 'Dono jawaab try kariye', body: 'Play story dabaiye aur stage par click karke focus dijiye. Space dabakar character dekhiye; chhodkar compare kariye. Stop story se loop rukta hai. Dono kaam sahi hon to Save story kariye.', check: 'Maine key dabane aur chhodne, dono haalat check ki.', hint: 'AI faisle ke liye If / otherwise se pehle Recognize rakhiye. Accepted prediction has a label sabse naya accept hua result check karta hai; ye khud model train ya naya input capture nahi karta.'}
     }

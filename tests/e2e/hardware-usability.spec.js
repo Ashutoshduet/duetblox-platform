@@ -83,7 +83,7 @@ for (const viewport of [{width: 1440, height: 900}, {width: 390, height: 844}]) 
 test('Other boards stay collapsed and matching planned devices can be revealed explicitly', async ({page}) => {
   await open(page, 'Boards & robots');
   await expect(page.locator('.other-boards')).not.toHaveAttribute('open', '');
-  await page.getByLabel('Find a board', {exact: true}).fill('Quarky');
+  await page.getByLabel('Find a board', {exact: true}).fill('micro:bit');
   await expect(page.locator('.board-search-results')).toContainText('0 available');
   await expect(page.locator('.other-boards')).not.toHaveAttribute('open', '');
   await expect(page.locator('.other-boards .board-option').first()).not.toBeVisible();

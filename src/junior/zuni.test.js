@@ -13,7 +13,7 @@ function customImage(){
   const data='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==';
   return {id:createHash('md5').update(Buffer.from(data,'base64')).digest('hex'),name:'My costume',dataFormat:'png',data,width:1,height:1};
 }
-test('Junior Zuni keeps six distinct embedded SVG costumes and the chosen starting pose through save/open',()=>{
+test('Titli Blocks Zuni keeps six distinct embedded SVG costumes and the chosen starting pose through save/open',()=>{
   const {project,sprite}=story();sprite.initialCostume=5;
   const loaded=parseJuniorProject(serializeJuniorProject(project));
   assert.equal(loaded.scenes[0].sprites[0].kind,'zuni');
@@ -28,7 +28,7 @@ test('Junior Zuni keeps six distinct embedded SVG costumes and the chosen starti
     assert.equal(costume.rotationCenterX,60);assert.equal(costume.rotationCenterY,60);
   }
 });
-test('every named Junior Zuni costume resolves to the matching native Scratch costume menu',()=>{
+test('every named Titli Blocks Zuni costume resolves to the matching native Scratch costume menu',()=>{
   const {project,sprite}=story();
   sprite.scripts[0].blocks=getBuiltinCostumes('zuni').map(c=>({...makeJuniorBlock('costume'),choice:c.choice}));
   sprite.scripts[0].blocks.push(makeJuniorBlock('nextCostume'));

@@ -96,15 +96,15 @@ test('Help traps keyboard focus, closes on Escape and returns focus to its opene
   await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(opener).toBeFocused();
 });
 
-test('unexported Junior edits survive replacement and recovery',async({page})=>{
-  await page.goto('./');await page.getByRole('textbox',{name:'Project name',exact:true}).fill('Junior recovery story');
-  await navigate(page,'Junior Blocks');await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
+test('unexported Titli Blocks edits survive replacement and recovery',async({page})=>{
+  await page.goto('./');await page.getByRole('textbox',{name:'Project name',exact:true}).fill('Titli Blocks recovery story');
+  await navigate(page,'Titli Blocks');await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
   await page.getByRole('spinbutton',{name:'Move pixels',exact:true}).fill('121');
   await expect.poll(async()=> (await read(page,'current-workspace'))?.junior?.scenes[0].sprites[0].scripts[0].blocks.find(block=>block.type==='move')?.value).toBe(121);
   await page.getByRole('button',{name:'Workspace',exact:true}).click();await openProject(page);
   await navigate(page,'My projects');await page.getByRole('tab',{name:'Recovery copies (1)'}).click();await page.getByRole('button',{name:'Restore copy',exact:true}).click();
-  await expect(page.getByRole('textbox',{name:'Project name',exact:true})).toHaveValue('Junior recovery story');
-  await navigate(page,'Junior Blocks');await expect(page.getByRole('spinbutton',{name:'Move pixels',exact:true})).toHaveValue('121');
+  await expect(page.getByRole('textbox',{name:'Project name',exact:true})).toHaveValue('Titli Blocks recovery story');
+  await navigate(page,'Titli Blocks');await expect(page.getByRole('spinbutton',{name:'Move pixels',exact:true})).toHaveValue('121');
 });
 
 test('a failed recovery write aborts opening and preserves the current workspace',async({page})=>{

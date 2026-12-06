@@ -10,7 +10,7 @@ export function numberValue(value,label='Value') {
   const number=Number(value);if(!finite(number))throw new Error(`${label} must be between −1 billion and 1 billion.`);return Object.is(number,-0)?0:number;
 }
 export function validateNumberDataset(data) {
-  if(data?.kind!=='duetblox-numbers-dataset'||data.version!==1||!['classification','regression'].includes(data.task))throw new Error('Choose a DUETBlox numbers dataset (version 1).');
+  if(data?.kind!=='duetblox-numbers-dataset'||data.version!==1||!['classification','regression'].includes(data.task))throw new Error('Choose a DUET Jugnu numbers dataset (version 1).');
   if(!names(data.features)||data.features.length<1||data.features.length>NUMBER_LIMITS.features)throw new Error('Use 1–8 different feature names, each 1–60 characters.');
   if(!name(data.targetName)||data.features.some(f=>f.toLocaleLowerCase('en')===data.targetName.toLocaleLowerCase('en')))throw new Error('Give the target a different name from every input feature.');
   if(!Array.isArray(data.rows)||data.rows.length>NUMBER_LIMITS.rows)throw new Error('Use at most 1,000 rows.');
@@ -75,7 +75,7 @@ export function trainNumbers(data) {
   return validateNumberArtifact({...base,algorithm:'standardized-ridge-v1',coefficients,intercept:targetMean,regularization});
 }
 export function validateNumberArtifact(model) {
-  if(model?.format!=='duetblox-numbers-model'||model.version!==1||!['classification','regression'].includes(model.task))throw new Error('Choose a DUETBlox numbers model (version 1).');
+  if(model?.format!=='duetblox-numbers-model'||model.version!==1||!['classification','regression'].includes(model.task))throw new Error('Choose a DUET Jugnu numbers model (version 1).');
   if(!names(model.features)||model.features.length<1||model.features.length>8||!name(model.targetName))throw new Error('The numbers model has invalid feature names.');
   const d=model.features.length,vector=(value,length,valid=finite)=>Array.isArray(value)&&value.length===length&&value.every(valid);
   if(!vector(model.means,d)||!vector(model.scales,d,x=>typeof x==='number'&&Number.isFinite(x)&&x>0&&x<=2e9)||!Number.isInteger(model.trainingRows)||model.trainingRows<4||model.trainingRows>1000)throw new Error('The numbers model has invalid standardization data.');

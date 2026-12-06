@@ -4,7 +4,7 @@ export const ABSTAIN_LABEL='Unknown / no prediction';
 const ratio=(n,d)=>d?n/d:0;
 
 export function validateEvaluationDataset(data,expectedKind){
-  if(data?.kind!=='duetblox-evaluation-dataset'||data.version!==1||!['image','sound','pose'].includes(data.modelKind)||(expectedKind&&data.modelKind!==expectedKind)||!Array.isArray(data.samples)||data.samples.length>300)throw new Error('Choose a valid DUETBlox evaluation dataset.');
+  if(data?.kind!=='duetblox-evaluation-dataset'||data.version!==1||!['image','sound','pose'].includes(data.modelKind)||(expectedKind&&data.modelKind!==expectedKind)||!Array.isArray(data.samples)||data.samples.length>300)throw new Error('Choose a valid DUET Jugnu evaluation dataset.');
   const ids=new Set(),counts=new Map(),pattern=data.modelKind==='sound'?/^data:audio\/wav;base64,/:/^data:image\/(jpeg|png|webp);base64,/;
   const samples=data.samples.map(sample=>{
     if(!sample||typeof sample.id!=='string'||!sample.id||sample.id.length>100||ids.has(sample.id)||typeof sample.actual!=='string'||!sample.actual.trim()||sample.actual.length>80||typeof sample.name!=='string'||sample.name.length>200||typeof sample.data!=='string'||sample.data.length>2e6||!pattern.test(sample.data))throw new Error('The evaluation dataset contains an invalid example.');
@@ -60,6 +60,6 @@ export async function checkEvaluationSeparation(trainingClasses,evaluationSample
 
 const csvCell=value=>{let text=String(value??'');if(/^\s*[=+@-]/.test(text))text=`'${text}`;return `"${text.replaceAll('"','""')}"`;};
 export function evaluationCSV(report){
-  const lines=[['DUETBlox evaluation report',report.kind,report.createdAt],['Minimum confidence',report.policy.minimumConfidence],['Minimum margin',report.policy.minimumMargin],[],['Metric','Value'],...Object.entries(report.summary),[],['Class','Examples','Predicted','Correct','Precision','Recall','F1','Abstained'],...report.perClass.map(c=>[c.label,c.support,c.predicted,c.truePositive,c.precision,c.recall,c.f1,c.abstained]),[],['Actual / predicted',...report.columns],...report.matrix.map((row,i)=>[report.labels[i],...row]),[],['Sample','Actual','Predicted','Accepted','Confidence','Margin','Reason','Error'],...report.samples.map(s=>[s.name,s.actual,s.predicted,s.accepted,s.confidence,s.margin,s.reason,s.error])];
+  const lines=[['DUET Jugnu evaluation report',report.kind,report.createdAt],['Minimum confidence',report.policy.minimumConfidence],['Minimum margin',report.policy.minimumMargin],[],['Metric','Value'],...Object.entries(report.summary),[],['Class','Examples','Predicted','Correct','Precision','Recall','F1','Abstained'],...report.perClass.map(c=>[c.label,c.support,c.predicted,c.truePositive,c.precision,c.recall,c.f1,c.abstained]),[],['Actual / predicted',...report.columns],...report.matrix.map((row,i)=>[report.labels[i],...row]),[],['Sample','Actual','Predicted','Accepted','Confidence','Margin','Reason','Error'],...report.samples.map(s=>[s.name,s.actual,s.predicted,s.accepted,s.confidence,s.margin,s.reason,s.error])];
   return lines.map(line=>line.map(csvCell).join(',')).join('\r\n');
 }

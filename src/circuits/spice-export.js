@@ -12,7 +12,7 @@ export function circuitToSpiceNetlist(input, boardState = {}) {
   if (!solution.safe) throw new Error('Fix the circuit errors before exporting its SPICE snapshot.');
   const nets = new Map([[solution.nets['board:GND'], '0']]);
   const node = endpoint => { const net = solution.nets[endpoint]; if (!nets.has(net)) nets.set(net, `n${nets.size}`); return nets.get(net); };
-  const lines = ['DUETBlox static wired circuit', '* DC snapshot only. No CPU or SPICE timing coupling.', '* GPIO: 25 ohm output resistance. LEDs: generic teaching models, not measured parts.', `Vrail5 ${node('board:5V')} 0 5`, `Vrail3 ${node('board:3V3')} 0 3.3`];
+  const lines = ['DUET Jugnu static wired circuit', '* DC snapshot only. No CPU or SPICE timing coupling.', '* GPIO: 25 ohm output resistance. LEDs: generic teaching models, not measured parts.', `Vrail5 ${node('board:5V')} 0 5`, `Vrail3 ${node('board:3V3')} 0 3.3`];
   const models = new Set(), vf = {red: 1.9, green: 2.2, blue: 3, yellow: 2.1, white: 3};
   let count = 0;
   for (const pin of boardState.pins || []) {

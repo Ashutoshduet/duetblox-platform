@@ -18,7 +18,7 @@ test('adjacent gaps, stale IDs and invalid gaps are harmless', () => {
   for(const [id,gap] of [['a',0],['a',1],['missing',2],['a',-1],['a',3],['a',NaN],['a',0.5]])assert.equal(moveJuniorBlockToGap(blocks,id,gap),blocks);
 });
 
-test('only validated Junior payloads are accepted; ordinary text and files are ignored', () => {
+test('only validated Titli Blocks payloads are accepted; ordinary text and files are ignored', () => {
   const transfer={data:new Map(),setData(type,data){this.data.set(type,data);},getData(type){return this.data.get(type)||'';}};
   transfer.setData('text/plain','move');
   assert.equal(readJuniorDrag(transfer),null);

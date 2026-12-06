@@ -20,6 +20,6 @@ export async function replaceDatasetWithRecovery({kind,service,load,apply,write,
 
 export function importErrorMessage(error) {
   return error instanceof SyntaxError
-    ? 'This file is not valid JSON. Choose a dataset or model exported by DUETBlox, or use the matching model import option. Your current dataset has not been replaced.'
-    : error?.message||'The file could not be opened. Please choose an exported DUETBlox file.';
+    ? 'This file is not valid JSON. Choose a dataset or model exported by DUET Jugnu, or use the matching model import option. Your current dataset has not been replaced.'
+    : error?.message||'The file could not be opened. Please choose an exported DUET Jugnu file.';
 }

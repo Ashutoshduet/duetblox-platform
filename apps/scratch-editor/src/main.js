@@ -31,7 +31,7 @@ async function editor() {
     scratchStorage: storage,
     // Projects are saved through the official Download API / File menu and the
     // parent shell. No Scratch account or write endpoint is used.
-    saveProject: async () => { throw new Error('Use Save to your computer to save this DUETBlox project.'); },
+    saveProject: async () => { throw new Error('Use Save to your computer to save this DUET Jugnu project.'); },
     getLibraryAssetUrl: (id, format) => characters.getAssetURL(id, format) || editorAppPath(`scratch-media/${id}.${format}`)
   }};
   const state = new GUI.EditorState({locale: 'en', showTelemetryModal: false}, () => config);
@@ -56,7 +56,7 @@ async function editor() {
   function renderEditor() { root.render({
     dynamicAssets: characters.dynamicAssets,
     menuBarHidden: !menuVisible,
-    canEditTitle: true, projectTitle: 'My DUETBlox project', canSave: false,
+    canEditTitle: true, projectTitle: 'My DUET Jugnu project', canSave: false,
     canShare: false, canUseCloud: false, enableCommunity: false, backpackVisible: false,
     showComingSoon: false, showNewFeatureCallouts: false, showTelemetryModal: false,
     onClickLogo: () => bridge.post('navigate', {page: 'home'}),
@@ -71,7 +71,7 @@ async function editor() {
   observer.observe(mount, {childList: true, subtree: true});
   function brandEditor() {
     const logo = document.getElementById('logo_img');
-    if (logo && logo.alt !== 'DUETBlox') { logo.src = './duetblox-logo.svg'; logo.alt = 'DUETBlox'; }
+    if (logo && logo.alt !== 'DUET Jugnu') { logo.src = './duet-jugnu-logo.svg'; logo.alt = 'DUET Jugnu'; }
   }
   window.addEventListener('pagehide', () => { observer.disconnect(); disposeResponsiveStage(); vm.stopAll(); root.unmount(); });
 }

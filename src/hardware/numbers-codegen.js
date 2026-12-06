@@ -15,7 +15,7 @@ const vector=values=>`{${values.map(number).join(', ')}}`;
 export function numbersRuntimeSource(artifact) {
   const model=portableNumbersModel(artifact),n=model.features.length;
   const common=`
-// DUETBlox numerical model: ${model.task}; ${n} features; ${model.trainingRows} training rows.
+// DUET Jugnu numerical model: ${model.task}; ${n} features; ${model.trainingRows} training rows.
 // Standalone inference only. Training remains in the browser. Class index 0 means Unknown.
 static const int DUET_NUMBERS_INPUTS = ${n};
 static const double duetNumbersMeans[${n}] = ${vector(model.means)};

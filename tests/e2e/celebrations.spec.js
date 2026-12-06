@@ -23,7 +23,7 @@ async function importStory(page, story) {
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', {name: 'Open story', exact: true}).click();
   await (await chooser).setFiles({name: 'mascot-story.junior.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(story))});
-  await expect(page.getByRole('textbox', {name: 'Junior project title', exact: true})).toHaveValue(story.title);
+  await expect(page.getByRole('textbox', {name: 'Titli Blocks project title', exact: true})).toHaveValue(story.title);
   await expect(page.getByRole('button', {name: 'Play story', exact: true})).toBeEnabled();
 }
 
@@ -31,7 +31,7 @@ async function firstCharacterX(page) {
   return page.evaluate(() => new Promise((resolve, reject) => {
     const frame = document.querySelector('iframe[data-duet-editor="junior"]');
     const requestId = `mascot-check-${crypto.randomUUID()}`;
-    const timeout = setTimeout(() => {window.removeEventListener('message', receive); reject(new Error('The Junior stage did not answer.'));}, 5000);
+    const timeout = setTimeout(() => {window.removeEventListener('message', receive); reject(new Error('The Titli Blocks stage did not answer.'));}, 5000);
     function receive(event) {
       if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.channel !== 'duetblox' || event.data.requestId !== requestId) return;
       clearTimeout(timeout);
@@ -62,7 +62,7 @@ async function finishStory(page) {
   await expect(celebration(page)).toContainText('You brought your story to life!');
 }
 
-test('a real Junior result earns one celebration; replay does not run code or steal focus', async ({page}, info) => {
+test('a real Titli Blocks result earns one celebration; replay does not run code or steal focus', async ({page}, info) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.emulateMedia({reducedMotion: 'no-preference'});

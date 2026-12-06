@@ -86,7 +86,7 @@ const logLines = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim()
       await page.click('[data-dc=check]');
       await page.waitForSelector('[data-dc=result]', {timeout: 120000});
       const sc = await page.$eval('[data-dc=result]', (e) => e.dataset.score);
-      ok('f2 the Challenge opens offline and "Check my work" runs a right program in DUETBlox\'s Python (from the pack): 100', sc === '100', sc);
+      ok('f2 the Challenge opens offline and "Check my work" runs a right program in DUET Jugnu\'s Python (from the pack): 100', sc === '100', sc);
       await shot('dx-offline-challenge');
       await page.goto(BASE + '#/pyblocks');
       await page.waitForSelector('.pyb-pane-code', {timeout: 60000});

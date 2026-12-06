@@ -64,7 +64,7 @@ async function verifiedResponse(file,{repair=false,signal,previous,onAttempt}={}
    checkCancelled(signal);
    // Recheck before every attempt: offline mode may change during a backoff.
    // Only an explicit preparation/repair may bypass that network policy.
-   if(!repair&&(await state()).offline)throw new Error('DUETBlox offline mode: this file is not saved.');
+   if(!repair&&(await state()).offline)throw new Error('DUET Jugnu offline mode: this file is not saved.');
    onAttempt?.({file:file.url,source:new URL(url,self.location.origin).host,attempt:attempt+1});
    let retryable=false,transportFailure=false;
    const deadline=attemptSignal(signal);
@@ -142,7 +142,7 @@ self.addEventListener('message',event=>{
     // a waiting release, and a stale page cannot select another pack version.
     const client=event.source?.id?await self.clients.get(event.source.id):null;
     const url=client?.url?new URL(client.url):null;
-    if(event.origin!==self.location.origin||client?.type!=='window'||client.frameType!=='top-level'||url?.origin!==self.location.origin||url.pathname!==`${BASE}update.html`||event.data.confirmed!==true||event.data.version!==PACK.version)throw new Error('Confirm this exact update from the DUETBlox update page after saving your work.');
+    if(event.origin!==self.location.origin||client?.type!=='window'||client.frameType!=='top-level'||url?.origin!==self.location.origin||url.pathname!==`${BASE}update.html`||event.data.confirmed!==true||event.data.version!==PACK.version)throw new Error('Confirm this exact update from the DUET Jugnu update page after saving your work.');
     await self.skipWaiting();
     port.postMessage({type:'activating',version:PACK.version});return;
    }
@@ -189,7 +189,7 @@ self.addEventListener('fetch',event=>{
    }
    catch(error){return new Response(error.message||'The current app file is unavailable. Reconnect and try again.',{status:503,headers:{'Content-Type':'text/plain'}});}
   }
-  if(saved.offline)return new Response('DUETBlox offline mode: this feature requires a network connection.',{status:503,headers:{'Content-Type':'text/plain'}});
+  if(saved.offline)return new Response('DUET Jugnu offline mode: this feature requires a network connection.',{status:503,headers:{'Content-Type':'text/plain'}});
   return fetch(request);
  })());
 });

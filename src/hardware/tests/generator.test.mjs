@@ -130,5 +130,5 @@ test('preflight exposes capability boundaries and board errors without generated
   // Only the small numeric model format is deployable; camera/audio models still run in the browser.
   assert.equal(ready.capabilities.onboardNumericML, true);
   assert.equal(ready.capabilities.onboardImageSoundPoseML, false);
-  assert.equal(preflightArduino(procedureProject(), {boardId: 'quarky'}).ok, false);
+  assert.equal(preflightArduino(procedureProject(), {boardId: 'microbit'}).ok, false);
 });

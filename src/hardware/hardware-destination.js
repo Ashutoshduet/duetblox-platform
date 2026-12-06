@@ -14,7 +14,7 @@ export async function dispatchHardware({method, args = [], sourceIsNormal, virtu
   if (virtualActive) {
     if (!realService || typeof realService.getState !== 'function') throw new Error('Physical board connection state is unavailable.');
     if (PHYSICAL_ACTIVE.has(realService.getState().status)) throw new Error('Disconnect the physical board before using Virtual Board Lab.');
-    if (sourceIsNormal !== true) throw new Error('Virtual Board Lab is available in normal Blocks only. Stop the lab before running Junior hardware blocks.');
+    if (sourceIsNormal !== true) throw new Error('Virtual Board Lab is available in normal Blocks only. Stop the lab before running Titli Blocks hardware blocks.');
     if (typeof virtualBoard[method] !== 'function') throw new Error('Unsupported virtual board command.');
     return await virtualBoard[method](...args);
   }

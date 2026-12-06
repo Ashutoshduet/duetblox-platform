@@ -363,7 +363,7 @@ act('write-name', 8, T('Write your name', 'अपना नाम लिखो',
 
 act('ask-name', 8, T('Ask and greet', 'पूछो और स्वागत करो', 'Poochho aur swagat karo'),
   T('Ask "What is your name?", keep the answer in the variable name, and write "Hello " joined with it.', '"What is your name?" पूछो, जवाब को वेरिएबल name में रखो और "Hello " के साथ जोड़कर लिखो।', '"What is your name?" poochhiye, jawab ko variable name mein rakhiye aur "Hello " ke saath jodkar likhiye.'),
-  T('input() waits for an answer. In DUETBlox, type answers in the "Answers for input()" box before you run.', 'input() जवाब का इंतज़ार करता है। DUETBlox में Run से पहले "Answers for input()" बॉक्स में जवाब लिखो।', 'input() jawab ka intezaar karta hai. DUETBlox mein Run se pehle "Answers for input()" box mein jawab likhiye.'),
+  T('input() waits for an answer. In DUET Jugnu, type answers in the "Answers for input()" box before you run.', 'input() जवाब का इंतज़ार करता है। DUET जुगनू में Run से पहले "Answers for input()" बॉक्स में जवाब लिखो।', 'input() jawab ka intezaar karta hai. DUET Jugnu mein Run se pehle "Answers for input()" box mein jawab likhiye.'),
   [T('set name to (ask "What is your name?"), then write (join "Hello " name).', 'name को (पूछो "What is your name?") रखो, फिर लिखो (जोड़ो "Hello " name)।', 'name ko (poochho "What is your name?") rakhiye, phir likhiye (jodo "Hello " name).')],
   {idea: 'input', input: 'Asha', check: {rules: {minText: 7, uses: ['input']}}, starter: program([set('name', 'friend'), pu(), go(-150, 0)]),
     solution: program([set('name', ask('What is your name?')), pu(), go(-150, 0), pc('blue'), write(join('Hello ', v('name')), 36), print(join('Hello ', v('name')))])});

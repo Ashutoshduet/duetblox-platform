@@ -23,7 +23,7 @@ export function validateObjectDataset(data,{training=false}={}){
 }
 export function validateObjectMetadata(metadata){
   const object=metadata?.duetbloxObjects;
-  if(object?.version!==1||object.algorithm!==OBJECT_ALGORITHM||!finite(object.minimumConfidence)||object.minimumConfidence<0||object.minimumConfidence>1||!Array.isArray(object.trainingImageHashes)||!object.trainingImageHashes.length||object.trainingImageHashes.length>30||object.trainingImageHashes.some(hash=>typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash))||new Set(object.trainingImageHashes).size!==object.trainingImageHashes.length)throw new Error('This is not a supported DUETBlox object-finder model with training-image provenance.');
+  if(object?.version!==1||object.algorithm!==OBJECT_ALGORITHM||!finite(object.minimumConfidence)||object.minimumConfidence<0||object.minimumConfidence>1||!Array.isArray(object.trainingImageHashes)||!object.trainingImageHashes.length||object.trainingImageHashes.length>30||object.trainingImageHashes.some(hash=>typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash))||new Set(object.trainingImageHashes).size!==object.trainingImageHashes.length)throw new Error('This is not a supported DUET Jugnu object-finder model with training-image provenance.');
   validateObjectDataset({kind:'duetblox-objects-dataset',version:1,classes:object.classes,images:[]});
   const expected=[BACKGROUND_ID,...object.classes.map(c=>c.name.trim())];
   if(!Array.isArray(metadata.labels)||expected.length!==metadata.labels.length||expected.some((name,i)=>name!==metadata.labels[i]))throw new Error('The object model labels do not match its class metadata and Background order.');

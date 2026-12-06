@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 const costumeNames=['Hello','Walk A','Walk B','Jump','Cheer','Think'];
 const nav=async(page,name)=>{
  await expect(page.locator('.workspace-switch-status')).toHaveCount(0);
- if(await page.getByRole('region',{name:'Junior coding editor',exact:true}).isVisible())await page.getByRole('button',{name:'Workspace',exact:true}).click();
+ if(await page.getByRole('region',{name:'Titli Blocks coding editor',exact:true}).isVisible())await page.getByRole('button',{name:'Workspace',exact:true}).click();
  await page.locator('.sidebar').getByRole('button',{name,exact:true}).click();
 };
 const rpc=(page,editor,type)=>page.evaluate(({editor,type})=>new Promise((resolve,reject)=>{
@@ -29,7 +29,7 @@ async function saveWorkspace(page){
 }
 async function openFile(page,name,buffer){
  const chooser=page.waitForEvent('filechooser');
- if(await page.getByRole('region',{name:'Junior coding editor',exact:true}).isVisible()){
+ if(await page.getByRole('region',{name:'Titli Blocks coding editor',exact:true}).isVisible()){
   await page.locator('.junior-explore summary').click();
   await page.getByRole('button',{name:'Open project',exact:true}).click();
  }else await page.getByRole('button',{name:'Open',exact:true}).click();
@@ -48,7 +48,7 @@ async function checkArchiveCostumes(bytes){
  return {zip,project,target};
 }
 
-test('Junior Zuni has six named costumes, programmable changes, independent scripts and project recovery',async({page},info)=>{
+test('Titli Blocks Zuni has six named costumes, programmable changes, independent scripts and project recovery',async({page},info)=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('./#/junior');
  await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
@@ -56,7 +56,7 @@ test('Junior Zuni has six named costumes, programmable changes, independent scri
  await page.locator('.junior-character-picker').getByRole('button',{name:'Zuni',exact:true}).click();
  const characters=page.locator('.junior-characters');
  await expect(characters.getByRole('button',{name:'Zuni',exact:true})).toHaveAttribute('aria-pressed','true');
- await page.getByLabel('Junior project title',{exact:true}).fill('Zuni costume story');
+ await page.getByLabel('Titli Blocks project title',{exact:true}).fill('Zuni costume story');
  await page.locator('.junior-properties summary').click();
  const starting=page.getByRole('combobox',{name:'Starting costume',exact:true});
  await expect(starting.locator('option')).toHaveText(costumeNames);
@@ -93,9 +93,9 @@ test('Junior Zuni has six named costumes, programmable changes, independent scri
  await page.locator('.junior-properties summary').click();await starting.selectOption({label:'Hello'});
  await openFile(page,'Zuni costume story.duet',saved);
  await expect(page.getByRole('heading',{name:'What will you create today?'})).toBeVisible();
- await nav(page,'Junior Blocks');
+ await nav(page,'Titli Blocks');
  await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
- await expect(page.getByLabel('Junior project title',{exact:true})).toHaveValue('Zuni costume story');
+ await expect(page.getByLabel('Titli Blocks project title',{exact:true})).toHaveValue('Zuni costume story');
  await page.locator('.junior-properties summary').click();
  await expect(starting.locator('option')).toHaveText(costumeNames);await expect(starting).toHaveValue('5');
  await page.locator('.junior-properties summary').click();

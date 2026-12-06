@@ -45,7 +45,7 @@ const versions=await readFile(join(sdk,'versions.txt'),'utf8');
 const components=versions.trim().split('\n').filter(line=>line.includes('__')).map(line=>{
   const [name,version]=line.split(':').map(s=>s.trim());const [namespace,component]=name.split('__');
   return {name,version:version||null,source:version?`https://components.espressif.com/components/${namespace}/${component}/versions/${encodeURIComponent(version)}`:'https://github.com/espressif/esp32-camera',
-    ...(version?{}:{note:'The upstream SDK versions.txt does not record a version for this component. Camera functionality is not linked into the DUETBlox GPIO sketch.'})};
+    ...(version?{}:{note:'The upstream SDK versions.txt does not record a version for this component. Camera functionality is not linked into the DUET Jugnu GPIO sketch.'})};
 });
 const references=[
   {name:'ESP-IDF',ref:'87912cd291d68f4319f13695718af6754879a83f',source:'https://github.com/espressif/esp-idf/tree/87912cd291d68f4319f13695718af6754879a83f',note:'Release/v5.5; Arduino release identifies ESP-IDF5.5.2. Recursive submodules retain their own notices.'},
@@ -56,14 +56,14 @@ const references=[
 ];
 await writeFile(join(output,'sdk-source-references.json'),JSON.stringify({sdkPackage:{name:'esp32-libs',version:'3.3.7',url:'https://github.com/espressif/arduino-esp32/releases/download/3.3.7/esp32-libs-3.3.7.zip',sha256:'913cffb43e7fdd8f8ddcd045908fa49f98dfff28832706c850b66fe9ab324bd7'},references,components,note:'This lists the upstream SDK contents, not a claim that every component is linked into these GPIO firmware images. SDK component sources remain at their pinned upstream references; compiler executables are not mirrored.'},null,2));
 await record('sdk-source-references.json','Pinned upstream SDK/component/compiler source references.');
-await tar('duetblox-hardware-sources.tar.gz',root,['LICENSE','package.json','src/hardware','src/ml/numbers/model.js','src/ml/decision.js','tools/windows-bridge','docs/hardware.md','public/source/hardware/BUILDING.md'],'Exact current DUETBlox firmware, generator, tests, helper and build/package scripts; repository AGPL license.');
+await tar('duetblox-hardware-sources.tar.gz',root,['LICENSE','package.json','src/hardware','src/ml/numbers/model.js','src/ml/decision.js','tools/windows-bridge','docs/hardware.md','public/source/hardware/BUILDING.md'],'Exact current DUET Jugnu firmware, generator, tests, helper and build/package scripts; repository AGPL license.');
 await record('BUILDING.md','Build and relink instructions.');await record('index.html','Hardware source download page.');
 const firmware=[];
 for(const id of ['arduino-uno','arduino-mega','arduino-nano','esp32','esp32-cam']){
   const bundle=JSON.parse(await readFile(join(root,'public/firmware',id+'.json')));
   firmware.push({boardId:id,fqbn:bundle.fqbn,sourceSha256:bundle.sourceSha256,builtAt:bundle.builtAt,toolchain:bundle.toolchain,files:bundle.files.map(({name,sha256,size})=>({name,sha256,size})),physicalVerified:false});
 }
-const manifest={schemaVersion:1,createdAt:new Date().toISOString(),files,splitArchive:{name:coreName,size:coreBytes.length,sha256:coreSHA,parts,upstream:'https://github.com/espressif/arduino-esp32/releases/download/3.3.7/esp32-core-3.3.7.zip'},firmware,sourceScope:'Mirrored DUETBlox application, AVR platform, Servo, ESP32 Arduino core and SDK builder/configuration sources. SDK component and compiler sources are linked by pinned upstream references in sdk-source-references.json.'};
+const manifest={schemaVersion:1,createdAt:new Date().toISOString(),files,splitArchive:{name:coreName,size:coreBytes.length,sha256:coreSHA,parts,upstream:'https://github.com/espressif/arduino-esp32/releases/download/3.3.7/esp32-core-3.3.7.zip'},firmware,sourceScope:'Mirrored DUET Jugnu application, AVR platform, Servo, ESP32 Arduino core and SDK builder/configuration sources. SDK component and compiler sources are linked by pinned upstream references in sdk-source-references.json.'};
 await writeFile(join(output,'manifest.json'),JSON.stringify(manifest,null,2));
 await writeFile(join(output,'SHA256SUMS'),files.map(f=>`${f.sha256}  ${f.name}`).join('\n')+'\n'+`${sha(await readFile(join(output,'manifest.json')))}  manifest.json\n`);
 console.log(`Hardware source bundle: ${files.length} files, largest ${Math.max(...files.map(f=>f.size))} bytes; ESP archive SHA256 verified.`);

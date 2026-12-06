@@ -20,7 +20,7 @@ export class ArduinoBridgeClient {
         error.name = 'CompilerTimeoutError'; throw error;
       }
       if (!responseReceived && cause instanceof TypeError) throw new Error('Cannot reach the local compiler at 127.0.0.1:8765. Start the helper with this page’s exact origin, allow local-network access if prompted, and paste its current session token.', {cause});
-      if (responseReceived && cause instanceof SyntaxError) throw new Error('The local helper returned an unreadable response. Check that DUETBlox’s compiler helper is the service running on port 8765.', {cause});
+      if (responseReceived && cause instanceof SyntaxError) throw new Error('The local helper returned an unreadable response. Check that DUET Jugnu’s compiler helper is the service running on port 8765.', {cause});
       throw cause;
     } finally { this.timers.clearTimeout(timer); }
   }

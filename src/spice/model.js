@@ -17,7 +17,7 @@ export function defaultSpiceProject() {
 }
 
 export function validateSpiceProject(project) {
-  if (!project || project.kind !== 'duetblox-spice' || project.version !== 1) throw new Error('This is not a supported DUETBlox SPICE project.');
+  if (!project || project.kind !== 'duetblox-spice' || project.version !== 1) throw new Error('This is not a supported DUET Jugnu SPICE project.');
   if (typeof project.netlist !== 'string' || project.netlist.length > MAX_NETLIST_LENGTH) throw new Error(`Keep the netlist under ${MAX_NETLIST_LENGTH.toLocaleString()} characters.`);
   if (typeof project.name !== 'string' || project.name.length > 100) throw new Error('Use a circuit name up to 100 characters.');
   return {kind:'duetblox-spice',version:1,name:project.name || 'My circuit',netlist:project.netlist};

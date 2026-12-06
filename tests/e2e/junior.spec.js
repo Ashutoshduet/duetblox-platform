@@ -8,10 +8,10 @@ const navigate=async(page,name)=>{
   // Stopping a running stage is asynchronous. Wait for the previous navigation
   // to finish before deciding whether the requested editor is already open.
   await expect(page.locator('.workspace-switch-status')).toHaveCount(0);
-  if(name==='Junior Blocks'&&await page.getByRole('region',{name:'Junior coding editor',exact:true}).isVisible())return;
+  if(name==='Titli Blocks'&&await page.getByRole('region',{name:'Titli Blocks coding editor',exact:true}).isVisible())return;
   await page.getByRole('button',{name,exact:true}).click();
   if(name==='Workspace')await expect(page).toHaveURL(/#\/home$/);
-  if(name==='Junior Blocks')await expect(page).toHaveURL(/#\/junior$/);
+  if(name==='Titli Blocks')await expect(page).toHaveURL(/#\/junior$/);
 };
 const piece=(type,patch={})=>({...makeJuniorBlock(type),...patch});
 function parallelStory(){
@@ -24,7 +24,7 @@ function parallelStory(){
 async function importStory(page,project){
   const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Open story',exact:true}).click();
   await(await chooser).setFiles({name:'parallel.junior.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
-  await expect(page.getByRole('textbox',{name:'Junior project title',exact:true})).toHaveValue(project.title);
+  await expect(page.getByRole('textbox',{name:'Titli Blocks project title',exact:true})).toHaveValue(project.title);
 }
 async function stageProject(page){
   return page.evaluate(()=>new Promise((resolve,reject)=>{
@@ -38,9 +38,9 @@ async function storedJunior(page){
   return page.evaluate(()=>new Promise((resolve,reject)=>{const request=indexedDB.open('duetblox-workspace',1);request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result,read=db.transaction('records').objectStore('records').get('current-workspace');read.onsuccess=()=>{db.close();resolve(read.result?.junior);};read.onerror=()=>{db.close();reject(read.error);};};}));
 }
 
-test('full App Junior has directly editable parallel stacks, saved positions and concurrent flag execution',async({page},info)=>{
+test('full App Titli Blocks has directly editable parallel stacks, saved positions and concurrent flag execution',async({page},info)=>{
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
-  await page.goto('./');await navigate(page,'Junior Blocks');
+  await page.goto('./');await navigate(page,'Titli Blocks');
   await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
   await importStory(page,parallelStory());
   const stacks=page.locator('.junior-canvas-stack');await expect(stacks).toHaveCount(2);
@@ -64,7 +64,7 @@ test('full App Junior has directly editable parallel stacks, saved positions and
   const manifest=JSON.parse(await archive.file('duetblox.json').async('string'));
   expect(manifest.junior.scenes[0].sprites[0].scripts[0].canvas).toEqual({x:107,y:57});
   await expect.poll(async()=>(await storedJunior(page))?.scenes[0].sprites[0].scripts[0].canvas).toEqual({x:107,y:57});
-  await page.reload();await navigate(page,'Junior Blocks');
+  await page.reload();await navigate(page,'Titli Blocks');
   // Editable story DOM restores before the iframe bridge is listening.
   await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
   await expect(stacks).toHaveCount(2);await expect(stacks.nth(0)).toHaveCSS('left','107px');
@@ -72,13 +72,13 @@ test('full App Junior has directly editable parallel stacks, saved positions and
   await importStory(page,saved);await expect(stacks.nth(0)).toHaveCSS('top','57px');
   await expect.poll(async()=>(await stageProject(page)).targets.find(t=>!t.isStage)?.name).toContain('Fox');
   await page.screenshot({path:info.outputPath('junior-full-app.png'),fullPage:true});
-  await navigate(page,'Workspace');await navigate(page,'Junior Blocks');
+  await navigate(page,'Workspace');await navigate(page,'Titli Blocks');
   await expect(stacks).toHaveCount(2);expect(errors).toEqual([]);
 });
 
 
 async function openFreshJunior(page){
-  await page.goto('./');await navigate(page,'Junior Blocks');
+  await page.goto('./');await navigate(page,'Titli Blocks');
   await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
 }
 async function removeStarterBlocks(page){
@@ -98,7 +98,7 @@ async function dropInEmptyCanvas(page,source,x=180){
 test('a child can build by dragging picture blocks onto empty canvas, edit, play, reset and reopen without importing a fixture',async({page},info)=>{
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await openFreshJunior(page);await removeStarterBlocks(page);
-  await page.getByRole('textbox',{name:'Junior project title',exact:true}).fill('Built with picture blocks');
+  await page.getByRole('textbox',{name:'Titli Blocks project title',exact:true}).fill('Built with picture blocks');
   const right=page.getByRole('button',{name:'Add Go right block',exact:true});
   await dropInEmptyCanvas(page,right);
   const stacks=page.locator('.junior-canvas-stack');
@@ -126,7 +126,7 @@ test('a child can build by dragging picture blocks onto empty canvas, edit, play
   expect(saved.scenes[0].sprites[0].scripts.map(s=>s.blocks.map(b=>[b.type,b.value]))).toEqual([[['right',3]],[['grow',20]]]);
   expect(saved.scenes[0].sprites[0].scripts[1].canvas.x).toBeGreaterThan(0);
   await expect.poll(async()=>(await storedJunior(page))?.scenes[0].sprites[0].scripts.length).toBe(2);
-  await page.reload();await navigate(page,'Junior Blocks');
+  await page.reload();await navigate(page,'Titli Blocks');
   await expect(stacks).toHaveCount(2);
   await expect(page.getByRole('spinbutton',{name:'Go right squares',exact:true})).toHaveValue('3');
   await expect(page.getByRole('spinbutton',{name:'Grow percent',exact:true})).toHaveValue('20');
@@ -138,7 +138,7 @@ test('a child can build by dragging picture blocks onto empty canvas, edit, play
   expect(errors).toEqual([]);
 });
 
-test('Junior keeps the canvas, stage and picture-block dock visible together at laptop size',async({page},info)=>{
+test('Titli Blocks keeps the canvas, stage and picture-block dock visible together at laptop size',async({page},info)=>{
   await page.setViewportSize({width:1440,height:900});await openFreshJunior(page);
   const bounds=await page.evaluate(()=>{
     const box=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
@@ -210,7 +210,7 @@ test('character selection does not consume Undo, and separate character/scene pr
   await expect.poll(()=>positionOfFirstCharacter(page)).toEqual({x:0,y:2});
   await page.getByRole('button',{name:'Stop story',exact:true}).click();
   await expect.poll(async()=>(await storedJunior(page))?.scenes[1]?.name).toBe('Our classroom');
-  await page.reload();await navigate(page,'Junior Blocks');
+  await page.reload();await navigate(page,'Titli Blocks');
   await expect(page.locator('.junior-scene-tab')).toHaveCount(2);
   await expect(page.getByRole('spinbutton',{name:'Go up squares',exact:true})).toHaveValue('2');
   await page.locator('.junior-scene-tab').first().click();
@@ -242,7 +242,7 @@ test('nested picture blocks execute a repeat and a forever story stops without f
   await page.getByRole('button',{name:'Stop story',exact:true}).click();
   await expect(page.locator('.junior-run-caption')).toHaveText('Ready');
   await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled();
-  await page.getByRole('textbox',{name:'Junior project title',exact:true}).fill('Still responsive after stop');
+  await page.getByRole('textbox',{name:'Titli Blocks project title',exact:true}).fill('Still responsive after stop');
   await expect.poll(async()=>(await storedJunior(page))?.title).toBe('Still responsive after stop');
   expect(errors).toEqual([]);
 });

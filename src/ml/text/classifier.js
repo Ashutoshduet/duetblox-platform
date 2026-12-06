@@ -11,7 +11,7 @@ const signature=text=>tokenize(text).join(' ');
 const clone=value=>JSON.parse(JSON.stringify(value));
 export const defaultTextClasses=()=>[{id:crypto.randomUUID(),name:'Class 1',samples:[]},{id:crypto.randomUUID(),name:'Class 2',samples:[]}];
 export function validateTextDataset(data) {
-  if(data?.kind!=='duetblox-text-dataset'||data.version!==1||!Array.isArray(data.classes)||data.classes.length<2||data.classes.length>TEXT_LIMITS.classes)throw new Error('Choose a DUETBlox text dataset with 2–30 classes.');
+  if(data?.kind!=='duetblox-text-dataset'||data.version!==1||!Array.isArray(data.classes)||data.classes.length<2||data.classes.length>TEXT_LIMITS.classes)throw new Error('Choose a DUET Jugnu text dataset with 2–30 classes.');
   const names=new Set(),ids=new Set();
   for(const c of data.classes){
     if(typeof c?.id!=='string'||!c.id||c.id.length>100||ids.has(c.id))throw new Error('Text classes need different IDs.');
@@ -45,7 +45,7 @@ export function trainTextClassifier(classes) {
   return {format:'duetblox-text-model',version:1,algorithm:'multinomial-naive-bayes',tokenizer:'unicode-words-nfkc-v1',alpha:1,vocabulary,classes:rows};
 }
 export function validateTextArtifact(artifact) {
-  if(artifact?.format!=='duetblox-text-model'||artifact.version!==1||artifact.algorithm!=='multinomial-naive-bayes'||artifact.tokenizer!=='unicode-words-nfkc-v1'||artifact.alpha!==1)throw new Error('Choose a DUETBlox Multinomial Naive Bayes text model.');
+  if(artifact?.format!=='duetblox-text-model'||artifact.version!==1||artifact.algorithm!=='multinomial-naive-bayes'||artifact.tokenizer!=='unicode-words-nfkc-v1'||artifact.alpha!==1)throw new Error('Choose a DUET Jugnu Multinomial Naive Bayes text model.');
   normalizePredictionPolicy(artifact.predictionPolicy);
   const vocabulary=artifact.vocabulary;
   if(!Array.isArray(vocabulary)||!vocabulary.length||vocabulary.length>TEXT_LIMITS.vocabulary||new Set(vocabulary).size!==vocabulary.length||vocabulary.some(w=>typeof w!=='string'||w.length>TEXT_LIMITS.characters||tokenize(w).length!==1||tokenize(w)[0]!==w))throw new Error('The text model contains an invalid vocabulary.');

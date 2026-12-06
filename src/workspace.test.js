@@ -12,10 +12,10 @@ async function archive(manifest = {}, entries = {}) {
 }
 
 test('workspace absent sections produce explicit fresh resets', async () => {
-  const bytes = await archive({name: 'Junior only', board: 'unknown-board'});
+  const bytes = await archive({name: 'Titli Blocks only', board: 'unknown-board'});
   const first = await parseWorkspace(bytes);
   const second = await parseWorkspace(bytes);
-  assert.equal(first.name, 'Junior only');
+  assert.equal(first.name, 'Titli Blocks only');
   assert.equal(first.board, 'arduino-uno');
   assert.equal(first.sb3, null);
   assert.equal(first.model, null);
@@ -29,7 +29,7 @@ test('workspace absent sections produce explicit fresh resets', async () => {
   assert.notEqual(second.junior.scenes[0].name, 'changed');
 });
 
-test('workspace preserves valid Junior, dataset, board and Scratch sections', async () => {
+test('workspace preserves valid Titli Blocks, dataset, board and Scratch sections', async () => {
   const junior = makeJuniorProject();
   junior.title = 'Robot story';
   junior.scenes[0].sprites[0].scripts[0].blocks[0].value = 75;
@@ -56,7 +56,7 @@ test('workspace rejects invalid dataset before returning a replacement', async (
   await assert.rejects(parseWorkspace(bytes), /invalid class or image data/);
 });
 
-test('workspace rejects invalid Junior execution blocks', async () => {
+test('workspace rejects invalid Titli Blocks execution blocks', async () => {
   const junior = makeJuniorProject();
   junior.scenes[0].sprites[0].scripts[0].blocks.push({id: 'unsupported', type: 'execute-js'});
   await assert.rejects(parseWorkspace(await archive({junior})), /Unsupported/);
@@ -192,7 +192,9 @@ test('v5 archives preserve wired circuit, independent board selection and editab
 test('legacy projects reset circuit and SPICE instead of reusing previous workspace state',async()=>{
  const parsed=await parseWorkspace(await archive({version:4,board:'esp32'}));
  assert.deepEqual(parsed.circuit,emptyCircuit('esp32'));assert.deepEqual(parsed.spice,defaultSpiceProject());
- const planned=await parseWorkspace(await archive({version:4,board:'quarky'}));assert.equal(planned.board,'quarky');assert.equal(planned.circuit.boardId,'arduino-uno');
+ const planned=await parseWorkspace(await archive({version:4,board:'microbit'}));assert.equal(planned.board,'microbit');assert.equal(planned.circuit.boardId,'arduino-uno');
+ // Build 11: a project saved with a board that left the catalog (another company's board) still opens, on the Arduino Uno
+ const old=await parseWorkspace(await archive({version:4,board:'quarky'}));assert.equal(old.board,'arduino-uno');assert.equal(old.circuit.boardId,'arduino-uno');
 });
 test('malformed circuit wires and oversized SPICE drafts reject before workspace replacement',async()=>{
  const circuit=createStarterCircuit('led');circuit.wires[0].to='missing:pin';

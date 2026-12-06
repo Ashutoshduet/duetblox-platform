@@ -51,5 +51,5 @@ export function procedureProject(pin = 13) {
   return {targets: [
     {isStage: true, name: 'Stage', variables: {total: ['total', 0], count: ['count', 3]}, lists: {}, broadcasts: {}, blocks: {}, comments: {}, costumes, sounds: [], currentCostume: 0, volume: 100, layerOrder: 0},
     {isStage: false, name: 'Board', variables: {}, lists: {}, broadcasts: {}, blocks, comments: {}, costumes, sounds: [], currentCostume: 0, volume: 100, layerOrder: 1, x: 0, y: 0, size: 100, direction: 90, visible: true, draggable: false, rotationStyle: 'all around'}
-  ], monitors: [], extensions: [], meta: {semver: '3.0.0', vm: '15.2.0', agent: 'DUETBlox procedure acceptance fixture'}};
+  ], monitors: [], extensions: [], meta: {semver: '3.0.0', vm: '15.2.0', agent: 'DUET Jugnu procedure acceptance fixture'}};
 }

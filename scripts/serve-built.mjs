@@ -28,4 +28,4 @@ const server=http.createServer(async(req,res)=>{
  }catch{if(!res.headersSent)res.writeHead(404,{'Content-Type':'text/plain'});res.end('Not found');}
 });
 server.on('error',error=>{console.error(error.code==='EADDRINUSE'?`Port ${port} is already in use. Close the other preview or set DUETBLOX_PORT.`:error.message);process.exitCode=1;});
-server.listen(port,'127.0.0.1',()=>console.log(`DUETBlox: http://127.0.0.1:${port}${basePath}\nKeep this terminal open. Press Ctrl+C to stop.`));
+server.listen(port,'127.0.0.1',()=>console.log(`DUET Jugnu: http://127.0.0.1:${port}${basePath}\nKeep this terminal open. Press Ctrl+C to stop.`));

@@ -1,22 +1,20 @@
-# DUETBlox hardware implementation
+# DUET Jugnu (formerly DUETBlox) hardware implementation
 
 The browser includes Web Serial live control, supplied firmware, and a block-to-C++ exporter. The local Arduino CLI helper now runs on macOS/Linux/Windows; it is not a packaged desktop app. Uno R3, Mega2560, classic Nano, ESP32-WROOM DevKit and AI Thinker ESP32-CAM live firmware plus representative generated programs have passed real toolchain compilation. No physical board has been connected or flashed. See the [current hardware contract](../src/hardware/README.md) for the expanded servo/tone/map/random/until blocks, ESP pin restrictions, CAM limitations and reproducible checks; historical protocol notes below describe the original subset.
 
 ## Board catalog and implementation status
 
-On 16 October 2026, the public [PictoBlox web editor](https://pictoblox.ai/) → Blocks → Board modal showed these exact 14 names: evive, Quarky, Wizbot, Arduino Uno, Arduino Mega, Arduino Nano, ESP32, T-Watch, micro:bit, TECbits, LEGO EV3, LEGO BOOST, LEGO WeDo 2.0, Go DFA. This was a read-only catalog inspection; no hardware functions were tested there.
+The catalog (`src/hardware/boards.js`) lists only boards DUET STEM supports or plans itself – the boards of the DUET kits and
+Robotics Lab 360. Build 11 (December 2026) removed an earlier "planned" list that had followed another block-coding app's
+board menu; a project saved with one of those board ids still opens, on the Arduino Uno.
 
-Official [extension documentation](https://ai.thestempedia.com/extension/3d-and-xr-studio-my-blocks/) additionally lists Boffin. Official [release notes](https://thestempedia.com/product/pictoblox/release-notes/) describe Quarky Intellio and Wizbot Maxx. The registry contains this 17-entry union plus the separately requested AI Thinker ESP32-CAM profile, retaining `inCurrentWebCatalog` to distinguish the visible web menu. An entry is a roadmap item, not a support claim.
-
-| DUETBlox target | Live GPIO | C++ export | Physical validation |
+| DUET Jugnu target | Live GPIO | C++ export | Physical validation |
 |---|---|---|---|
 | Uno R3, ATmega328P | Implemented | Implemented | Pending |
 | Mega 2560 | Implemented | Implemented | Pending |
 | Classic Nano, ATmega328P | Implemented | Implemented | Pending |
 | ESP32-WROOM DevKit, AI Thinker ESP32-CAM (limited GPIO) | Implemented | Implemented | Pending |
-| evive, T-Watch, Boffin, TECbits | Planned | Planned | Pending |
-| micro:bit, LEGO EV3/Boost/WeDo 2.0, Go DFA | Planned | Planned per device | Pending |
-| Quarky, Quarky Intellio, Wizbot, Wizbot Maxx | Planned final hardware stage | Planned per device | Pending |
+| micro:bit (DUET micro:bit kit) | Planned | Planned | Pending |
 
 “Uno” does not include Uno R4/WiFi Rev2, and “Nano” does not include Nano Every, Nano ESP32 or Nano 33. Board families must never be substituted silently. The Nano bridge has an explicit old-bootloader option for ATmega328P boards. ATmega168 Nano support is not implemented.
 
@@ -40,7 +38,7 @@ await board.disconnect();
 
 Other methods: `analogWrite(pin,value)`, `readDigital(pin)`, `servoWrite(pin,angle)`, `servoDetach(pin)`, `tone(pin,hertz,seconds)`, `noTone(pin)`, `reconnect()`, `getState()`, `subscribe(listener)`, and `dispose()`. State contains `status` (`disconnected`, `connecting`, `connected`, `error`), `boardId`, `firmwareVersion`, `error`, and browser API availability `supported`. Reconnect uses the last user-selected port only while its permission remains granted and does not restore output states.
 
-The matching firmware must be installed before live connection. `getLiveFirmwareURL(boardId)` selects the standalone source sketch; the CAM has its own sketch because Espressif assigns its FQBN the same build macro as a generic ESP32. Real compiled bundles are available under `public/firmware/` for explicit browser installation. The firmware uses an original documented protocol; existing Firmata, Scratch Link or PictoBlox firmware is not assumed compatible.
+The matching firmware must be installed before live connection. `getLiveFirmwareURL(boardId)` selects the standalone source sketch; the CAM has its own sketch because Espressif assigns its FQBN the same build macro as a generic ESP32. Real compiled bundles are available under `public/firmware/` for explicit browser installation. The firmware uses an original documented protocol; existing Firmata, Scratch Link or other apps' firmware is not assumed compatible.
 
 AVR pins 0/1 are reserved for serial. Supported AVR PWM pins are Uno/Nano 3,5,6,9,10,11; Mega 2–13,44–46, subject to documented servo/tone timer conflicts. `digitalWrite` accepts 0/1; `analogWrite` accepts integers 0–255; both configure output mode. `setPinMode` accepts `INPUT`, `INPUT_PULLUP`, `OUTPUT`; `readDigital` preserves configured input mode. Servo and tone are implemented. Motor-driver, ultrasonic, I2C and SPI blocks remain unimplemented. See the current hardware contract for the exact ESP32 output/input-only/ADC1 and CAM pin maps.
 
@@ -114,7 +112,7 @@ Still required before physical support is verified: board/bootloader identificat
 
 ## Firmware sources and notices
 
-The [hardware source download page](../public/source/hardware/index.html) includes the exact DUETBlox firmware/generator sources, installed AVR 1.8.8 platform and Servo 1.3.0 sources, the official ESP32 core 3.3.7 archive, original license notices, SHA256 manifests, build commands, and the ESP-IDF/lib-builder/component versions used by the precompiled SDK. Large ESP source archives are split into parts of at most 24 MiB and can be reassembled without modification. The source manifest distinguishes mirrored sources from upstream SDK/submodule references; it does not claim that every component in the upstream SDK is used by DUETBlox. Compiler executables and unrelated toolchain archives are not included in these source downloads.
+The [hardware source download page](../public/source/hardware/index.html) includes the exact DUET Jugnu (formerly DUETBlox) firmware/generator sources, installed AVR 1.8.8 platform and Servo 1.3.0 sources, the official ESP32 core 3.3.7 archive, original license notices, SHA256 manifests, build commands, and the ESP-IDF/lib-builder/component versions used by the precompiled SDK. Large ESP source archives are split into parts of at most 24 MiB and can be reassembled without modification. The source manifest distinguishes mirrored sources from upstream SDK/submodule references; it does not claim that every component in the upstream SDK is used by DUETBlox. Compiler executables and unrelated toolchain archives are not included in these source downloads.
 
 ## Virtual Board Lab (0.6)
 

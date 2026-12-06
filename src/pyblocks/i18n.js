@@ -2,7 +2,7 @@
 // {name} placeholders are filled by t().
 
 const S = {
-  pageEyebrow: ['PYTHON BLOCKS · DRAW WITH CODE', 'PYTHON BLOCKS · कोड से चित्र', 'PYTHON BLOCKS · CODE SE DRAWING'],
+  pageEyebrow: ['PYTHON BLOCKS · DRAW WITH CODE', 'पायथन ब्लॉक्स · कोड से चित्र', 'PYTHON BLOCKS · CODE SE DRAWING'],
   activities: ['Activities', 'गतिविधियाँ', 'Activities'],
   activityList: ['Choose an activity', 'गतिविधि चुनो', 'Activity chuniye'],
   progress: ['{done} of {total} done · {stars} ★', '{total} में से {done} पूरी · {stars} ★', '{total} mein se {done} poori · {stars} ★'],

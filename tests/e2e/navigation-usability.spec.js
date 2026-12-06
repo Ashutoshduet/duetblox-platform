@@ -39,7 +39,7 @@ test('Blocks keeps compact workspace names and keyboard Help available',async({p
  await page.goto('./#/blocks');
  await expect(page.getByRole('button',{name:'Run',exact:true})).toBeEnabled({timeout:60000});
  const nav=page.getByRole('navigation',{name:'Workspaces',exact:true});
- await expect(nav.getByRole('button',{name:'Junior Blocks',exact:true}).locator('span')).toBeVisible();
+ await expect(nav.getByRole('button',{name:'Titli Blocks',exact:true}).locator('span')).toBeVisible();
  await expect(nav.getByRole('button',{name:'Blocks',exact:true})).toHaveAttribute('aria-current','page');
  await expectWorkspaceLabelsToFit(page,info);
  const help=page.getByRole('button',{name:'Help & about',exact:true});await help.focus();await page.keyboard.press('Enter');

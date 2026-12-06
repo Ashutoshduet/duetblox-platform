@@ -20,7 +20,7 @@ test('virtual commands require explicit enablement and planned boards cannot be 
   const lab = new VirtualBoardService();
   assert.equal(lab.getState().status, 'disabled');
   await assert.rejects(lab.digitalWrite(13, 1), /Enable the Virtual/);
-  assert.throws(() => lab.enable({boardId: 'quarky'}), /planned/);
+  assert.throws(() => lab.enable({boardId: 'microbit'}), /planned/);
   assert.equal(lab.getState().enabled, false);
   lab.enable(); await lab.digitalWrite(13, 1);
   assert.throws(() => lab.setBoard('microbit'), /planned/);

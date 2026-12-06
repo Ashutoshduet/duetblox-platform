@@ -13,7 +13,7 @@ export const SOUND_METADATA_URL=`${MODEL_ROOT}sound/speech-18w/metadata.json`;
 // speech-commands 0.4.0 accepts only explicit http(s) schemes for metadata.
 // Resolve from the app origin at call time so imports still work outside a browser.
 export function localSoundURLs(origin=globalThis.location?.origin){
-  let base;try{base=new URL(origin);}catch{throw new Error('Open DUETBlox on HTTPS or localhost to load the local sound model.');}
+  let base;try{base=new URL(origin);}catch{throw new Error('Open DUET Jugnu on HTTPS or localhost to load the local sound model.');}
   if(!['http:','https:'].includes(base.protocol)||base.username||base.password||base.pathname!=='/'||base.search||base.hash)
     throw new Error('The sound model needs a valid HTTP or HTTPS app origin.');
   return {modelURL:new URL(SOUND_MODEL_URL,base).href,metadataURL:new URL(SOUND_METADATA_URL,base).href};

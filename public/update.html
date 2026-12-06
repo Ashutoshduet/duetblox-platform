@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Update DUETBlox</title>
+  <title>Update DUET Jugnu</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 24px; background: #f7f5fc; color: #2b2340; font: 16px/1.6 system-ui,sans-serif; }
@@ -27,20 +27,20 @@
 </head>
 <body>
   <main>
-    <div class="brand">DUETBlox</div>
-    <h1>Load the latest DUETBlox</h1>
-    <p>If Junior still has its older layout, your browser may be opening an older offline copy.</p>
+    <div class="brand">DUET Jugnu</div>
+    <h1>Load the latest DUET Jugnu</h1>
+    <p>If Titli Blocks still has its older layout, your browser may be opening an older offline copy.</p>
     <ol>
-      <li>Use <strong>Save project</strong> in each open DUETBlox tab to download your work.</li>
-      <li>Close the other DUETBlox tabs and app windows. Keep this page open and stay connected to the internet.</li>
+      <li>Use <strong>Save project</strong> in each open DUET Jugnu tab to download your work.</li>
+      <li>Close the other DUET Jugnu tabs and app windows. Keep this page open and stay connected to the internet.</li>
       <li>Load the latest version below. Afterwards, prepare its offline pack before disconnecting.</li>
     </ol>
     <p>Your saved projects, datasets and downloaded offline files are kept. This does not clear browser data or change the main DUETPower website.</p>
-    <label><input id="saved" type="checkbox"><span>I have saved my work and closed other DUETBlox tabs.</span></label>
+    <label><input id="saved" type="checkbox"><span>I have saved my work and closed other DUET Jugnu tabs.</span></label>
     <button id="update" type="button" disabled>Load latest version</button>
     <p id="status" role="status" aria-live="polite">Ready when you have saved your work.</p>
     <p class="note">An update needs a new offline preparation. Your exported <code>.duet</code> files can be reopened from the workspace.</p>
-    <a href="./">Return to DUETBlox</a>
+    <a href="./">Return to DUET Jugnu</a>
   </main>
   <script type="module">
     const base = new URL('./', location.href);
@@ -88,7 +88,7 @@
         } catch (error) { finish(error); }
         finally { checking = false; if (recheck && !done) { recheck = false; check(); } }
       };
-      const timer = setTimeout(() => finish(new Error('The latest app is ready but this tab is still controlled by an older version. Save and close other DUETBlox windows, then try again.')), 90000);
+      const timer = setTimeout(() => finish(new Error('The latest app is ready but this tab is still controlled by an older version. Save and close other DUET Jugnu windows, then try again.')), 90000);
       navigator.serviceWorker.addEventListener('controllerchange', check); check();
     });
     const setStatus = (text, error = false) => {
@@ -110,7 +110,7 @@
       if (await readVersion(candidate) !== version) throw new Error('The server returned an older offline version. Try again while connected.');
       if (candidate.state !== 'activated') {
         const result = await command(candidate, 'ACTIVATE_UPDATE', {version, confirmed: true});
-        if (result.type !== 'activating' || result.version !== version) throw new Error('The update could not be activated. Save and close other DUETBlox windows, then try again.');
+        if (result.type !== 'activating' || result.version !== version) throw new Error('The update could not be activated. Save and close other DUET Jugnu windows, then try again.');
         await waitForState(candidate, ['activated']);
       }
       await waitForController(version);

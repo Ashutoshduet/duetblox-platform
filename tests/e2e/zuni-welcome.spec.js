@@ -12,8 +12,8 @@ const read=(page,key)=>page.evaluate(key=>new Promise((resolve,reject)=>{
 }),key);
 const stageZuni=page=>page.evaluate(()=>new Promise((resolve,reject)=>{
  const frame=document.querySelector('iframe[data-duet-editor="junior"]');
- if(!frame)return reject(new Error('Junior stage is not available'));
- const requestId=crypto.randomUUID(),timer=setTimeout(()=>{removeEventListener('message',listener);reject(new Error('Junior stage did not answer'));},10000);
+ if(!frame)return reject(new Error('Titli Blocks stage is not available'));
+ const requestId=crypto.randomUUID(),timer=setTimeout(()=>{removeEventListener('message',listener);reject(new Error('Titli Blocks stage did not answer'));},10000);
  function listener(event){
   if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.channel!=='duetblox'||event.data.requestId!==requestId)return;
   clearTimeout(timer);removeEventListener('message',listener);
@@ -50,9 +50,9 @@ test('Create with Zuni runs a real costume story and preserves earlier work acro
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('./#/home');
  await page.getByLabel('Project name',{exact:true}).fill('Keep my earlier invention');
  await navigate(page,'Circuit Lab');await page.getByRole('button',{name:'Load circuit',exact:true}).click();
- await navigate(page,'Junior Blocks');
+ await navigate(page,'Titli Blocks');
  await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
- await page.getByLabel('Junior project title',{exact:true}).fill('My original Fox story');
+ await page.getByLabel('Titli Blocks project title',{exact:true}).fill('My original Fox story');
  await page.getByRole('spinbutton',{name:'Move pixels',exact:true}).fill('121');
  await page.getByRole('button',{name:'Workspace',exact:true}).click();
  await expect.poll(async()=>(await read(page,'current-workspace'))?.junior.title).toBe('My original Fox story');
@@ -68,7 +68,7 @@ test('Create with Zuni runs a real costume story and preserves earlier work acro
  expect((await read(page,'workspace-recovery'))||[]).toEqual(recoveries);
  const action=welcome(page).getByRole('button',{name:'Create with Zuni',exact:true});
  await action.focus();await page.keyboard.press('Enter');
- await expect(page.getByLabel('Junior project title',{exact:true})).toHaveValue('Hello from Zuni');
+ await expect(page.getByLabel('Titli Blocks project title',{exact:true})).toHaveValue('Hello from Zuni');
  await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
  await expect.poll(()=>stageZuni(page)).toEqual({x:0,y:-38,costume:0,costumeName:'Hello',visible:true});
  await expect.poll(async()=>((await read(page,'workspace-recovery'))||[]).length).toBe(recoveries.length+1);
@@ -87,8 +87,8 @@ test('Create with Zuni runs a real costume story and preserves earlier work acro
  await page.getByRole('button',{name:'Workspace',exact:true}).click();await navigate(page,'My projects');
  await page.getByRole('tab',{name:'Recovery copies (1)',exact:true}).click();
  await page.getByRole('button',{name:'Restore copy',exact:true}).click();
- await navigate(page,'Junior Blocks');
- await expect(page.getByLabel('Junior project title',{exact:true})).toHaveValue('My original Fox story');
+ await navigate(page,'Titli Blocks');
+ await expect(page.getByLabel('Titli Blocks project title',{exact:true})).toHaveValue('My original Fox story');
  await expect(page.getByRole('spinbutton',{name:'Move pixels',exact:true})).toHaveValue('121');
  await page.getByRole('button',{name:'Workspace',exact:true}).click();await navigate(page,'Circuit Lab');
  await expect(page.getByRole('button',{name:'Wire board:D13 to r1:a',exact:true})).toBeVisible();

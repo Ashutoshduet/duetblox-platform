@@ -7,7 +7,7 @@ import {rankedPredictions} from '../validation.js';
 let libraries;const libs=()=>libraries??=Promise.all([import('@tensorflow/tfjs'),import('@teachablemachine/pose'),import('@tensorflow-models/posenet')]).then(([tf,tm,posenet])=>({tf,tm,posenet}));
 export const POSE_SETTINGS={posenet:{architecture:'MobileNetV1',outputStride:16,inputResolution:257,multiplier:.75}};
 export const defaultPoseClasses=()=>[{id:crypto.randomUUID(),name:'Pose 1',samples:[]},{id:crypto.randomUUID(),name:'Pose 2',samples:[]}];
-export function validatePoseDataset(data){if(data?.kind!=='duetblox-pose-dataset'||data.version!==1)throw new Error('Choose a DUETBlox pose dataset.');return validateClasses(data.classes,{kind:'pose'});}
+export function validatePoseDataset(data){if(data?.kind!=='duetblox-pose-dataset'||data.version!==1)throw new Error('Choose a DUET Jugnu pose dataset.');return validateClasses(data.classes,{kind:'pose'});}
 export function poseImage(source,size=400){const canvas=document.createElement('canvas');canvas.width=canvas.height=size;const ctx=canvas.getContext('2d'),w=source.videoWidth||source.naturalWidth||source.width,h=source.videoHeight||source.naturalHeight||source.height;if(!w||!h)throw new Error('The image or camera is not ready.');ctx.fillStyle='#eee';ctx.fillRect(0,0,size,size);const scale=Math.min(size/w,size/h);ctx.drawImage(source,(size-w*scale)/2,(size-h*scale)/2,w*scale,h*scale);return canvas;}
 export async function poseFileData(file){if(!file.type.startsWith('image/')||file.size>20e6)throw new Error('Choose an image smaller than 20 MB.');const url=URL.createObjectURL(file);try{return poseImage(await loadImage(url)).toDataURL('image/jpeg',.9);}finally{URL.revokeObjectURL(url);}}
 export class PoseModelService extends ModelService{

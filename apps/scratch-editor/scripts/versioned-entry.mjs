@@ -14,7 +14,7 @@ export async function writeVersionedScratchEntry(output, basePath) {
   const style = await readFile(path.join(output, 'editor.css'));
   const scriptName = `duetblox-editor-${digest(script)}.js`;
   const styleName = `editor-${digest(style)}.css`;
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DUETBlox · Block editor</title><link rel="stylesheet" href="./${styleName}"></head><body><main id="app"><p style="padding:24px;color:#53536b">Opening DUETBlox…</p></main><script src="./${scriptName}"></script></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DUET Jugnu · Block editor</title><link rel="stylesheet" href="./${styleName}"></head><body><main id="app"><p style="padding:24px;color:#53536b">Opening DUET Jugnu…</p></main><script src="./${scriptName}"></script></body></html>`;
   const entryName = `index-${digest(html)}.html`;
   const entry = {version: 1, basePath, path: `/scratch/${entryName}`, script: `/scratch/${scriptName}`, style: `/scratch/${styleName}`};
   await Promise.all([

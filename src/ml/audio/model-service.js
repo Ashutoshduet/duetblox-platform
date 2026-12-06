@@ -6,7 +6,7 @@ import {rankedPredictions} from '../validation.js';
 let libraries;const libs=()=>libraries??=Promise.all([import('@tensorflow/tfjs'),import('@tensorflow-models/speech-commands')]).then(([tf,speech])=>({tf,speech}));
 export const BACKGROUND='_background_noise_';
 export const defaultSoundClasses=()=>[{id:crypto.randomUUID(),name:BACKGROUND,samples:[]},{id:crypto.randomUUID(),name:'Sound 1',samples:[]}];
-export function validateSoundDataset(data){if(data?.kind!=='duetblox-sound-dataset'||data.version!==1)throw new Error('Choose a DUETBlox sound dataset.');const classes=validateClasses(data.classes,{kind:'sound'});if(!classes.some(c=>c.name===BACKGROUND))throw new Error('Sound datasets need a _background_noise_ class.');return classes;}
+export function validateSoundDataset(data){if(data?.kind!=='duetblox-sound-dataset'||data.version!==1)throw new Error('Choose a DUET Jugnu sound dataset.');const classes=validateClasses(data.classes,{kind:'sound'});if(!classes.some(c=>c.name===BACKGROUND))throw new Error('Sound datasets need a _background_noise_ class.');return classes;}
 export class SoundModelService extends ModelService{
   constructor(){super('sound');this.stream=null;this.audioContext=null;this.analyser=null;this.freqQueue=[];this.recorders=new Set();}
   labels(model){return model?model.wordLabels():[];}

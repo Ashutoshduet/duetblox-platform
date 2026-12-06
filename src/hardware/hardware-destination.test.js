@@ -34,7 +34,7 @@ for (const status of ['connected', 'connecting', 'disconnecting']) test(`virtual
   context.virtualBoard.dispose();
 });
 
-test('Junior and missing/ambiguous source flags cannot use an active virtual lab', async () => {
+test('Titli Blocks and missing/ambiguous source flags cannot use an active virtual lab', async () => {
   const context = setup();
   for (const sourceIsNormal of [false, undefined, null, 1, 'true']) {
     await assert.rejects(dispatchHardware({...context, sourceIsNormal, method: 'digitalWrite', args: [13, 1]}), /normal Blocks only/);
@@ -44,7 +44,7 @@ test('Junior and missing/ambiguous source flags cannot use an active virtual lab
   context.virtualBoard.dispose();
 });
 
-test('disabled virtual lab routes normal and Junior commands to physical service', async () => {
+test('disabled virtual lab routes normal and Titli Blocks commands to physical service', async () => {
   const context = setup({enabled: false, status: 'connected'});
   for (const sourceIsNormal of [true, false]) assert.equal(await dispatchHardware({...context, sourceIsNormal, method: 'digitalWrite', args: [13, 1]}), 17);
   assert.deepEqual(context.calls, [[13, 1], [13, 1]]);

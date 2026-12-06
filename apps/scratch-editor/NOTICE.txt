@@ -1,10 +1,10 @@
-DUETBlox editor integration, 2026.
+DUET Jugnu (formerly DUETBlox) editor integration, 2026.
 
 This application includes and modifies official Scratch components maintained by
 Scratch Foundation and originating at the Massachusetts Institute of Technology.
 It is an independent project and is not endorsed by Scratch Foundation or MIT.
 Scratch, ScratchJr, their logos and named characters are their owners' marks.
-The default Duet robot and DUETBlox logo in this integration are original artwork.
+The default Duet robot and DUET Jugnu logo in this integration are original artwork.
 
 The editor integration and current official GUI/VM/render/storage/SVG-renderer
 are distributed under GNU Affero General Public License version 3 only.
@@ -27,7 +27,7 @@ The build modifies copied upstream bundles in these explicitly audited ways:
 - Webpack lazy-asset paths use /scratch/ and /scratch/vendor/ instead of /.
 - Localhost uses upstream's inline sandbox script delivery path to work with
   current browser private-network protections, without weakening iframe sandbox.
-- The default English project title uses DUETBlox branding.
+- The default English project title uses DUET Jugnu branding.
 - The unused hull.js dynamic point-format converters are replaced by converters
   accepting only ordinary coordinate arrays, removing the Function-based code
   injection primitive described in GHSA-q849-wxrc-vqrp. Scratch's inspected caller

@@ -14,7 +14,7 @@ test('palette choices and defaults are valid for every implemented profile', () 
     for (const [key, capability] of [['digital', 'digital'], ['output', 'output'], ['pwm', 'pwm'], ['servo', 'output'], ['tone', 'output']]) assert.doesNotThrow(() => validatePin(board, config.defaults[key], capability));
     if (config.hasAnalog) assert.doesNotThrow(() => validatePin(board, config.defaults.analog, 'analog'));
   }
-  assert.throws(() => boardMenus('quarky'), /implemented/);
+  assert.throws(() => boardMenus('microbit'), /implemented/);
   assert.throws(() => boardMenus('invalid'), /implemented/);
 });
 

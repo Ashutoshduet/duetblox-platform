@@ -7,15 +7,15 @@ export const CONDITION_TYPES = Object.freeze({touchingEdge:'Touching the edge',t
 export const JUNIOR_MODEL_TYPES = Object.freeze({image:'Image',sound:'Sound',pose:'Pose'});
 export const JUNIOR_KEYS = Object.freeze(['space','up arrow','down arrow','left arrow','right arrow',...'abcdefghijklmnopqrstuvwxyz0123456789','any']);
 export function makeJuniorCondition(kind='touchingEdge') {
- if(!Object.hasOwn(CONDITION_TYPES,kind))throw new Error('Choose a supported Junior condition.');
+ if(!Object.hasOwn(CONDITION_TYPES,kind))throw new Error('Choose a supported Titli Blocks condition.');
  return {kind,...(kind.startsWith('ml')?{model:'image'}:{}),...(kind==='mlLabel'?{label:'Class 1'}:{}),...(kind==='keyPressed'?{key:'space'}:{})};
 }
 export function validateJuniorCondition(value) {
- if(!value||typeof value!=='object'||Array.isArray(value)||!Object.hasOwn(CONDITION_TYPES,value.kind))throw new Error('Choose a supported Junior condition.');
+ if(!value||typeof value!=='object'||Array.isArray(value)||!Object.hasOwn(CONDITION_TYPES,value.kind))throw new Error('Choose a supported Titli Blocks condition.');
  const condition={kind:value.kind};
- if(value.kind.startsWith('ml')){if(!Object.hasOwn(JUNIOR_MODEL_TYPES,value.model))throw new Error('Choose Image, Sound or Pose for a Junior decision.');condition.model=value.model;}
+ if(value.kind.startsWith('ml')){if(!Object.hasOwn(JUNIOR_MODEL_TYPES,value.model))throw new Error('Choose Image, Sound or Pose for a Titli Blocks decision.');condition.model=value.model;}
  if(value.kind==='mlLabel'){if(typeof value.label!=='string'||!value.label.trim()||value.label.length>80)throw new Error('A decision class label needs 1–80 characters.');condition.label=value.label.trim();}
- if(value.kind==='keyPressed'){if(!JUNIOR_KEYS.includes(value.key))throw new Error('Choose a supported key for the Junior decision.');condition.key=value.key;}
+ if(value.kind==='keyPressed'){if(!JUNIOR_KEYS.includes(value.key))throw new Error('Choose a supported key for the Titli Blocks decision.');condition.key=value.key;}
  return condition;
 }
 const number = (label,category,value,min,max,unit) => ({label,category,value,min,max,unit});
@@ -41,12 +41,12 @@ export function makeJuniorSprite(kind='fox',index=0){return {id:juniorId('sprite
 export function makeJuniorScene(index=0){return {id:juniorId('scene'),name:['Meadow','Space','Studio'][index%3],background:['meadow','space','studio'][index%3],sprites:[makeJuniorSprite()]};}
 export function makeJuniorProject(){const scene=makeJuniorScene();scene.sprites[0].scripts[0].blocks=[{...makeJuniorBlock('move'),value:40},{...makeJuniorBlock('say'),text:'Hello, world!',value:2},{...makeJuniorBlock('turn'),value:15}];return {schema:'duetblox-junior',version:2,id:juniorId('project'),title:'My first story',selectedSceneId:scene.id,selectedSpriteId:scene.sprites[0].id,selectedScriptId:scene.sprites[0].scripts[0].id,scenes:[scene],assets:[]};}
 export function boundedNumber(value,min,max,fallback){const n=Number(value);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;}
-function validateBlocks(blocks,counter,depth=0){if(!Array.isArray(blocks))throw new Error('A script must contain a list of blocks.');if(depth>8)throw new Error('This project has too many nested loops or decisions (maximum 8).');return blocks.map(block=>{if(++counter.count>1000)throw new Error('This project has too many blocks (maximum 1,000).');const def=BLOCK_TYPES[block?.type];if(!Object.hasOwn(BLOCK_TYPES,block?.type))throw new Error(`Unsupported Junior block: ${String(block?.type)}.`);const result={id:juniorId('block'),type:block.type};if(def.value!==undefined){result.value=boundedNumber(block.value,def.min,def.max,def.value);if(block.type==='repeat')result.value=Math.round(result.value);}if(def.text!==undefined)result.text=String(block.text??def.text).slice(0,160);if(def.choice!==undefined)result.choice=String(block.choice??def.choice).slice(0,100);if(def.decision||def.predicate)result.condition=validateJuniorCondition(block.condition);if(def.container)result.children=validateBlocks(block.children??[],counter,depth+1);if(def.otherwise)result.elseChildren=validateBlocks(block.elseChildren??[],counter,depth+1);return result;});}
+function validateBlocks(blocks,counter,depth=0){if(!Array.isArray(blocks))throw new Error('A script must contain a list of blocks.');if(depth>8)throw new Error('This project has too many nested loops or decisions (maximum 8).');return blocks.map(block=>{if(++counter.count>1000)throw new Error('This project has too many blocks (maximum 1,000).');const def=BLOCK_TYPES[block?.type];if(!Object.hasOwn(BLOCK_TYPES,block?.type))throw new Error(`Unsupported Titli Blocks block: ${String(block?.type)}.`);const result={id:juniorId('block'),type:block.type};if(def.value!==undefined){result.value=boundedNumber(block.value,def.min,def.max,def.value);if(block.type==='repeat')result.value=Math.round(result.value);}if(def.text!==undefined)result.text=String(block.text??def.text).slice(0,160);if(def.choice!==undefined)result.choice=String(block.choice??def.choice).slice(0,100);if(def.decision||def.predicate)result.condition=validateJuniorCondition(block.condition);if(def.container)result.children=validateBlocks(block.children??[],counter,depth+1);if(def.otherwise)result.elseChildren=validateBlocks(block.elseChildren??[],counter,depth+1);return result;});}
 export function parseJuniorProject(input){
- if(typeof input==='string'&&input.length>35_000_000)throw new Error('Junior projects must be smaller than 35 MB.');
+ if(typeof input==='string'&&input.length>35_000_000)throw new Error('Titli Blocks projects must be smaller than 35 MB.');
  const data=typeof input==='string'?JSON.parse(input):input;
  if(data?.schema!=='duetblox-junior'||![1,2].includes(data.version))throw new Error('Choose a DuetBlox Junior .junior.json project.');
- if(!Array.isArray(data.scenes)||!data.scenes.length||data.scenes.length>12)throw new Error('A Junior project needs between 1 and 12 scenes.');
+ if(!Array.isArray(data.scenes)||!data.scenes.length||data.scenes.length>12)throw new Error('A Titli Blocks project needs between 1 and 12 scenes.');
  if(data.assets!==undefined&&(!Array.isArray(data.assets)||data.assets.length>100))throw new Error('Use at most 100 custom media assets.');
  let bytes=0;const assets=(data.assets||[]).map(asset=>{const valid=validateMediaAsset(asset);bytes+=valid.data.length;if(bytes>30_000_000)throw new Error('Custom media must total less than 30 MB.');return valid;});
  if(new Set(assets.map(a=>a.id)).size!==assets.length)throw new Error('This project contains duplicate media IDs.');
@@ -58,8 +58,8 @@ export function parseJuniorProject(input){
    const scripts=sprite.scripts?.length?sprite.scripts:[makeJuniorScript()];if(!Array.isArray(scripts)||scripts.length>20)throw new Error('Use between 1 and 20 scripts per character.');
    const costumes=Array.isArray(sprite.costumeAssetIds)?sprite.costumeAssetIds:[];if(costumes.length>20||costumes.some(id=>!assetIds.has(id)))throw new Error('A character references missing costume media.');
    return {id:String(sprite.id||juniorId('sprite')).slice(0,100),name:String(sprite.name||'Character').slice(0,40),kind:SPRITE_ART[sprite.kind]?sprite.kind:'fox',x:boundedNumber(sprite.x,-240,240,0),y:boundedNumber(sprite.y,-180,180,0),size:boundedNumber(sprite.size,20,200,85),direction:boundedNumber(sprite.direction,-180,180,90),costumeAssetIds:[...new Set(costumes)],initialCostume:Math.round(boundedNumber(sprite.initialCostume,0,getBuiltinCostumes(sprite.kind).length+new Set(costumes).size-1,0)),scripts:scripts.map(script=>{
-    if(!Object.hasOwn(TRIGGERS,script.trigger||'flag'))throw new Error('Unsupported Junior start event.');
-    if(script.trigger==='key'&&!JUNIOR_KEYS.includes(script.key??'space'))throw new Error('Choose a supported key for the Junior start event.');
+    if(!Object.hasOwn(TRIGGERS,script.trigger||'flag'))throw new Error('Unsupported Titli Blocks start event.');
+    if(script.trigger==='key'&&!JUNIOR_KEYS.includes(script.key??'space'))throw new Error('Choose a supported key for the Titli Blocks start event.');
     const canvas=normalizeJuniorScriptPosition(script.canvas);
     return {id:String(script.id||juniorId('script')).slice(0,100),trigger:script.trigger||'flag',message:MESSAGE_COLORS.includes(script.message)?script.message:'orange',...(script.trigger==='key'?{key:script.key??'space'}:{}),...(canvas?{canvas}:{}),blocks:validateBlocks(script.blocks||[],counter)};
    })};

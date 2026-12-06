@@ -74,9 +74,9 @@ export class ArduinoSerialService {
         }
       }
       this._assertGeneration(generation);
-      if (!hello) throw new Error(`DUETBlox Live firmware did not respond. Install the supplied firmware for ${board.name}, then reconnect. ${lastError?.message || ''}`);
+      if (!hello) throw new Error(`DUET Jugnu Live firmware did not respond. Install the supplied firmware for ${board.name}, then reconnect. ${lastError?.message || ''}`);
       const match = /^DUETBLOX 1 (UNO|MEGA|NANO|ESP32|ESP32CAM)$/.exec(hello);
-      if (!match) throw new Error('Incompatible firmware. DUETBlox Live protocol version 1 is required.');
+      if (!match) throw new Error('Incompatible firmware. DUET Jugnu Live protocol version 1 is required.');
       if (match[1] !== board.firmwareId) throw new Error(`Selected ${board.name}, but firmware reports ${match[1]}. Select the matching board.`);
       this._state({status: 'connected', firmwareVersion: 1, error: null});
       this.heartbeat = setInterval(async () => {
@@ -208,7 +208,7 @@ export class ArduinoSerialService {
       });
     });
   }
-  _connected() { if (this.state.status !== 'connected') throw new Error('Connect a board with DUETBlox Live firmware first.'); }
+  _connected() { if (this.state.status !== 'connected') throw new Error('Connect a board with DUET Jugnu Live firmware first.'); }
   async setPinMode(pin, mode) {
     this._connected(); const p = validatePin(this.board, pin, mode === 'OUTPUT' ? 'output' : mode === 'INPUT_PULLUP' ? 'pullup' : 'digital');
     if (!['INPUT', 'INPUT_PULLUP', 'OUTPUT'].includes(mode)) throw new Error('Pin mode must be INPUT, INPUT_PULLUP or OUTPUT.');

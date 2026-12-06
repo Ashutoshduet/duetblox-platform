@@ -101,7 +101,7 @@ test('pin restrictions and unknown IR operations produce diagnostics instead of 
     const result = generateArduino({version:1,setup:[statement],loop:[]});
     assert.equal(result.ok, false); assert.equal(result.code, '');
   }
-  assert.equal(generateArduino({version:1,setup:[],loop:[]},{boardId:'quarky'}).ok, false);
+  assert.equal(generateArduino({version:1,setup:[],loop:[]},{boardId:'microbit'}).ok, false);
 });
 
 test('all five feature fixtures export, while AVR timer conflicts and invalid values fail closed',()=>{
@@ -350,7 +350,7 @@ test('readiness distinguishes secure context, browser capability, compiler and p
   assert.equal(getHardwareReadiness('arduino-uno', {secureContext:true, serialAvailable:false}).canConnect, false);
   const ready = getHardwareReadiness('esp32', {secureContext:true, serialAvailable:true, helperStatus:{cliAvailable:true}});
   assert.equal(ready.canConnect, true); assert.equal(ready.canCompile, true); assert.equal(ready.physicalVerified, false);
-  const planned = getHardwareReadiness('quarky', {secureContext:true, serialAvailable:true, helperStatus:{cliAvailable:true}});
+  const planned = getHardwareReadiness('microbit', {secureContext:true, serialAvailable:true, helperStatus:{cliAvailable:true}});
   assert.equal(planned.canConnect, false); assert.equal(planned.canCompile, false);
 });
 

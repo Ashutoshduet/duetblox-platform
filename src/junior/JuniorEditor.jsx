@@ -302,7 +302,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
         stageWindow.current=event.source;
         const compatible=supportsJuniorCompletion(payload);
         setStageOutdated(!compatible);setReady(compatible);
-        if(!compatible){celebrationRun.current=null;setError('This coding stage is an older version. Save your project, reconnect to the internet, then update DUETBlox.');return;}
+        if(!compatible){celebrationRun.current=null;setError('This coding stage is an older version. Save your project, reconnect to the internet, then update DUET Jugnu.');return;}
         setError('');setNotice('Ready to make something wonderful.');return;
       }
       if (type === 'juniorComplete') {
@@ -340,7 +340,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
     }
     window.addEventListener('message', handleMessage);
     return () => {celebrationRun.current=null;mounted.current=false;actionEpoch.current++;stageQueue.current?.cancel();stageWindow.current?.postMessage({channel:'duetblox',type:'stopAll',requestId:`junior-close-${++serial.current}`},window.location.origin);window.removeEventListener('message', handleMessage); clearTimeout(previewTimer.current);
-      for (const task of pending.current.values()) {clearTimeout(task.timeout); task.reject(new Error('The Junior stage was closed.'));}
+      for (const task of pending.current.values()) {clearTimeout(task.timeout); task.reject(new Error('The Titli Blocks stage was closed.'));}
       pending.current.clear();};
   }, []);
 
@@ -404,12 +404,12 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
   function download() {
     const url = URL.createObjectURL(new Blob([serializeJuniorProject(current)], {type: 'application/json'}));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = `${current.title.replace(/[^a-z0-9 _-]/gi, '').trim() || 'My story'}.junior.json`;
-    anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); announce('Junior project saved to your device.');
+    anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); announce('Titli Blocks project saved to your device.');
   }
   async function importFile(event) {
     const file = event.target.files?.[0]; event.target.value = '';
     if (!file) return;
-    try {if (file.size > 35_000_000) throw new Error('Choose a Junior project smaller than 35 MB.');
+    try {if (file.size > 35_000_000) throw new Error('Choose a Titli Blocks project smaller than 35 MB.');
       const next = parseJuniorProject(await file.text());
       // Saved stories preserve IDs, so an ID-change effect cannot invalidate an
       // older run. Stop explicitly before replacing its code or feedback.
@@ -446,22 +446,22 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
     </div>;
   }
 
-  return <section className="junior-editor" data-mobile-view={mobileView} aria-label="Junior coding editor">
+  return <section className="junior-editor" data-mobile-view={mobileView} aria-label="Titli Blocks coding editor">
     <header className="junior-topbar">
       {onExit&&<button className="junior-home-button" onClick={onExit} aria-label="Workspace" title="Back to Workspace"><ArrowLeft size={21}/></button>}
-      <div className="junior-brand"><img src={appPath('favicon.svg')} alt=""/><strong>DUET<span>Blox</span></strong><span className="junior-mode-badge">Junior</span></div>
+      <div className="junior-brand"><img src={appPath('favicon.svg')} alt=""/><strong>DUET<span>Blox</span></strong><span className="junior-mode-badge">Titli Blocks</span></div>
       {onNavigate&&<details className="junior-explore"><summary>Explore <ChevronDown size={14}/></summary><div>{[['blocks','Blocks'],['ml','ML Studio'],['boards','Boards & robots'],['learn','Learn step by step'],['offline','Offline']].map(([id,label])=><button key={id} onClick={()=>onNavigate(id)}>{label}</button>)}{onOpenWorkspace&&<button disabled={workspaceBusy} onClick={onOpenWorkspace}>Open project</button>}</div></details>}
-      <div className="junior-project-heading"><input aria-label="Junior project title" value={current.title} maxLength={80} onChange={event=>change({...current,title:event.target.value})}/></div>
-      <div className="junior-file-actions">{onOpenKG&&<button aria-label="KG picture course" title="KG picture course: 43 lessons for Nursery, LKG and UKG" onClick={onOpenKG} data-junior-kg><Star size={18}/><span>KG course</span></button>}<button aria-label="Open story" title="Open story" onClick={()=>input.current?.click()}><FolderOpen size={18}/><span>Open story</span></button><button aria-label="Save story" title="Save story" onClick={download}><Save size={18}/><span>Save story</span></button>{onSaveWorkspace&&<button disabled={workspaceBusy} onClick={onSaveWorkspace} aria-label="Save project" title="Save the complete DUETBlox project"><Download size={18}/></button>}</div>
+      <div className="junior-project-heading"><input aria-label="Titli Blocks project title" value={current.title} maxLength={80} onChange={event=>change({...current,title:event.target.value})}/></div>
+      <div className="junior-file-actions">{onOpenKG&&<button aria-label="KG picture course" title="KG picture course: 43 lessons for Nursery, LKG and UKG" onClick={onOpenKG} data-junior-kg><Star size={18}/><span>KG course</span></button>}<button aria-label="Open story" title="Open story" onClick={()=>input.current?.click()}><FolderOpen size={18}/><span>Open story</span></button><button aria-label="Save story" title="Save story" onClick={download}><Save size={18}/><span>Save story</span></button>{onSaveWorkspace&&<button disabled={workspaceBusy} onClick={onSaveWorkspace} aria-label="Save project" title="Save the complete DUET Jugnu project"><Download size={18}/></button>}</div>
       {inputStatus&&<button className="junior-input-stop" onClick={onStopInput} title="Stop camera and microphone"><Square size={14}/>{inputStatus}</button>}
-      <button className="junior-help-button" aria-label="Junior help" aria-pressed={showHelp} onClick={()=>setShowHelp(!showHelp)}><HelpCircle size={23}/></button>
+      <button className="junior-help-button" aria-label="Titli Blocks help" aria-pressed={showHelp} onClick={()=>setShowHelp(!showHelp)}><HelpCircle size={23}/></button>
       <input ref={input} type="file" accept=".json,.junior.json" hidden onChange={importFile}/>
       <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={imageChosen}/>
     </header>
     {showHelp&&<Dialog onClose={()=>setShowHelp(false)} className="junior-help-dialog" labelledBy="junior-help-title"><h2 id="junior-help-title">Your first story</h2><p>1. Drag a picture block onto the canvas. 2. Connect more blocks from left to right. 3. Press the green flag to play.</p><p>Click a number to change it. Drag a yellow start block to move its whole script. Use Events for tap, keyboard and message starts. Click a palette block to add it without dragging.</p><button onClick={()=>setShowHelp(false)}>Got it</button></Dialog>}
 
-    <div className="junior-mobile-toolbar" aria-label="Junior view and playback">
-      <div className="junior-view-switch" role="group" aria-label="Junior view"><button aria-pressed={mobileView==='code'} onClick={()=>setMobileView('code')}>Code</button><button aria-pressed={mobileView==='stage'} onClick={()=>setMobileView('stage')}>Stage</button></div>
+    <div className="junior-mobile-toolbar" aria-label="Titli Blocks view and playback">
+      <div className="junior-view-switch" role="group" aria-label="Titli Blocks view"><button aria-pressed={mobileView==='code'} onClick={()=>setMobileView('code')}>Code</button><button aria-pressed={mobileView==='stage'} onClick={()=>setMobileView('stage')}>Stage</button></div>
       <button className="junior-mobile-play" aria-label="Play story" disabled={!ready||busy} onClick={()=>{setMobileView('stage');run();}}><Flag size={20} fill="currentColor"/>{busy?'Wait…':'Play'}</button>
       <button className="junior-mobile-stop" aria-label="Stop story" disabled={!ready} onClick={()=>stop()}><Square size={18} fill="currentColor"/></button>
       <span className="junior-mobile-state" role="status">{running?'Playing':ready?'Ready':'Loading'}</span>
@@ -494,12 +494,12 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
             className={`junior-category junior-category-${item.id} ${!searching&&category === item.id ? 'junior-active' : ''}`} key={item.id} onClick={() => chooseCategory(item.id)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?items.length-1:(index+(event.key==='ArrowRight'?1:-1)+items.length)%items.length;chooseCategory(items[next].id);event.currentTarget.parentElement.children[next].focus();}}><item.icon size={17}/>{item.name}<span className="junior-category-count">{(item.id==='all'?Object.keys(BLOCK_TYPES).length:findJuniorBlocks('',item.id).length)+(item.id==='events'||item.id==='all'?Object.keys(TRIGGERS).length:0)}</span></button>)}</div>
           <div className="junior-palette-scroller">
           {paletteScroll.overflow&&<button className="junior-palette-page" aria-label="Previous blocks" title="Previous blocks" disabled={!paletteScroll.before} onClick={()=>paletteViewport.current?.scrollBy({left:-paletteViewport.current.clientWidth*.75})}><ChevronLeft size={22}/></button>}
-          <div ref={paletteViewport} onScroll={updatePaletteScroll} className="junior-palette-content" role="tabpanel" aria-label={searching?'Junior block search results':`${category} blocks`}>
+          <div ref={paletteViewport} onScroll={updatePaletteScroll} className="junior-palette-content" role="tabpanel" aria-label={searching?'Titli Blocks block search results':`${category} blocks`}>
             {(searching||category==='all'||category==='events')&&paletteTriggers.map(([trigger,label])=><button key={trigger} className="junior-palette-block junior-palette-events" draggable onDragStart={event=>startDrag(event,{kind:'trigger',trigger})} onDragEnd={endDrag} disabled={sprite.scripts.length>=20} onClick={()=>{addScript(trigger);announce(`Added a script: ${label}.`);}}><PieceShape/>{trigger==='key'?<Keyboard size={25}/>:<Flag size={25}/>}<strong>{label}</strong><span>Start a new script</span></button>)}
             {paletteBlocks.map(([type, info]) => {
               const Icon = BLOCK_ICONS[type] || Cpu;
               return <button key={type} draggable onDragStart={event=>{if(totalBlocks>=1000||(info.container&&branchView.path.length>=8)){event.preventDefault();return;}startDrag(event,{kind:'palette',type});}} onDragEnd={endDrag} className={`junior-palette-block junior-palette-${info.category}`} disabled={totalBlocks>=1000||(info.container&&branchView.path.length>=8)} onClick={() => addBlock(type)}
-                title={totalBlocks>=1000?'Use no more than 1,000 blocks in a Junior project':info.container&&branchView.path.length>=8?'Use no more than eight nested loops or decisions':JUNIOR_BLOCK_HELP[type]} aria-label={`Add ${info.label} block`}><PieceShape/><Icon size={32}/><strong>{info.label}</strong><span className={info.value!==undefined?'junior-palette-value':'junior-palette-detail'}>{info.value!==undefined?info.value:info.choice||''}</span><Plus className="junior-palette-plus" size={14}/></button>;
+                title={totalBlocks>=1000?'Use no more than 1,000 blocks in a Titli Blocks project':info.container&&branchView.path.length>=8?'Use no more than eight nested loops or decisions':JUNIOR_BLOCK_HELP[type]} aria-label={`Add ${info.label} block`}><PieceShape/><Icon size={32}/><strong>{info.label}</strong><span className={info.value!==undefined?'junior-palette-value':'junior-palette-detail'}>{info.value!==undefined?info.value:info.choice||''}</span><Plus className="junior-palette-plus" size={14}/></button>;
             })}
             {searching&&!paletteBlocks.length&&!paletteTriggers.length&&<p className="junior-palette-description">No matching blocks. Try “move”, “wait”, “sound” or choose All blocks.</p>}
             {!searching&&category==='control'&&<p className="junior-palette-description">If chooses what happens next. Put steps in Then for a true condition, and Otherwise for a false one. After that, the story continues.</p>}
@@ -515,7 +515,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
 
       <aside ref={stagePanel} className="junior-stage-panel" aria-label="Stage and character settings">
         <div className="junior-stage-heading"><h2>{scene.name}</h2><span className={`junior-engine-status ${ready ? 'junior-engine-ready' : ''}`}><i/>{ready ? 'Ready to play' : stageOutdated ? 'Update needed' : 'Getting ready'}</span></div>
-        <div className="junior-stage-frame"><iframe key={stageRevision} ref={frame} data-duet-editor="junior" src={scratchEntryURL('?mode=stage')} title="Junior Scratch stage" allow="autoplay"/>
+        <div className="junior-stage-frame"><iframe key={stageRevision} ref={frame} data-duet-editor="junior" src={scratchEntryURL('?mode=stage')} title="Titli Blocks Scratch stage" allow="autoplay"/>
           {showGrid&&<div className="junior-stage-grid" aria-hidden="true"><span className="junior-grid-origin">0, 0</span><span className="junior-grid-scale">20 pixels per square</span></div>}
           {!ready && <div className="junior-stage-loading"><span className="junior-loading-dot"/>{stageOutdated?'This stage needs an update':'Getting the stage ready…'}</div>}</div>
         <div className="junior-runbar"><button className="junior-run" disabled={!ready || busy} onClick={run}><Flag size={23} fill="currentColor"/>{busy ? 'One moment…' : 'Play story'}</button>
@@ -523,7 +523,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
           <button className="junior-control-button" disabled={!ready || busy} onClick={() => stop(true)} aria-label="Reset starting positions" title="Reset starting positions"><RotateCcw size={19}/></button>
           <button className="junior-control-button" aria-label="Show stage grid" title="Show stage grid" aria-pressed={showGrid} onClick={()=>setShowGrid(!showGrid)}><Grid3X3 size={22}/></button><button className="junior-control-button" aria-label="Expand stage" title="Expand stage" onClick={expandStage}><Expand size={22}/></button><span className="junior-run-caption">{running ? 'Playing' : 'Ready'}</span></div>
         <div className="junior-status" role="status" aria-live="polite">{error || notice}{previewDirty&&<span className="junior-pending-edits">Edits saved. They appear after Stop or the next Play.</span>}</div><button className="junior-stage-restart" onClick={()=>restartStage()}><RotateCcw size={14}/>Restart stage</button>
-        {stageOutdated&&<a className="junior-stage-restart" href={appPath('update.html')} target="_blank" rel="noopener noreferrer">Update DUETBlox</a>}
+        {stageOutdated&&<a className="junior-stage-restart" href={appPath('update.html')} target="_blank" rel="noopener noreferrer">Update DUET Jugnu</a>}
         <MascotCompanion scope={mascotScope} suspended={running || busy}/>
         <details className="junior-challenge"><summary>Try a small challenge</summary><div>
           <label>Story goal<select aria-label="Story goal" disabled={running || busy} value={challenge} onChange={event=>{setChallenge(event.target.value);setChallengeNotice('');celebrations.clear(mascotScope);}}><option value="">Free play · your own ideas</option>{Object.entries(JUNIOR_CHALLENGES).map(([id,goal])=><option key={id} value={id}>{goal.title}</option>)}</select></label>

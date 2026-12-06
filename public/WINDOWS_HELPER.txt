@@ -1,4 +1,4 @@
-# DUETBlox local Arduino CLI helper
+# DUET Jugnu local Arduino CLI helper
 
 This cross-platform local helper connects the browser editor to Arduino CLI on Windows, macOS or Linux. Its folder name is retained for compatibility. It is not a desktop application or packaged installer. Automated tests cover HTTP authorization, port discovery and firmware artifacts; physical serial uploads remain unverified.
 
@@ -16,7 +16,7 @@ arduino-cli core update-index --additional-urls https://espressif.github.io/ardu
 arduino-cli core install esp32:esp32@3.3.7 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 ```
 
-From the DUETBlox application directory, start the helper with the **exact** app origin:
+From the DUET Jugnu application directory, start the helper with the **exact** app origin:
 
 ```powershell
 $env:DUETBLOX_ALLOWED_ORIGINS = 'http://localhost:5173'
@@ -46,7 +46,7 @@ The server binds only to `127.0.0.1:8765`. Every non-preflight request needs an 
 | `GET /artifact/<artifactId>` | headers only | firmware bundle described below |
 | `POST /upload` | `{artifactId,port,confirm:true}` | `{uploaded:true,boardId,boardName,port,log}` |
 
-`project` is Scratch `project.json` or DUETBlox portable IR. The helper **regenerates** C++ itself. It never accepts browser-supplied C++ source, file paths, executable names, CLI options or arbitrary FQBNs. Unknown or unsupported blocks return HTTP 422 with diagnostics. The compiled artifact lasts 30 minutes, is bound to its chosen board, and is stored in a temporary directory; a maximum of eight artifacts is retained. Graceful shutdown and expiry remove these temporary files.
+`project` is Scratch `project.json` or DUET Jugnu portable IR. The helper **regenerates** C++ itself. It never accepts browser-supplied C++ source, file paths, executable names, CLI options or arbitrary FQBNs. Unknown or unsupported blocks return HTTP 422 with diagnostics. The compiled artifact lasts 30 minutes, is bound to its chosen board, and is stored in a temporary directory; a maximum of eight artifacts is retained. Graceful shutdown and expiry remove these temporary files.
 
 The fixed board map is Uno R3 → `arduino:avr:uno`, Mega 2560 → `arduino:avr:mega:cpu=atmega2560`, classic Nano → `arduino:avr:nano:cpu=atmega328`, classic ESP32-WROOM DevKit → `esp32:esp32:esp32`, AI Thinker ESP32-CAM → `esp32:esp32:esp32cam`. The only alternate variant is `{boardId:'arduino-nano',variant:'old-bootloader'}` → `arduino:avr:nano:cpu=atmega328old`. ESP32 uses Arduino core 3.x; 3.3.7 is the pinned validation target. See [hardware scope](../../src/hardware/README.md) for pin restrictions and unsupported camera features.
 

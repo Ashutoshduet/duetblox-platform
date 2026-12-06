@@ -59,7 +59,7 @@ export default function LearningSteps({iframe, ready, active}) {
         const check=await sendEditor(frame,'learningCheck');
         if(!isCurrent())return;
         setIssues(check.issues||[]);setBreakpoints(check.breakpoints||[]);setBreakpoint('');if(!check.ok)return;
-        if(!Number.isSafeInteger(check.revision))throw new Error('Reload DUETBlox to update the Learning steps editor.');
+        if(!Number.isSafeInteger(check.revision))throw new Error('Reload DUET Jugnu to update the Learning steps editor.');
         expectedRevision=check.revision;
         await sendEditor(frame,'setEditorTab',{tab:'code'});
         if(!isCurrent())return;

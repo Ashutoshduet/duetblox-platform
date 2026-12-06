@@ -32,5 +32,5 @@ export function createBoardAcceptanceReport({boardId,mode,observations={},notes=
   return {format:'duetblox-board-observations',version:1,createdAt,board:{id:board.id,name:board.name,fqbn:board.fqbn,voltage:board.voltage},mode,
     evidenceType:'self-reported physical observations',independentlyVerified:false,softwarePhysicalVerified:board.physicalVerified,
     checks,notes,summary:{observed:checks.filter(item=>item.result!=='not-tested').length,total:checks.length,issues:checks.filter(item=>item.result==='observed-issue').length},
-    limitation:'This record does not prove hardware compatibility or certify wiring. It does not change the DUETBlox board validation status. Keep it with the tested project and teacher review.'};
+    limitation:'This record does not prove hardware compatibility or certify wiring. It does not change the DUET Jugnu board validation status. Keep it with the tested project and teacher review.'};
 }

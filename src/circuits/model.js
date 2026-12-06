@@ -36,7 +36,7 @@ export function terminalIds(circuit) {
   return [...boardTerminals(circuit.boardId).map(pin => `board:${pin}`), ...circuit.components.flatMap(component => COMPONENT_TYPES[component.type].terminals.map(pin => `${component.id}:${pin}`))];
 }
 export function validateCircuit(value, {boardId} = {}) {
-  if (!record(value) || value.kind !== 'duetblox-circuit' || value.version !== CIRCUIT_VERSION) throw new Error('This is not a supported DUETBlox circuit file (version 1).');
+  if (!record(value) || value.kind !== 'duetblox-circuit' || value.version !== CIRCUIT_VERSION) throw new Error('This is not a supported DUET Jugnu circuit file (version 1).');
   requireBoard(value.boardId);
   if (boardId && value.boardId !== boardId) throw new Error('The circuit and selected board must match.');
   if (!Array.isArray(value.components) || value.components.length > CIRCUIT_LIMITS.components) throw new Error(`A circuit can contain at most ${CIRCUIT_LIMITS.components} components.`);

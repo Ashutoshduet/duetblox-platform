@@ -29,7 +29,7 @@ const RUNTIME = String.raw`
 #if DUET_IS_ESP
   #include <esp_arduino_version.h>
   #if ESP_ARDUINO_VERSION_MAJOR < 3
-    #error "DUETBlox requires Arduino ESP32 core 3.x."
+    #error "DUET Jugnu requires Arduino ESP32 core 3.x."
   #endif
 #else
   #include <Servo.h>

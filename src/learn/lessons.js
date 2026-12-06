@@ -14,7 +14,7 @@ const BASE_LESSONS = [
     needs: words('No camera, account, or board needed.', 'कैमरा, अकाउंट या बोर्ड की ज़रूरत नहीं।'),
     steps: [
       step('open', words('Meet your stage', 'अपने मंच को देखें'),
-        words('Open Junior Blocks. Use Play story to run the current story, then Stop story. For a fresh example, choose Open starter story in Learn. A recovery copy keeps your previous workspace safe.', 'Junior Blocks खोलें। Play story से कहानी चलाएँ, फिर Stop story दबाएँ। नए उदाहरण के लिए Learn में Open starter story चुनें। पिछले workspace की recovery copy रखी जाती है।'),
+        words('Open Titli Blocks. Use Play story to run the current story, then Stop story. For a fresh example, choose Open starter story in Learn. A recovery copy keeps your previous workspace safe.', 'तितली ब्लॉक्स खोलें। Play story से कहानी चलाएँ, फिर Stop story दबाएँ। नए उदाहरण के लिए Learn में Open starter story चुनें। पिछले workspace की recovery copy रखी जाती है।'),
         words('I can start and stop the story.', 'मैं कहानी चला और रोक सकता/सकती हूँ।')),
       step('change', words('Give your character a voice', 'किरदार को अपनी आवाज़ दें'),
         words('Find a Say block in the script, or choose Looks → Say to add one. Change Words to say to your own greeting. Press Play story and watch the speech bubble.', 'स्क्रिप्ट में Say ब्लॉक ढूँढें, या Looks → Say से जोड़ें। Words to say में अपना अभिवादन लिखें। Play story दबाकर बोलने वाला बुलबुला देखें।'),
@@ -24,7 +24,7 @@ const BASE_LESSONS = [
         words('Choose Motion → Go right. Change its number from 1 to 3. Predict how far the character will move, then play. One square is 20 pixels. Use Reset starting positions before comparing.', 'Motion → Go right चुनें। संख्या 1 से 3 करें। अनुमान लगाएँ कि किरदार कितना चलेगा, फिर Play करें। एक square 20 pixels है। तुलना से पहले Reset starting positions दबाएँ।'),
         words('I changed a number and compared the result.', 'मैंने संख्या बदली और नतीजे की तुलना की।')),
       step('save', words('Keep your story', 'अपनी कहानी सँभालें'),
-        words('Use Save story for just the Junior story, or Save project for the whole DUETBlox workspace. Keep the downloaded file in a folder you can find again.', 'सिर्फ Junior कहानी के लिए Save story करें, या पूरे DUETBlox workspace के लिए Save project करें। डाउनलोड की फ़ाइल ऐसी जगह रखें जिसे फिर ढूँढ सकें।'),
+        words('Use Save story for just the Titli Blocks story, or Save project for the whole DUET Jugnu workspace. Keep the downloaded file in a folder you can find again.', 'सिर्फ तितली ब्लॉक्स कहानी के लिए Save story करें, या पूरे DUET जुगनू workspace के लिए Save project करें। डाउनलोड की फ़ाइल ऐसी जगह रखें जिसे फिर ढूँढ सकें।'),
         words('I saved a copy on my computer.', 'मैंने अपने कंप्यूटर पर एक कॉपी सेव की।'))
     ]
   },
@@ -95,13 +95,13 @@ const BASE_LESSONS = [
     id: 'arduino-led', target: 'boards', icon: 'Cpu', minutes: 12, tone: 'green',
     title: words('Meet the Arduino Uno LED', 'Arduino Uno की LED चलाएँ'),
     summary: words('Check the board, connect, and try HIGH / LOW.', 'बोर्ड जाँचें, connect करें और HIGH / LOW आज़माएँ।'),
-    needs: words('Requires an Arduino Uno R3 ATmega328P, a USB data cable, and a browser with Web Serial. Physical testing is still pending for DUETBlox.', 'Arduino Uno R3 ATmega328P, USB data cable और Web Serial वाला browser चाहिए। DUETBlox का physical board testing अभी बाकी है।'),
+    needs: words('Requires an Arduino Uno R3 ATmega328P, a USB data cable, and a browser with Web Serial. Physical testing is still pending for DUET Jugnu.', 'Arduino Uno R3 ATmega328P, USB data cable और Web Serial वाला browser चाहिए। DUET जुगनू का physical board testing अभी बाकी है।'),
     steps: [
       step('board', words('Match the exact board', 'सही board model चुनें'),
         words('Open Boards & robots and select Arduino Uno R3. Check Ready to connect? and Exact model and pin capabilities. Use the onboard LED; this lesson needs no external wiring. An Uno R4 needs a different adapter.', 'Boards & robots खोलकर Arduino Uno R3 चुनें। Ready to connect? और Exact model and pin capabilities पढ़ें। Onboard LED इस्तेमाल करें; बाहरी wiring की ज़रूरत नहीं। Uno R4 का adapter अलग होगा।'),
         words('I checked my board model and USB data cable.', 'मैंने board model और USB data cable जाँची।')),
       step('firmware', words('Prepare live control', 'Live control तैयार करें'),
-        words('If DUETBlox Live firmware is not already installed, choose Prepare live firmware, then Select port & upload. Uploading replaces the board’s current program; keep its source first. Ask your instructor to help select the correct port.', 'अगर DUETBlox Live firmware पहले से नहीं है, तो Prepare live firmware और फिर Select port & upload चुनें। Upload करने से board का मौजूदा program बदलता है; उसका source पहले सँभालें। सही port चुनने में शिक्षक की मदद लें।'),
+        words('If DUET Jugnu Live firmware is not already installed, choose Prepare live firmware, then Select port & upload. Uploading replaces the board’s current program; keep its source first. Ask your instructor to help select the correct port.', 'अगर DUET जुगनू Live firmware पहले से नहीं है, तो Prepare live firmware और फिर Select port & upload चुनें। Upload करने से board का मौजूदा program बदलता है; उसका source पहले सँभालें। सही port चुनने में शिक्षक की मदद लें।'),
         words('The matching live firmware is installed on my board.', 'मेरे board पर सही live firmware install है।')),
       step('led', words('Turn the onboard LED on and off', 'Onboard LED जलाएँ और बुझाएँ'),
         words('Choose Connect board and select your Uno. In Connection check, use Output pin 13. Choose Set HIGH, then Set LOW. Look at the onboard LED marked L and report what actually happens.', 'Connect board चुनकर अपना Uno चुनें। Connection check में Output pin 13 रखें। Set HIGH, फिर Set LOW दबाएँ। Board पर L वाली LED देखें और वास्तविक नतीजा बताएँ।'),
@@ -120,7 +120,7 @@ const BASE_LESSONS = [
     needs: words('Use a keyboard. No model, camera or board needed.', 'Keyboard इस्तेमाल करें। Model, camera या board की ज़रूरत नहीं।'),
     steps: [
       step('decision', words('Ask a question in a loop', 'Loop में सवाल पूछें'),
-        words('Save your current story first. In Junior, add Control → Forever to a script and open its body. Add If / otherwise. Set Decision condition to A key is pressed, and Decision key to Space.', 'पहले अपनी कहानी सेव करें। Junior में script में Control → Forever जोड़कर उसका body खोलें। If / otherwise जोड़ें। Decision condition में A key is pressed और Decision key में Space चुनें।'),
+        words('Save your current story first. In Titli Blocks, add Control → Forever to a script and open its body. Add If / otherwise. Set Decision condition to A key is pressed, and Decision key to Space.', 'पहले अपनी कहानी सेव करें। तितली ब्लॉक्स में script में Control → Forever जोड़कर उसका body खोलें। If / otherwise जोड़ें। Decision condition में A key is pressed और Decision key में Space चुनें।'),
         words('My loop contains a Space-key decision.', 'मेरे loop में Space-key का निर्णय है।')),
       step('branches', words('Give each answer an action', 'हर जवाब को एक काम दें'),
         words('Choose Edit then branch and add Go right. Use Back one level, then Edit otherwise branch and add Go left. The branch breadcrumb shows where new blocks will go.', 'Edit then branch चुनकर Go right जोड़ें। Back one level दबाएँ, फिर Edit otherwise branch में Go left जोड़ें। ऊपर branch का नाम बताता है कि नए blocks कहाँ जुड़ेंगे।'),

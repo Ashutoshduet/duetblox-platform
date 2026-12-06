@@ -24,7 +24,7 @@ export class ObjectModelService extends ImageModelService{
   async exportArtifact(){return this.model?this.artifactFor(this.model):null;}
   async prepareArtifact(artifact){
     artifact=ownArtifactMetadata(artifact);
-    if(artifact?.format!=='duetblox-objects-model'||artifact.version!==1||!artifact.modelTopology||!Array.isArray(artifact.weightSpecs)||!(artifact.weightData instanceof ArrayBuffer)||artifact.weightData.byteLength>30*1024*1024)throw new Error('Use a complete DUETBlox object-finder model smaller than 30 MB.');
+    if(artifact?.format!=='duetblox-objects-model'||artifact.version!==1||!artifact.modelTopology||!Array.isArray(artifact.weightSpecs)||!(artifact.weightData instanceof ArrayBuffer)||artifact.weightData.byteLength>30*1024*1024)throw new Error('Use a complete DUET Jugnu object-finder model smaller than 30 MB.');
     const settings=validateObjectMetadata(artifact.metadata),{tf,tm}=await libs();const layers=await tf.loadLayersModel(tf.io.fromMemory(artifact.modelTopology,artifact.weightSpecs,artifact.weightData));let candidate;
     try{validateObjectNetworkShape(layers,artifact.metadata.labels.length);candidate=new tm.CustomMobileNet(layers,artifact.metadata);this.validateModel(candidate);candidate._duetObjects=settings;const probe=document.createElement('canvas');probe.width=probe.height=224;validateObjectScores(await candidate.predict(probe),artifact.metadata.labels);return candidate;}catch(error){if(candidate)this.disposeModel(candidate);else layers.dispose();throw error;}
   }

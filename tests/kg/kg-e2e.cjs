@@ -137,7 +137,7 @@ async function passGate(page) {
       h = await open();
       const {page} = h;
       await gotoKG(page);
-      ok('f1 #/kg opens the KG course full screen (no DUETBlox sidebar)', await page.locator('.app.kg-focus').count() === 1 && !(await page.locator('.sidebar').isVisible()));
+      ok('f1 #/kg opens the KG course full screen (no DUET Jugnu sidebar)', await page.locator('.app.kg-focus').count() === 1 && !(await page.locator('.sidebar').isVisible()));
       await page.waitForSelector('[data-kg-animal]');
       ok('f2 a new device asks for a picture straight away (no names, no typing): 12 animal pictures', await page.locator('[data-kg-animal]').count() === 12 && await page.locator('.kg-root input').count() === 0);
       await shot(page, 'b10-01-tablet-pick-avatar');
@@ -353,13 +353,13 @@ async function passGate(page) {
       await passGate(page);
       await page.locator('[data-kg-plan="u1-6"] .kg-btn-light').click();
       await page.waitForURL(/#\/junior$/, {timeout: 30000});
-      const title = await page.locator('input[aria-label="Junior project title"]').inputValue({timeout: 30000});
-      ok('j1 "Open in Junior Blocks": the lesson (characters + our answer) opens in the full Junior editor', /^KG u1-6/.test(title), title);
+      const title = await page.locator('input[aria-label="Titli Blocks project title"]').inputValue({timeout: 30000});
+      ok('j1 "Open in Titli Blocks": the lesson (characters + our answer) opens in the full Titli Blocks editor', /^KG u1-6/.test(title), title);
       const blocks = await page.locator('[data-junior-block-id]').count();
-      ok(`j2 the KG picture blocks became ${blocks} Junior blocks (right, right, up, up)`, blocks === 4, blocks);
+      ok(`j2 the KG picture blocks became ${blocks} Titli Blocks (right, right, up, up)`, blocks === 4, blocks);
       await page.locator('[data-junior-kg]').click();
       await page.waitForURL(/#\/kg$/);
-      ok('j3 Junior Blocks has a "KG course" button back to the picture course', await page.locator('[data-kg-root]').count() === 1);
+      ok('j3 Titli Blocks has a "KG course" button back to the picture course', await page.locator('[data-kg-root]').count() === 1);
       ok('j4 no request left this computer', h.blocked.length === 0, h.blocked.slice(0, 3).join(' '));
     }
     if (PART === 'offline') {

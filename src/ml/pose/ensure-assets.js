@@ -9,7 +9,7 @@ export async function ensurePoseAssets(settings,{serviceWorker=globalThis.naviga
   await new Promise((resolve,reject)=>{
     const cleanup=()=>{clearTimeout(timer);serviceWorker.removeEventListener('controllerchange',check);};
     const check=()=>{if(isAppWorker(serviceWorker.controller,origin)){cleanup();resolve();}};
-    const timer=setTimeout(()=>{cleanup();reject(new Error('Pose model files are still preparing. Reload DUETBlox and import the pose model again.'));},timeout);
+    const timer=setTimeout(()=>{cleanup();reject(new Error('Pose model files are still preparing. Reload DUET Jugnu and import the pose model again.'));},timeout);
     serviceWorker.addEventListener('controllerchange',check);check();
   });
 }

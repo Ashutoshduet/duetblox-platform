@@ -26,7 +26,7 @@ test('new and partial observation reports keep untested checks explicit and omit
 
 test('planned boards, fabricated result enums, invalid modes and unbounded notes cannot enter reports',()=>{
   for(const input of [
-    {boardId:'quarky',mode:'live'},
+    {boardId:'microbit',mode:'live'},
     {boardId:'arduino-uno',mode:'simulation'},
     {boardId:'arduino-uno',mode:'live',observations:{identity:true}},
     {boardId:'arduino-uno',mode:'live',observations:[]},

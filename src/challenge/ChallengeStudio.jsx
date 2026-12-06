@@ -19,7 +19,7 @@ import './challenge.css';
 
 const W = {
   name: t3('DUET STEM Challenge', 'DUET STEM चैलेंज', 'DUET STEM Challenge'),
-  band: {J: t3('Junior · Class 3–5', 'जूनियर · कक्षा 3–5', 'Junior · Class 3–5'), M: t3('Middle · Class 6–8', 'मिडिल · कक्षा 6–8', 'Middle · Class 6–8'), S: t3('Senior · Class 9–12', 'सीनियर · कक्षा 9–12', 'Senior · Class 9–12')},
+  band: {J: t3('Chingari · Class 3–5', 'चिंगारी · कक्षा 3–5', 'Chingari · Class 3–5'), M: t3('Jwala · Class 6–8', 'ज्वाला · कक्षा 6–8', 'Jwala · Class 6–8'), S: t3('Mashaal · Class 9–12', 'मशाल · कक्षा 9–12', 'Mashaal · Class 9–12')},   // Build 11: our own band names (spark / flame / torch); codes J / M / S stay
   practice: t3('Practice', 'अभ्यास', 'Practice'), round: t3('Round', 'राउंड', 'Round'), view: t3('Replay', 'दोबारा देखिए', 'Replay'),
   pick: t3('Pick a practice task', 'अभ्यास का काम चुनिए', 'Practice ka kaam chuniye'),
   pickNote: t3('Practice works without internet too. The real rounds are on duetpower.in/lms/challenge.', 'अभ्यास बिना इंटरनेट के भी चलता है। असली राउंड duetpower.in/lms/challenge पर होते हैं।', 'Practice bina internet ke bhi chalta hai. Asli rounds duetpower.in/lms/challenge par hote hain.'),
@@ -47,16 +47,16 @@ const W = {
   textTask: t3('This task is written in Python text: type it in the Python panel.', 'यह काम Python टेक्स्ट में लिखना है: Python पैनल में टाइप कीजिए।', 'Yeh kaam Python text mein likhna hai: Python panel mein type kijiye.'),
   target: t3('Faint lines: the picture to draw', 'हल्की रेखाएँ: बनाना है यह चित्र', 'Halki lines: yeh chitra banana hai'),
   draft: t3('Your work on this task is saved on this device.', 'इस काम पर आपका काम इस डिवाइस पर सहेजा है।', 'Is kaam par aapka kaam is device par saved hai.'),
-  verify: t3('Re-verify DUETBlox work', 'DUETBlox का काम दोबारा जाँचिए', 'DUETBlox ka kaam dobara jaanchiye'),
+  verify: t3('Re-verify DUET Jugnu work', 'DUET जुगनू का काम दोबारा जाँचिए', 'DUET Jugnu ka kaam dobara jaanchiye'),
   verifyGo: t3('Start re-verifying', 'दोबारा जाँचना शुरू कीजिए', 'Dobara jaanchna shuru kijiye'),
   reDone: t3('Re-checked {n}: {v} verified, {x} lower.', '{n} दोबारा जाँचे: {v} सही, {x} कम।', '{n} dobara jaanche: {v} verified, {x} kam.'),
   late: t3('Sent after the close (offline work): {who} · {task} · {h} h late', 'बंद होने के बाद भेजा (ऑफ़लाइन काम): {who} · {task} · {h} घंटे देर', 'Band hone ke baad bheja (offline kaam): {who} · {task} · {h} ghante der'),
   reject: t3('Reject', 'अस्वीकार', 'Reject'), rejected: t3('Rejected', 'अस्वीकार किया', 'Reject kiya'),
-  err: t3('Could not open: {e}', 'नहीं खुला: {e}', 'Nahi khula: {e}'), unknown: t3('This task is not in DUETBlox.', 'यह काम DUETBlox में नहीं है।', 'Yeh kaam DUETBlox mein nahi hai.'),
+  err: t3('Could not open: {e}', 'नहीं खुला: {e}', 'Nahi khula: {e}'), unknown: t3('This task is not in DUET Jugnu.', 'यह काम DUET जुगनू में नहीं है।', 'Yeh kaam DUET Jugnu mein nahi hai.'),
   offWork: t3('No internet: keep working. Your submission will be kept on this device and sent when the internet is back (no time bonus for work sent later).', 'इंटरनेट नहीं: काम जारी रखिए। आपका जमा इस डिवाइस पर रखा जाएगा और इंटरनेट आने पर भेजा जाएगा (बाद में भेजे काम पर समय बोनस नहीं)।', 'Internet nahi: kaam jaari rakhiye. Aapka submission is device par rakha jayega aur internet aane par bheja jayega (baad mein bheje kaam par time bonus nahi).'),
   others: t3('Work of another student is waiting on this device; it is sent when they sign in.', 'इस डिवाइस पर किसी दूसरे विद्यार्थी का काम रुका है; उनके साइन इन करने पर भेजा जाएगा।', 'Is device par kisi doosre student ka kaam ruka hai; unke sign in karne par bheja jayega.'),
   lateTitle: t3('Late work (sent after the close)', 'देर से भेजा काम (बंद होने के बाद)', 'Der se bheja kaam (band hone ke baad)'),
-  lateNone: t3('No DUETBlox work waits for a decision.', 'DUETBlox का कोई काम निर्णय के इंतज़ार में नहीं।', 'DUETBlox ka koi kaam faisle ke intezaar mein nahi.'),
+  lateNone: t3('No DUET Jugnu work waits for a decision.', 'DUET जुगनू का कोई काम निर्णय के इंतज़ार में नहीं।', 'DUET Jugnu ka koi kaam faisle ke intezaar mein nahi.'),
   approve: t3('Check and approve', 'जाँचकर स्वीकार कीजिए', 'Jaanch kar approve kijiye'), approved: t3('Approved: {s}', 'स्वीकार: {s}', 'Approved: {s}')
 };
 const tx = (o, locale, a) => {const s = (o && (o[locale] || o.en)) || ''; return a ? s.replace(/\{(\w+)\}/g, (m, k) => (a[k] == null ? '' : typeof a[k] === 'object' ? (a[k][locale] || a[k].en || '') : String(a[k]))) : s;};

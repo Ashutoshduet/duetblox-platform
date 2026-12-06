@@ -24,7 +24,7 @@ async function importStory(page, story) {
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', {name: 'Open story', exact: true}).click();
   await (await chooser).setFiles({name: 'cached-stage-check.junior.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(story))});
-  await expect(page.getByRole('textbox', {name: 'Junior project title', exact: true})).toHaveValue(story.title);
+  await expect(page.getByRole('textbox', {name: 'Titli Blocks project title', exact: true})).toHaveValue(story.title);
 }
 
 async function stagePosition(page) {
@@ -46,7 +46,7 @@ async function stagePosition(page) {
   }));
 }
 
-test('current Junior bypasses retained fixed-name stage files and celebrates an actual goal', async ({page}, info) => {
+test('current Titli Blocks bypasses retained fixed-name stage files and celebrates an actual goal', async ({page}, info) => {
   const staleRequests = [], scriptRequests = [], errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {if (request.resourceType() === 'script') scriptRequests.push(request.url());});
@@ -92,7 +92,7 @@ test('current Junior bypasses retained fixed-name stage files and celebrates an 
   await page.screenshot({path: info.outputPath('junior-current-stage-with-legacy-cache.png'), fullPage: true});
 });
 
-test('an incompatible ready message cannot enable Junior Play or lose editable work', async ({page}, info) => {
+test('an incompatible ready message cannot enable Titli Blocks Play or lose editable work', async ({page}, info) => {
   const substituted = [];
   await page.route('**/scratch/**', async route => {
     const pathname = new URL(route.request().url()).pathname;
@@ -107,7 +107,7 @@ test('an incompatible ready message cannot enable Junior Play or lose editable w
   await expect(page.locator('.junior-status')).toContainText(/older|outdated|out of date/i);
   await expect(page.getByRole('button', {name: 'Play story', exact: true})).toBeDisabled();
   await expect(page.getByRole('region', {name: 'Mascot celebration', exact: true})).toHaveCount(0);
-  await page.getByRole('textbox', {name: 'Junior project title', exact: true}).fill('Keep my work while updating');
+  await page.getByRole('textbox', {name: 'Titli Blocks project title', exact: true}).fill('Keep my work while updating');
   await page.getByRole('spinbutton', {name: 'Move pixels', exact: true}).fill('121');
   const download = page.waitForEvent('download');
   await page.getByRole('button', {name: 'Save story', exact: true}).click();

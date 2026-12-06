@@ -33,7 +33,7 @@ for (const [file, base] of [['scratch-gui-standalone.js', appPath('scratch/', ap
   if (count < 1 || count > 3) throw new Error(`Unexpected upstream webpack public paths in ${file}: ${count}`);
   let adjusted = text.replace(pattern, `.p=${JSON.stringify(base)}`);
   adjusted = patchSandboxDelivery(adjusted, file);
-  if (file === 'scratch-gui-standalone.js') adjusted = adjusted.replaceAll('"Scratch Project"', '"DUETBlox Project"');
+  if (file === 'scratch-gui-standalone.js') adjusted = adjusted.replaceAll('"Scratch Project"', '"DUET Jugnu Project"');
   if (file === 'scratch-gui-standalone.js' || file === 'vendor/scratch-render.min.js') adjusted = patchHullFormat(adjusted, file);
   if (file === 'scratch-gui-standalone.js' || file === 'vendor/scratch-vm.js') adjusted = patchFaceSensingAssets(adjusted, file, appBase);
   await fs.writeFile(target, adjusted);
@@ -54,7 +54,7 @@ for (const name of ['@scratch/scratch-gui','@scratch/scratch-vm','@scratch/scrat
     try { await fs.copyFile(source, path.join(output, 'licenses', `${name.replaceAll('/','-')}-${file}`)); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
 }
-for (const file of ['editor.css','duetblox-logo.svg']) await fs.copyFile(path.join(root, 'src', file), path.join(output, file));
+for (const file of ['editor.css','duet-jugnu-logo.svg']) await fs.copyFile(path.join(root, 'src', file), path.join(output, file));
 const webpack = require('webpack');
 const config = require('../webpack.config.cjs');
 config.output.publicPath = appPath('scratch/', appBase);

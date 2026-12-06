@@ -63,7 +63,7 @@ test('blocked storage and corrupt JSON preserve a working in-memory guide', () =
   assert.equal(lessonProgress(store.snapshot().progress, first.id).completed, 1);
   store.refresh(null); assert.equal(lessonProgress(store.snapshot().progress, first.id).completed, 0);
 });
-test('offline Junior starter passes real parser and compiles to Scratch motion and speech', () => {
+test('offline Titli Blocks starter passes real parser and compiles to Scratch motion and speech', () => {
   const file = starterFile('junior'), project = parseJuniorProject(JSON.stringify(file.data));
   assert.ok(file.name.endsWith('.junior.json'));
   const compiled = compileJuniorProject(project), blocks = compiled.project?.targets?.flatMap(target => Object.values(target.blocks || {}));

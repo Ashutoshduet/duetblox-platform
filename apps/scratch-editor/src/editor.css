@@ -1,6 +1,6 @@
 html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fb; }
-#logo_img { content: url('./duetblox-logo.svg'); width: 110px; height: 30px; object-fit: contain; }
+#logo_img { content: url('./duet-jugnu-logo.svg'); width: 110px; height: 30px; object-fit: contain; }
 [class*='menu-bar_menu-bar_'] { background: #5355cd !important; }
 .duet-studio [class*='menu-bar_menu-bar_'] { background: #285747 !important; }
 .duet-studio [class*='gui_body-wrapper_'] { background: #f5f8f3; }

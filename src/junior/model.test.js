@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {compileJuniorProject, makeJuniorBlock, makeJuniorProject, makeJuniorScene, makeJuniorSprite, parseJuniorProject,
   removeJuniorBlock, serializeJuniorProject, updateBlockList,findJuniorBlock,resolveJuniorBranch,BLOCK_TYPES,JUNIOR_BLOCK_HELP,findJuniorBlocks,countJuniorBlocks,copyJuniorBlock,copyJuniorScript,makeJuniorScript,juniorSequenceWarning} from './model.js';
 
-test('Junior project round trips and keeps scene, sprite and block values', () => {
+test('Titli Blocks project round trips and keeps scene, sprite and block values', () => {
   const project = makeJuniorProject();
   const loaded = parseJuniorProject(serializeJuniorProject(project));
   assert.equal(loaded.title, project.title);
@@ -218,7 +218,7 @@ test('character and key predicates compile real Scratch sensing with distinct ch
 });
 
 
-test('all Junior blocks have search descriptions and useful terms find them across categories',()=>{
+test('all Titli Blocks have search descriptions and useful terms find them across categories',()=>{
  for(const type of Object.keys(BLOCK_TYPES))assert.ok(JUNIOR_BLOCK_HELP[type]?.length>15,type);
  assert.deepEqual(findJuniorBlocks('bounce').map(([type])=>type),['bounce']);
  assert.ok(findJuniorBlocks('digital input').some(([type])=>type==='digitalSay'));

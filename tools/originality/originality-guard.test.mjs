@@ -1,0 +1,44 @@
+// Tests of the originality guard (Build 11): it catches the old names in user-visible text, lets ids / URLs / comments /
+// rename notes through, and this repository passes it.   node --test originality-guard.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { check, scan } from './originality-guard.mjs';
+
+const here = path.dirname(new URL(import.meta.url).pathname);
+const has = (file, src, opt) => check(file, src, opt).filter((h) => !h.known).map((h) => h.text);
+
+test('old names in visible text are caught (JS strings, PHP strings, HTML, JSON, lesson text)', () => {
+  assert.deepEqual(has('a.js', "const nav = ['Junior Blocks', 'Coding Tracks'];"), ['Junior Blocks', 'Coding Tracks']);
+  assert.deepEqual(has('a.js', "t3('Junior · Class 3–5', 'जूनियर · कक्षा 3–5', 'x')"), ['Junior · Class', 'जूनियर ·']);
+  assert.deepEqual(has('a.php', "<?php fail('Only a DUET Certified STEM Educator may…');"), ['Certified STEM Educator']);
+  assert.deepEqual(has('a.html', '<title>Open DUETBlox</title><p>Try it virtually</p>'), ['Try it virtually', 'DUETBlox']);
+  assert.deepEqual(has('a.json', '{"t": "Python · Beginner", "level": "★★☆ Intermediate"}'), ['· Beginner', '★★☆ Intermediate']);
+  assert.deepEqual(has('a.txt', 'Block-Based Python Programming with 50+ activities'), ['Block-Based Python Programming', '50+ activities']);
+  assert.ok(has('a.js', "x = 'boards: Quarky, Wizbot, evive'").length >= 1);
+  assert.ok(has('a.js', "x = 'This is to certify that'").length === 1);
+  assert.ok(has('a.js', "x = 'Kachhua Code'").length === 1 && has('a.js', "x = 'Chitra Blocks'").length === 1);
+});
+test('ids, URLs, file names, comments and rename notes are allowed', () => {
+  assert.deepEqual(has('a.js', "// Junior Blocks editor (route #/junior)\nconst u = '../duetblox/'; /* DUETBlox */ const f = 'DUETBlox-Hello-Fox.junior.json';"), []);
+  assert.deepEqual(has('a.js', "const n = 'DUET-CSE-L1-2026-000001'; const id = 'trk-py-b';"), []);
+  assert.deepEqual(has('a.js', "help = 'DUET Jugnu (formerly DUETBlox)'"), []);
+  assert.deepEqual(has('a.js', "x = 'Python Blocks – draw with code'; y = 'Titli Blocks'; z = 'Python · Ankur (Class 3–6)'"), []);
+  assert.deepEqual(has('a.js', "const r = /Junior Blocks/; const s = 'ok';"), []);
+  assert.deepEqual(has('a.html', '<link rel="manifest" href="./DUETBlox.webmanifest"><p>DUET Jugnu</p>'), []);
+});
+test('League / Quest / Hackathon only matter on the challenge pages; Meta Quest is fine', () => {
+  assert.deepEqual(has('hub.js', "x = 'Maker Quest'", { challenge: true }), ['Quest']);
+  assert.deepEqual(has('hub.js', "x = 'Works on a Meta Quest headset'", { challenge: true }), []);
+  assert.deepEqual(has('lesson.json', '{"t": "a school hackathon"}'), []);
+  assert.deepEqual(has('hub.js', "x = 'DUET Hackathon'", { challenge: true }), ['Hackathon']);
+});
+test('this repository passes the guard', () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(here, 'guard.config.json'), 'utf8'));
+  const root = process.env.GUARD_ROOT || path.resolve(here, cfg.root || '../..');
+  const { files, hits } = scan(root, cfg);
+  const bad = hits.filter((h) => !h.known);
+  assert.ok(files > 0, 'nothing was scanned');
+  assert.equal(bad.length, 0, bad.slice(0, 10).map((h) => `${h.file}: ${h.text} (${h.where})`).join('\n'));
+});

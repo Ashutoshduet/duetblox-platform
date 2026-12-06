@@ -13,7 +13,7 @@ let storage;
 try { storage = globalThis.localStorage; } catch { /* A restricted browser still gets in-memory guidance. */ }
 const store = createProgressStore(storage);
 const icons = {Shapes, Blocks, Image, MessageCircle, Cpu, Gamepad2, HelpCircle, PenTool, Music, TrafficCone, Code2};
-const pageLabels = {junior: 'Junior Blocks', blocks: 'Blocks', ml: 'ML Studio', boards: 'Boards & robots', python: 'Python'};
+const pageLabels = {junior: 'Titli Blocks', blocks: 'Blocks', ml: 'ML Studio', boards: 'Boards & robots', python: 'Python'};
 const useProgress = () => useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
 const send = action => {
   const before = store.snapshot().progress;

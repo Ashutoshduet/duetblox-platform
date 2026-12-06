@@ -82,7 +82,7 @@ export function compileJuniorProject(project,{trackCompletion=false}={}){
    const action=completedJuniorAction(source,value);
    return action?[...commands,incrementTracking(juniorActionVariable(action))]:commands;
   });}
-  function compileSource(source){const def=BLOCK_TYPES[source.type];if(!Object.hasOwn(BLOCK_TYPES,source.type))throw new Error(`Unsupported Junior block ${source.type}.`);const v=def.value===undefined?0:boundedNumber(source.value,def.min,def.max,def.value);const choice=source.choice??def.choice;const basic={direction:['motion_pointindirection','DIRECTION'],setX:['motion_setx','X'],setY:['motion_sety','Y'],volume:['sound_setvolumeto','VOLUME'],move:['motion_movesteps','STEPS'],turn:['motion_turnright','DEGREES'],turnLeft:['motion_turnleft','DEGREES'],wait:['control_wait','DURATION'],grow:['looks_changesizeby','CHANGE'],penSize:['pen_setPenSizeTo','SIZE']};
+  function compileSource(source){const def=BLOCK_TYPES[source.type];if(!Object.hasOwn(BLOCK_TYPES,source.type))throw new Error(`Unsupported Titli Blocks block ${source.type}.`);const v=def.value===undefined?0:boundedNumber(source.value,def.min,def.max,def.value);const choice=source.choice??def.choice;const basic={direction:['motion_pointindirection','DIRECTION'],setX:['motion_setx','X'],setY:['motion_sety','Y'],volume:['sound_setvolumeto','VOLUME'],move:['motion_movesteps','STEPS'],turn:['motion_turnright','DEGREES'],turnLeft:['motion_turnleft','DEGREES'],wait:['control_wait','DURATION'],grow:['looks_changesizeby','CHANGE'],penSize:['pen_setPenSizeTo','SIZE']};
    if(basic[source.type]){if(source.type==='penSize')extensions.add('pen');const [op,input]=basic[source.type];return [command(op,{[input]:v})];}
    if(['right','left','up','down'].includes(source.type)){const dx=source.type==='right'?v*20:source.type==='left'?-v*20:0,dy=source.type==='up'?v*20:source.type==='down'?-v*20:0;return [command('motion_glidesecstoxy',{SECS:math('divide',Math.max(.03,v*.3),speed),X:math('add',positionX,dx),Y:math('add',positionY,dy)})];}
    switch(source.type){
@@ -120,7 +120,7 @@ export function compileJuniorProject(project,{trackCompletion=false}={}){
   broadcasts.__duet_setup='__duet_setup';build.hat(`${prefix}-setup`,'event_whenbroadcastreceived',{BROADCAST_OPTION:['__duet_setup','__duet_setup']},setup);
   sprite.scripts.forEach((script,i)=>{
    const commands=compile(script.blocks),hatId=`${prefix}-script-${i}`,start=startName(scene.id);broadcasts[start]=start;
-   if(script.trigger==='key'){if(!JUNIOR_KEYS.includes(script.key??'space'))throw new Error('Choose a supported key for the Junior start event.');build.hat(hatId,'event_whenkeypressed',{KEY_OPTION:[script.key??'space',null]},[{...command('control_if',{CONDITION:active}),children:commands}],260+i*200);}
+   if(script.trigger==='key'){if(!JUNIOR_KEYS.includes(script.key??'space'))throw new Error('Choose a supported key for the Titli Blocks start event.');build.hat(hatId,'event_whenkeypressed',{KEY_OPTION:[script.key??'space',null]},[{...command('control_if',{CONDITION:active}),children:commands}],260+i*200);}
    else if(script.trigger==='tap'){build.hat(hatId,'event_whenthisspriteclicked',{},[{...command('control_if',{CONDITION:active}),children:commands}],260+i*200);}
    else if(script.trigger==='message'){const name=`Junior ${script.message||'orange'}`;broadcasts[name]=name;build.hat(hatId,'event_whenbroadcastreceived',{BROADCAST_OPTION:[name,name]},[{...command('control_if',{CONDITION:active}),children:commands}],260+i*200);}
    else if(script.trigger==='bump'){

@@ -3,7 +3,7 @@ import {Blocks, Download, FolderOpen, RotateCcw, Trash2, Upload} from 'lucide-re
 import {downloadBlob} from './storage';
 import './project-library.css';
 
-const fileName = name => `${name.replace(/[^\w\- ]/g, '').trim() || 'DUETBlox project'}.duet`;
+const fileName = name => `${name.replace(/[^\w\- ]/g, '').trim() || 'DUET Jugnu project'}.duet`;
 
 export default function ProjectLibrary({projects, recoveries, onOpen, onImport, onCreate, onSaveCopy, onDelete, busy}) {
   const [tab, setTab] = useState('saved');

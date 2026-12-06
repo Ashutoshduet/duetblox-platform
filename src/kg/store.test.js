@@ -28,7 +28,7 @@ test('bad or foreign saved data is ignored; blocked storage still works for the 
   const id = broken.addProfile('owl', 1); broken.record(id, 'w1', 3);
   assert.equal(broken.snapshot().profiles[id].stars.w1, 3); assert.equal(broken.persisted(), false);
 });
-test('lessons open one after another unless the grown-up opens all; #/kg is a DUETBlox page', () => {
+test('lessons open one after another unless the grown-up opens all; #/kg is a DUET Jugnu page', () => {
   const open = unlockedLessons(LESSONS, {stars: {w1: 3, w2: 1}});
   assert.ok(open.has('w1') && open.has('w2') && open.has('w3') && !open.has('u1-1'));
   assert.equal(unlockedLessons(LESSONS, {stars: {}}, true).size, LESSONS.length);

@@ -38,7 +38,7 @@ export function createBridge(vm, {mode, ready, onAddExtension, onSetBoard, onSho
   const requireLearning = () => {if (!learning) throw new Error('Learning steps are available in the normal block editor.'); return learning;};
   window.addEventListener('pagehide', () => learning?.dispose(), {once: true});
   function rpc(extension, method, args) {
-    if (window.parent === window) return Promise.reject(new Error('Open this editor from DUETBlox to use connected extensions.'));
+    if (window.parent === window) return Promise.reject(new Error('Open this editor from DUET Jugnu to use connected extensions.'));
     const requestId = `scratch-${Date.now()}-${++sequence}`;
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => { pending.delete(requestId); reject(new Error(`${extension} did not respond. Open its workspace and check the connection.`)); }, 30000);

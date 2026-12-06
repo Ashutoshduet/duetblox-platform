@@ -1,0 +1,36 @@
+{
+ "about": "duetblox-platform (shown to users as DUET Jugnu): what the originality guard reads – the app's own screens (src, not tests), the pages and notices in public/, index.html, the manifest, README.md and docs/hardware.md. Vendor folders (scratch, models, python, scratch-media, firmware, source) and the research notes in docs/ are not read. firmware-source.js (the board firmware: its protocol answers \"DUETBLOX 1 …\") and allow (metadata written into saved files and models, checked when they are opened again) stay as they are so old work keeps opening.",
+ "scan": [
+  "src",
+  "index.html",
+  "public/update.html",
+  "public/manifest.webmanifest",
+  "public/THIRD_PARTY_NOTICES.txt",
+  "public/WINDOWS_HELPER.txt",
+  "public/LICENSE.txt",
+  "public/pyblocks/media/NOTICE.txt",
+  "README.md",
+  "docs/hardware.md"
+ ],
+ "skipPaths": [
+  "\\.test\\.js$",
+  "\\.test\\.mjs$",
+  "/fixtures/",
+  "^src/junior/smoke\\.jsx$",
+  "^src/hardware/firmware-source\\.js$",
+  "^src/hardware/README\\.md$"
+ ],
+ "challenge": [
+  "^src/challenge/"
+ ],
+ "known": [],
+ "allow": [
+  "DUETBLOX 1",
+  "DUETBlox Live v1",
+  "DuetBlox Junior",
+  "DUETBlox (image|sound|pose) model",
+  "DUETBlox experimental object finder",
+  "DUETBlox / TensorFlow\\.js",
+  "DUETBlox analog circuit"
+ ]
+}
