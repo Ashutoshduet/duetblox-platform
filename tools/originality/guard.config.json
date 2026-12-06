@@ -18,7 +18,8 @@
   "/fixtures/",
   "^src/junior/smoke\\.jsx$",
   "^src/hardware/firmware-source\\.js$",
-  "^src/hardware/README\\.md$"
+  "^src/hardware/README\\.md$",
+  "^src/hardware/runtime-source\\.js$"
  ],
  "challenge": [
   "^src/challenge/"
