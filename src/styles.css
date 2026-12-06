@@ -36,3 +36,8 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 }
 
 .sidebar nav{scrollbar-width:thin;scrollbar-color:#a9bdb2 transparent}.sidebar nav::-webkit-scrollbar{width:6px}.sidebar nav::-webkit-scrollbar-thumb{background:#a9bdb2;border-radius:6px}
+.pyblocks-banner{width:100%;text-align:left;background:#fff8e8;border-color:#f0dfb4;cursor:pointer}
+.pyblocks-banner>svg{color:#b8790b}
+.pyblocks-banner>.button{margin-left:auto}
+.pyblocks-banner:hover{background:#fff3d6}
+@media(max-width:800px){.pyblocks-banner>.button{margin-left:0}}

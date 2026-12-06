@@ -37,8 +37,12 @@ function useStorageSync() {
   }, []);
 }
 
-function LanguagePicker({locale}) {
-  return <div className="learn-languages" role="group" aria-label="Lesson language">
+// Python Blocks shares this language choice so one switch changes both pages.
+export const useLessonLocale = () => useProgress().progress.locale;
+export const setLessonLocale = locale => send({type: 'locale', locale});
+
+export function LanguagePicker({locale, label = 'Lesson language'}) {
+  return <div className="learn-languages" role="group" aria-label={label}>
     <button lang="en" aria-pressed={locale === 'en'} onClick={() => send({type: 'locale', locale: 'en'})}>English</button>
     <button lang="hi" aria-pressed={locale === 'hi'} onClick={() => send({type: 'locale', locale: 'hi'})}>हिन्दी</button>
     <button lang="hi-Latn" aria-pressed={locale === 'hg'} onClick={() => send({type: 'locale', locale: 'hg'})}>Hinglish</button>

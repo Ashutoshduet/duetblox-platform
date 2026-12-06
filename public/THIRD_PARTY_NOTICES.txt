@@ -44,3 +44,7 @@ The bundled WebAssembly runtime reports ngspice 45.2. Ngspice's Modified BSD lic
 Embedded GF180 and SkyWater PDK tables retain Apache-2.0 notices; embedded FreePDK tables retain North Carolina State University's BSD notice. The full Apache license and the bundled copyright/permission notices are in simulation-licenses/.
 avr8js 0.21.1: Uri Shaked, MIT. https://github.com/wokwi/avr8js
 Original wrapper/AVR licenses, model notices, dependency provenance and SHA-256 identities are provided in simulation-licenses/. The analog workspace is a separate ngspice solver; it does not imply Arduino/analog co-simulation or physical hardware validation.
+
+Python Blocks additions:
+Blockly 13.5.0: Google LLC and Raspberry Pi Foundation, Apache-2.0. https://github.com/RaspberryPiFoundation/blockly
+Python Blocks uses Blockly's core editor, built-in blocks, Python generator, English and Hindi messages, and unchanged interface images served from /pyblocks/media/ (see /pyblocks/media/NOTICE.txt). The DUETBlox turtle module, turtle blocks, Hinglish wording, activities, checker and drawing renderer are original DUETBlox code under AGPL-3.0-only. Python Blocks runs on the same pinned Pyodide runtime as the Python workspace and does not load a turtle library from elsewhere.

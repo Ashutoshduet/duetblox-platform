@@ -1,4 +1,4 @@
-const pages = new Set(['home', 'junior', 'blocks', 'python', 'ml', 'boards', 'circuits', 'spice', 'projects', 'classroom', 'learn', 'offline']);
+const pages = new Set(['home', 'junior', 'blocks', 'python', 'pyblocks', 'ml', 'boards', 'circuits', 'spice', 'projects', 'classroom', 'learn', 'offline']);
 
 export function pageFromHash(hash) {
   const match = /^#\/([a-z]+)$/.exec(hash || '');
