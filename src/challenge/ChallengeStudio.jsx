@@ -101,6 +101,7 @@ export default function ChallengeStudio({active = true}) {
   const [uid, setUid] = useState('');               // the LMS account doing a round's task (drafts and queued work are its own)
   const [others, setOthers] = useState(0);
   const [late, setLate] = useState(null);           // organisers: the round's DUETBlox work sent after the close
+  const [deciding, setDeciding] = useState('');     // the late submission being decided (its buttons are off meanwhile)
   const runner = useRef(null), stage = useRef(null), blocks = useRef(null), saveTimer = useRef(0);
   useMemo(() => prepareBlockly(locale), [locale]);
   useEffect(() => {const l = P.get('lang'); if (['en', 'hi', 'hg'].includes(l) && l !== locale) setLessonLocale(l);}, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -239,7 +240,12 @@ export default function ChallengeStudio({active = true}) {
   // organisers: the round's DUETBlox work sent after the close, decided one by one (never by the batch re-verify)
   const loadLate = useCallback(() => api('late.list', {rid: verifyRid}).then(j => setLate({subs: j.subs.filter(s => s.kind === 'blox'), certs: j.certs})).catch(e => setLate({subs: [], err: e.message})), [verifyRid]);
   useEffect(() => {if (verifyRid) loadLate();}, [verifyRid, loadLate]);
+  // one decision per late submission: its buttons are off while it is taken, and the list is read again afterwards
+  // (a decided one has no buttons; the server also refuses a second decision: 409 decided)
   async function decide(s, ok) {
+    if (deciding) return;
+    setDeciding(s.id);
+    let err = '';
     try {
       if (!ok) await api('verify.save', {id: s.id, reject: true});
       else {
@@ -247,8 +253,10 @@ export default function ChallengeStudio({active = true}) {
         const res = T ? await checkBlox(T, {code: s.data?.code}, s.seed, run) : {score: 0, tests: []};
         await api('verify.save', {id: s.id, sc: res.score, tests: res.tests.map(x => ({id: x.id, ok: x.ok, pts: x.pts, max: x.max})), late: 'approve'});
       }
-    } catch (e) {setLate(l => ({...l, err: e.message}));}
-    loadLate();
+    } catch (e) {err = e.message;}
+    await loadLate();
+    if (err) setLate(l => ({...l, err}));
+    setDeciding('');
   }
   // organisers: re-verify the round's DUETBlox work in this browser, with the server's seeds (late work is not in this list)
   async function reverify() {
@@ -286,8 +294,8 @@ export default function ChallengeStudio({active = true}) {
       {late && !late.subs.length && <p className="pyb-muted" data-dc="late-none">{L(W.lateNone)}</p>}
       {late?.subs.map(s => <p key={s.id} className="dcb-msg" data-dc-late={s.id}>{L(W.late, {who: `${s.name}, ${s.school}`, task: s.task, h: (s.late_by / 3600000).toFixed(1)})}{' '}
         {s.st !== 'p' ? <b>{s.rej ? L(W.rejected) : L(W.approved, {s: s.vsc})}</b> : !late.certs && <>
-          <button className="pyb-small-button" data-dc="approve" onClick={() => decide(s, true)}>{L(W.approve)}</button>{' '}
-          <button className="pyb-small-button" data-dc="reject" onClick={() => decide(s, false)}>{L(W.reject)}</button></>}</p>)}
+          <button className="pyb-small-button" data-dc="approve" disabled={!!deciding} onClick={() => decide(s, true)}>{L(W.approve)}</button>{' '}
+          <button className="pyb-small-button" data-dc="reject" disabled={!!deciding} onClick={() => decide(s, false)}>{L(W.reject)}</button></>}</p>)}
       {late?.err && <p className="dcb-msg bad">{late.err}</p>}
       {onSite() && <a className="button secondary" href="/lms/challenge/#org"><ArrowLeft size={15}/> {L(W.hub)}</a>}
     </div></div>;
