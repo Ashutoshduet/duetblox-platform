@@ -109,7 +109,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   const [activeStrip, setActiveStrip] = useState(0);
   const [wiggle, setWiggle] = useState(0);
   const firstHint = useRef(free), events = useRef([]), seen = useRef(new Set()), triesRef = useRef(0), token = useRef(0), dragRef = useRef(null), root = useRef(null), viewRef = useRef(view);
-  const hintTimer = useRef(null), ghostRef = useRef(null), born = useRef(Date.now());
+  const hintTimer = useRef(null), ghostRef = useRef(null), born = useRef(Date.now()), tryDone = useRef(false);
   viewRef.current = view;
   const say = useCallback((key) => { if (settings?.voice) speak(key, lang); }, [settings?.voice, lang]);
   const flagLesson = lesson.strips.some((s) => s.trigger === 'flag');
@@ -125,14 +125,15 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   // the teacher's buttons in class mode (a button pressed for an earlier lesson is not carried into this one)
   useEffect(() => {
     if (!command || (command.k && command.k <= born.current)) return;
-    if (command.type === 'goal') { setGoalBig(true); setGoalPlaying(true); }
+    if (command.type === 'goal') { clearHintTimer(); setHint(null); setGoalBig(true); setGoalPlaying(true); }
     if (command.type === 'hint') showHint();
     if (command.type === 'reset') { setReward(null); reset(); }
   }, [command]);
 
-  const reset = useCallback(() => { token.current++; clearHintTimer(); events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); }, [lesson]);
-  // a change to the program cancels anything still waiting from the last run (e.g. a hint for the old program)
-  const commit = (next) => { setProgram(next); setHint(null); clearHintTimer(); if (!running) { token.current++; events.current = []; seen.current = new Set(); setView(initialView(lesson)); setResult(null); } };
+  const cancelDrag = () => { if (dragRef.current) { dragRef.current.cleanup?.(); dragRef.current = null; setDrag(null); } };
+  const reset = useCallback(() => { token.current++; clearHintTimer(); cancelDrag(); tryDone.current = false; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); }, [lesson]);
+  // a change to the program stops anything still running or waiting from the last run (e.g. a hint for the old program)
+  const commit = (next) => { setProgram(next); setHint(null); clearHintTimer(); token.current++; tryDone.current = false; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); };
   const later = (fn, ms) => { clearHintTimer(); hintTimer.current = setTimeout(() => { hintTimer.current = null; fn(); }, ms); };
 
   // ---------- running ----------
@@ -184,7 +185,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
       onPass?.(res.stars);
     } else {
       setRunning(false);
-      seen.current = new Set(); // the next try starts again: Play and/or each character's tap are waited for again
+      seen.current = new Set(); tryDone.current = true; // the next try starts again from the beginning: Play and/or each tap are waited for again
       // kind feedback: a wiggle and a thinking face, then the hint bulb glows; after two tries the hand shows the way
       setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'think', anim: 'think', animKey: a.animKey + 1} : a))}));
       play('hmm'); say('again');
@@ -194,18 +195,19 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   }
   const pressPlay = () => {
     unlockAudio(); setGoalBig(false); setGoalPlaying(false); clearHintTimer();
-    if (reward) return;
+    if (reward || dragRef.current) return;
     if (running) { reset(); return; }
     if (tapLesson || !flagLesson) { reset(); return; }
     say('play'); runEvents(['flag'], {fromStart: true});
   };
   const tapActor = (id) => {
-    if (running || reward || !tapActors.includes(id)) return;
+    if (running || reward || dragRef.current || !tapActors.includes(id)) return;
     unlockAudio(); setGoalBig(false); setGoalPlaying(false); clearHintTimer();
-    runEvents([`tap:${id}`], {fromStart: false});
+    const fresh = tryDone.current; tryDone.current = false;
+    runEvents([`tap:${id}`], {fromStart: fresh});
   };
   const tapCell = (x, y) => {
-    if (!tapLesson || running || reward) return;
+    if (!tapLesson || running || reward || dragRef.current) return;
     unlockAudio(); setGoalBig(false); setGoalPlaying(false); clearHintTimer();
     if (!viewRef.current.taps.some((t) => !t.popped && t.x === x && t.y === y)) return;
     runEvents([`tapcell:${x},${y}`], {fromStart: false});
@@ -319,10 +321,14 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
 
   // ---------- hint hand ----------
   function showHint() {
-    if (running || tapLesson) { if (tapLesson || !flagLesson) setHint({tapOnly: true, k: Date.now()}); return; }
-    const h = nextHint(lesson, program);
+    clearHintTimer();
+    // the next character still to tap (lessons with tap strips), so the hand points at the right one
+    const nextTap = needed.find((e) => e.startsWith('tap:') && !seen.current.has(e))?.slice(4);
+    if (running) { if (tapLesson || !flagLesson) setHint({tapOnly: true, actor: nextTap, k: Date.now()}); return; }
     setGoalBig(false); say('hint');
-    if (!h) { setHint(flagLesson ? {play: true, k: Date.now()} : {tapOnly: true, k: Date.now()}); return; }
+    if (tapLesson) { setHint({tapOnly: true, k: Date.now()}); return; }
+    const h = nextHint(lesson, program);
+    if (!h) { setHint(flagLesson && !seen.current.has('flag') ? {play: true, k: Date.now()} : nextTap ? {tapOnly: true, actor: nextTap, k: Date.now()} : flagLesson ? {play: true, k: Date.now()} : {tapOnly: true, k: Date.now()}); return; }
     setHint({...h, k: Date.now()});
   }
   const showHintRef = useRef(showHint); showHintRef.current = showHint;

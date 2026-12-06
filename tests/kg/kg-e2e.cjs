@@ -540,6 +540,24 @@ async function passGate(page) {
       const r10 = await page.waitForSelector('[data-kg-stars]', {timeout: 30000}).catch(() => null);
       ok('r10 …the empty loop to the bin, Play: 3 hops, 3 stars', r10 && await r10.getAttribute('data-kg-stars') === '3');
       await toMap(page);
+      // one finger drags a block while the other hand presses Play: Play waits, the block lands, nothing gets stuck
+      await openStone(page, 'u3-1'); await closeGoal(page);
+      const pal = await center(page, '[data-kg-pal="hop:"]'), slot = await center(page, '[data-kg-slot="0"]'), playAt = await center(page, '[data-kg-play]');
+      await page.evaluate(({pal, slot}) => {
+        const o = {bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: false, button: 0};
+        document.elementFromPoint(pal.x, pal.y).dispatchEvent(new PointerEvent('pointerdown', {...o, clientX: pal.x, clientY: pal.y}));
+        window.dispatchEvent(new PointerEvent('pointermove', {...o, clientX: (pal.x + slot.x) / 2, clientY: (pal.y + slot.y) / 2}));
+      }, {pal, slot});
+      await sleep(150);
+      await page.mouse.click(playAt.x, playAt.y); await sleep(300);
+      const ranDuringDrag = await page.locator('[data-kg-running="1"]').count();
+      await page.evaluate(({slot}) => window.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: false, button: 0, clientX: slot.x, clientY: slot.y})), {slot});
+      await sleep(300);
+      const added = await page.locator('[data-kg-strip="0"] [data-kg-blk]').count();
+      await tap(page, '[data-kg-play]');
+      const settled = await page.waitForSelector('[data-kg-running="0"][data-kg-result="try"]', {timeout: 20000}).catch(() => null);
+      ok('r10b a drag with one finger + Play with the other hand: Play waits, the block lands, the next Play runs and finishes (not stuck)', ranDuringDrag === 0 && added === 1 && Boolean(settled), JSON.stringify([ranDuringDrag, added]));
+      await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
 
       // class mode: "show the hand hint", then Next – the next lesson starts with its own big goal picture
       await passGate(page);
@@ -552,6 +570,16 @@ async function passGate(page) {
       await page.locator('.kg-classbar .kg-round').nth(1).click();
       await page.waitForSelector('[data-kg-lesson="u3-2"]'); await sleep(800);
       ok('r11 class mode: after "hint" on one lesson, the next lesson still opens with its big goal picture', await page.locator('[data-kg-goal="big"]').count() === 1 && await page.locator('[data-kg-hint]').count() === 0);
+      // class mode, balloon lesson: "show the hand hint" closes the big goal picture so the hand can be seen
+      await page.locator('.kg-classbar .kg-pill').nth(2).click();
+      await page.waitForSelector('[data-kg-screen="adult"]');
+      await page.locator('[data-kg-tabbtn="class"]').click();
+      await page.locator('[data-kg-classpick]').selectOption('w1');
+      await page.locator('[data-kg-classstart]').click();
+      await page.waitForSelector('[data-kg-lesson="w1"]'); await page.waitForSelector('[data-kg-goal="big"]'); await sleep(400);
+      await page.locator('.kg-classbar .kg-pill').nth(1).click();
+      const wHint = await page.waitForSelector('[data-kg-hint]', {timeout: 5000}).catch(() => null);
+      ok('r11b class mode, balloons: "show the hand hint" closes the big goal picture and shows the hand', Boolean(wHint) && await page.locator('[data-kg-goal="big"]').count() === 0);
       // phone portrait: the big goal picture fits on the screen
       await page.locator('.kg-classbar .kg-pill').nth(2).click();
       await page.waitForSelector('[data-kg-screen="adult"]');
