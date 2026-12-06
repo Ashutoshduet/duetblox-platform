@@ -12,3 +12,9 @@
 10. App.jsx: pyblocks unmounted on page change → Pyodide reload. Keep mounted like PythonStudio (hidden).
 Also: full npm run build and device checks not yet run.
 Verdict: Not ready.
+
+# Google AI Studio review 2 (Gemini 4 Hydrogen, High; Neon unavailable)
+All 10 fixes confirmed correct, no regressions. Verdict: "safe to publish".
+Two minor notes, both fixed afterwards:
+- hasNestedLoop: single-line loops (`for i in range(4): sq()`) and functions that reach a loop through another function are now counted.
+- BlocklyPane.flush(): returns null when nothing is waiting, so Run does no extra regeneration.

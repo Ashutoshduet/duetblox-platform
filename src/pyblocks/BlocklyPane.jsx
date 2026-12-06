@@ -108,7 +108,8 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
       const waiting = timer.current;
       clearTimeout(timer.current);
       timer.current = 0;
-      return workspace.current ? emit(!waiting) : null;
+      // Nothing waiting: the page already has the current code.
+      return waiting && workspace.current ? emit(false) : null;
     },
     save: () => workspace.current ? Blockly.serialization.workspaces.save(workspace.current) : pendingState.current,
     highlight(id) {

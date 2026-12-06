@@ -193,6 +193,8 @@ test('nested-loop idea: an ended loop does not count as outer; loops in called f
   assert.equal(usesIdea('for i in range(4):\n    t.forward(5)\nif x > 0:\n    for j in range(4):\n        t.left(90)', 'nested'), false);
   assert.equal(hasNestedLoop('def sq():\n    for i in range(4):\n        t.forward(5)\nfor k in range(6):\n    sq()'), true);
   assert.equal(hasNestedLoop('def sq():\n    for i in range(4):\n        t.forward(5)\nsq()\nfor k in range(6):\n    t.left(60)'), false);
+  assert.equal(hasNestedLoop('def sq():\n    for i in range(4):\n        t.forward(5)\nfor k in range(6): sq()'), true, 'single-line loop body');
+  assert.equal(hasNestedLoop('def sq():\n    for i in range(4):\n        t.forward(5)\ndef flower():\n    sq()\n    t.left(30)\nfor k in range(6):\n    flower()'), true, 'loop reached through another function');
 });
 
 test('a target that only writes text is marked by the text alone', () => {

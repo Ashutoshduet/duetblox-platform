@@ -221,28 +221,45 @@ export function usesIdea(code, idea) {
 export function hasNestedLoop(source) {
   const lines = String(source).split('\n').filter(line => line.trim());
   const indentOf = line => line.length - line.trimStart().length;
-  const loopFunctions = new Set();
+  const LOOP = /^\s*(for|while)\b/;
+  // Text after the header's colon on the same line: `for i in range(4): sq()`.
+  const inlineBody = line => (/^\s*(?:for|while)\b.*?:\s*(\S.*)$/.exec(line) || [])[1] || '';
+  const callsAny = (text, names) => [...names].some(name => new RegExp(`\\b${name}\\s*\\(`).test(text));
+  // Pass 1: each function's body; functions with a loop of their own.
+  const bodies = new Map(), loopFunctions = new Set();
   let open = [];
   for (const line of lines) {
     const indent = indentOf(line);
     open = open.filter(block => block.indent < indent);
+    for (const block of open) if (block.kind === 'def') bodies.get(block.name).push(line);
     const def = line.match(/^\s*def\s+(\w+)\s*\(/);
-    if (def) {open.push({indent, kind: 'def', name: def[1]}); continue;}
-    if (/^\s*(for|while)\b/.test(line)) {
+    if (def) {open.push({indent, kind: 'def', name: def[1]}); bodies.set(def[1], []); continue;}
+    if (LOOP.test(line)) {
       for (const block of open) if (block.kind === 'def') loopFunctions.add(block.name);
       open.push({indent, kind: 'loop'});
     }
   }
+  // A function that calls a looping function loops too (a() -> b() -> for ...).
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const [name, body] of bodies) {
+      if (!loopFunctions.has(name) && body.some(line => callsAny(line, loopFunctions))) {loopFunctions.add(name); changed = true;}
+    }
+  }
+  // Pass 2: a loop inside a loop, or a looping function called inside a loop.
   open = [];
   for (const line of lines) {
     const indent = indentOf(line);
     open = open.filter(block => block.indent < indent);
     const inLoop = open.some(block => block.kind === 'loop');
     if (/^\s*def\s/.test(line)) {open.push({indent, kind: 'def'}); continue;}
-    const isLoop = /^\s*(for|while)\b/.test(line);
+    const isLoop = LOOP.test(line);
     if (isLoop && inLoop) return true;
-    if (inLoop && [...loopFunctions].some(name => new RegExp(`\\b${name}\\s*\\(`).test(line))) return true;
-    if (isLoop) open.push({indent, kind: 'loop'});
+    if (inLoop && callsAny(line, loopFunctions)) return true;
+    if (isLoop) {
+      if (callsAny(inlineBody(line), loopFunctions)) return true;
+      open.push({indent, kind: 'loop'});
+    }
   }
   return false;
 }
