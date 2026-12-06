@@ -1,0 +1,430 @@
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import Stage from './Stage.jsx';
+import {press} from './press.js';
+import {ICONS, SOUND_COLORS, AVATARS, AVATAR_COLORS, MARKS, ITEMS, ACTORS, artURL, zuniPose} from './art.js';
+import {KG_BLOCKS, COLORS, MAX_BLOCKS, blockValue, countBlocks, simulate, judge, normalizeProgram, nextHint, solutionProgram, starterProgram} from './engine.js';
+import {freePalette} from './lessons.js';
+import {initialView, applyFrame, frameTime, frameSound} from './view.js';
+import {play, unlockAudio} from './sound.js';
+import {speak} from './voice.js';
+
+const CAT = {move: '#2f80ed', look: '#8b5cf6', sound: '#e64980', color: '#f08c00', control: '#f5a524', event: '#12b886'};
+let uid = 0;
+// test runs can speed the animations up with ?kgspeed=4 in the address (1 = normal; never slower than normal)
+const SPEED = (() => { try { const n = Number(new URLSearchParams(globalThis.location?.search || '').get('kgspeed')); return n >= 1 && n <= 10 ? n : 1; } catch { return 1; } })();
+const withIds = (blocks) => blocks.map((b) => ({...b, id: `k${++uid}`, ...(b.children ? {children: withIds(b.children)} : {})}));
+const programWithIds = (p) => ({scripts: p.scripts.map((s) => ({...s, blocks: withIds(s.blocks)}))});
+const clone = (p) => JSON.parse(JSON.stringify(p));
+const tplKey = (b) => `${b.type}:${b.choice || ''}`;
+const blockLabel = (b) => b.choice ? `${b.type} ${b.choice}` : b.type;
+
+/** The picture of a block (also used on print sheets and in the teacher area). */
+export function BlockFace({block, numbers = false, small = false, onNumber, numAttr}) {
+  const def = KG_BLOCKS[block.type];
+  const icon = block.type === 'sound' ? ICONS[block.choice] : block.type === 'say' ? ICONS[block.choice] : ICONS[block.type];
+  const bg = block.type === 'sound' ? SOUND_COLORS[block.choice] : block.type === 'color' ? COLORS[block.choice] : CAT[def.cat];
+  const tint = block.type === 'message' ? {orange: '#f08c00', blue: '#1c7ed6', green: '#2b8a3e'}[block.choice] : block.type === 'color' ? COLORS[block.choice] : block.type === 'say' ? '#f06595' : bg;
+  const showNum = def.num && (numbers || block.type === 'repeat');
+  const n = blockValue(block);
+  return <>
+    <span className={`kg-face ${small ? 'kg-face-small' : ''}`} style={{'--bc': bg, color: tint}}>
+      <span className="kg-ico" dangerouslySetInnerHTML={{__html: icon}}/>
+      {block.type === 'color' && <span className="kg-swatch" style={{background: COLORS[block.choice]}}/>}
+    </span>
+    {showNum && <span className="kg-num" role={onNumber ? 'button' : undefined} aria-label={onNumber ? `number ${n}, tap to change` : `number ${n}`} data-kg-num={numAttr}
+      onPointerDown={onNumber ? (e) => { e.stopPropagation(); e.preventDefault(); onNumber(); } : undefined}>
+      <span className="kg-dots">{Array.from({length: n}, (_, i) => <i key={i}/>)}</span><b>{n}</b>
+    </span>}
+  </>;
+}
+export function triggerIcon(trigger, message) {
+  if (trigger === 'message') return ICONS.message;
+  return ICONS[{flag: 'flag', tap: 'tap', bump: 'bump'}[trigger]];
+}
+export function actorArt(art) { return art === 'zuni' ? zuniPose('hello') : ACTORS[art]; }
+
+function gapIndex(nodes, x, y) {
+  let n = 0;
+  for (const el of nodes) {
+    if (el.hasAttribute('data-kg-dragsrc')) continue;
+    const r = el.getBoundingClientRect(), cy = r.top + r.height / 2, cx = r.left + r.width / 2;
+    if (r.bottom < y || (Math.abs(cy - y) <= r.height / 2 + 4 && cx < x)) n++;
+  }
+  return n;
+}
+
+function GoalFilm({lesson, big, onClose, playing, onReplay, card}) {
+  const frames = useMemo(() => simulate(lesson, solutionProgram(lesson), lesson.trial || (lesson.strips.some((s) => s.trigger === 'flag') ? ['flag'] : lesson.trial)).frames, [lesson]);
+  const [view, setView] = useState(() => initialView(lesson));
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    if (!playing) { setView(initialView(lesson)); return undefined; }
+    let alive = true, i = 0, v = initialView(lesson), timer;
+    setView(v);
+    const next = () => {
+      if (!alive) return;
+      if (i >= frames.length) { timer = setTimeout(() => { if (!alive) return; setRound((r) => r + 1); }, 1300 / SPEED); return; }
+      const f = frames[i++]; v = applyFrame(v, f, lesson); setView(v);
+      timer = setTimeout(next, frameTime(f, 1.15 * SPEED));
+    };
+    timer = setTimeout(next, 500 / SPEED);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [lesson, frames, playing, round]);
+  useEffect(() => { if (round >= 2) onReplay?.(false); }, [round]);
+  useEffect(() => { if (playing) setRound(0); }, [playing]);
+  return <div className={`kg-goal ${big ? 'kg-goal-big' : ''}`} data-kg-goal={big ? 'big' : 'small'} onPointerDown={(e) => { if (big && e.target === e.currentTarget) onClose(); }}>
+    <button className="kg-goal-frame" aria-label="Watch the goal" {...press(() => onReplay?.(true))}>
+      <span className="kg-goal-eye" dangerouslySetInnerHTML={{__html: ICONS.show}}/>
+      <Stage lesson={lesson} view={view} mini/>
+      {!playing && <span className="kg-goal-replay" dangerouslySetInnerHTML={{__html: ICONS.flag}}/>}
+    </button>
+    {card && <div className="kg-countcard" aria-label={`${card.n} ${card.kind}`}><img alt="" src={artURL(MARKS[card.kind] || ITEMS[card.kind])}/><span>{Array.from({length: card.n}, (_, i) => <i key={i}/>)}</span></div>}
+    {big && <button className="kg-goal-ok" aria-label="Start" {...press(onClose)}><span dangerouslySetInnerHTML={{__html: ICONS.flag}}/></button>}
+  </div>;
+}
+
+function Confetti() {
+  return <div className="kg-confetti" aria-hidden="true">{Array.from({length: 26}, (_, i) => <i key={i} style={{'--x': `${(i * 37) % 100}%`, '--d': `${(i % 7) * .09}s`, '--c': Object.values(COLORS)[i % 6], '--r': `${(i * 47) % 360}deg`}}/>)}</div>;
+}
+
+/**
+ * One lesson: stage + goal film + picture palette + code strips. mode: 'child' (stars saved by onPass),
+ * 'class' (teacher steps through lessons on a big panel), 'free' (free play: more blocks, nothing checked).
+ */
+export default function LessonPlayer({lesson, mode = 'child', settings, avatar, onPass, onExit, onNext, onFree, onBackToLesson, classBar, initialProgram, command}) {
+  const free = mode === 'free', tapLesson = lesson.kind === 'tap';
+  const lang = settings?.lang || 'en';
+  const palette = useMemo(() => (free ? freePalette(lesson) : lesson.palette), [lesson, free]);
+  const numbers = Boolean(lesson.numbers);
+  const [program, setProgram] = useState(() => programWithIds(initialProgram ? normalizeProgram(lesson, initialProgram) : starterProgram(lesson)));
+  const [view, setView] = useState(() => initialView(lesson));
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState(null);
+  const [reward, setReward] = useState(null);
+  const [tries, setTries] = useState(0);
+  const [goalBig, setGoalBig] = useState(!free);
+  const [goalPlaying, setGoalPlaying] = useState(!free);
+  const [drag, setDrag] = useState(null);
+  const [hint, setHint] = useState(null);
+  const [activeStrip, setActiveStrip] = useState(0);
+  const [wiggle, setWiggle] = useState(0);
+  const firstHint = useRef(free), events = useRef([]), token = useRef(0), dragRef = useRef(null), root = useRef(null), viewRef = useRef(view);
+  viewRef.current = view;
+  const say = useCallback((key) => { if (settings?.voice) speak(key, lang); }, [settings?.voice, lang]);
+  const flagLesson = lesson.strips.some((s) => s.trigger === 'flag');
+  const tapActors = lesson.strips.filter((s) => s.trigger === 'tap').map((s) => s.actor);
+
+  useEffect(() => { say(tapLesson || !flagLesson ? 'tap' : 'start'); return () => { token.current++; }; }, []);
+  // the teacher's buttons in class mode
+  useEffect(() => {
+    if (!command) return;
+    if (command.type === 'goal') { setGoalBig(true); setGoalPlaying(true); }
+    if (command.type === 'hint') showHint();
+    if (command.type === 'reset') { setReward(null); reset(); }
+  }, [command]);
+
+  const reset = useCallback(() => { token.current++; events.current = []; setRunning(false); setView(initialView(lesson)); setResult(null); }, [lesson]);
+  const commit = (next) => { setProgram(next); setHint(null); if (!running) { events.current = []; setView(initialView(lesson)); setResult(null); } };
+
+  // ---------- running ----------
+  async function runEvents(newEvents, {fromStart}) {
+    const my = ++token.current;
+    const all = fromStart ? newEvents : [...events.current, ...newEvents];
+    let prog;
+    try { prog = normalizeProgram(lesson, program); } catch { return; }
+    const before = fromStart ? 0 : simulate(lesson, prog, events.current).frames.length;
+    const {frames, trace} = simulate(lesson, prog, all);
+    events.current = all;
+    setRunning(true); setHint(null); setResult(null);
+    let v = fromStart ? initialView(lesson) : viewRef.current;
+    if (fromStart) setView(v);
+    for (const f of frames.slice(before)) {
+      if (token.current !== my) return;
+      v = applyFrame(v, f, lesson); setView(v);
+      const s = frameSound(f); if (s) play(s);
+      await new Promise((r) => setTimeout(r, frameTime(f, (mode === 'class' ? .9 : 1) * SPEED)));
+    }
+    if (token.current !== my) return;
+    setRunning(false);
+    setView((cur) => ({...cur, active: null, loopTurn: null}));
+    if (free) { setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'cheer', anim: 'cheer', animKey: a.animKey + 1} : a))})); play('chime'); return; }
+    const res = judge(lesson, prog, trace);
+    setResult(res);
+    const expected = lesson.trial ? lesson.trial.filter((e) => e.startsWith('tap')).length : 0;
+    if (res.pass) {
+      setView((cur) => ({...cur, actors: cur.actors.map((a) => ({...a, pose: 'cheer', anim: 'cheer', animKey: a.animKey + 1}))}));
+      play('cheer'); say('great');
+      setTimeout(() => { if (token.current === my) setReward({stars: res.stars}); }, 700 / SPEED);
+      onPass?.(res.stars);
+    } else if (!(tapLesson || !flagLesson) || all.filter((e) => e.startsWith('tap')).length >= Math.max(1, expected)) {
+      // kind feedback: a wiggle and a thinking face, then the hint bulb glows; after two tries the hand shows the way
+      setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'think', anim: 'think', animKey: a.animKey + 1} : a))}));
+      play('hmm'); say('again');
+      const n = tries + 1; setTries(n);
+      if (n >= 2) setTimeout(() => { if (token.current === my) showHint(); }, 1100 / SPEED);
+    }
+  }
+  const pressPlay = () => {
+    unlockAudio(); setGoalBig(false); setGoalPlaying(false);
+    if (running) { reset(); return; }
+    if (tapLesson || !flagLesson) { reset(); return; }
+    say('play'); runEvents(['flag'], {fromStart: true});
+  };
+  const tapActor = (id) => {
+    if (running || !tapActors.includes(id)) return;
+    unlockAudio(); setGoalBig(false); setGoalPlaying(false);
+    runEvents([`tap:${id}`], {fromStart: false});
+  };
+  const tapCell = (x, y) => {
+    if (!tapLesson || running) return;
+    unlockAudio(); setGoalBig(false); setGoalPlaying(false);
+    if (!viewRef.current.taps.some((t) => !t.popped && t.x === x && t.y === y)) return;
+    runEvents([`tapcell:${x},${y}`], {fromStart: false});
+  };
+
+  // ---------- editing ----------
+  const total = countBlocks(program);
+  const limit = Math.min(MAX_BLOCKS, free ? 20 : Math.max(8, (lesson.solution.flat().length + 6)));
+  function newBlock(tpl) { const b = {type: tpl.type}; if (KG_BLOCKS[tpl.type].num) b.value = tpl.value || (tpl.type === 'repeat' ? 2 : 1); if (tpl.choice) b.choice = tpl.choice; if (tpl.type === 'repeat') b.children = []; return withIds([b])[0]; }
+  function listAt(prog, strip, inside) { const s = prog.scripts[strip]; if (!s) return null; return inside === null || inside === undefined ? s.blocks : s.blocks[inside]?.children || null; }
+  function addBlock(tpl, strip = activeStrip, inside = null, index = null) {
+    if (running || tapLesson) return;
+    if (total >= limit) { setWiggle((w) => w + 1); play('hmm'); return; }
+    const prog = clone(program), list = listAt(prog, strip, inside); if (!list) return;
+    list.splice(index === null ? list.length : Math.min(index, list.length), 0, newBlock(tpl));
+    commit(prog); play('snap');
+  }
+  function changeNumber(strip, index, inside) {
+    if (running) return;
+    const prog = clone(program), list = listAt(prog, strip, inside), b = list?.[index]; if (!b) return;
+    const min = b.type === 'repeat' ? 2 : 1;
+    b.value = blockValue(b) >= 5 ? min : blockValue(b) + 1;
+    commit(prog); play('snap');
+  }
+  function preview(tpl) { if (tpl.type === 'sound') play(tpl.choice); }
+
+  // pointer drag (mouse, touch and pen): press a block, slide it, let go on the code line or the bin
+  function findDrop(x, y, payload) {
+    const el = document.elementFromPoint(x, y);
+    if (!el) return null;
+    if (el.closest('[data-kg-bin]') || el.closest('.kg-palette')) return payload.source === 'strip' ? {kind: 'bin'} : null;
+    const loop = el.closest('[data-kg-loop]');
+    if (loop && payload.tpl.type !== 'repeat') {
+      const [si, li] = loop.dataset.kgLoop.split(':').map(Number);
+      return {kind: 'strip', strip: si, inside: li, index: gapIndex(loop.querySelectorAll(':scope > .kg-loop-body > [data-kg-blk]'), x, y)};
+    }
+    const strip = el.closest('[data-kg-strip]');
+    if (strip) { const si = Number(strip.dataset.kgStrip); return {kind: 'strip', strip: si, inside: null, index: gapIndex(strip.querySelectorAll(':scope > .kg-strip-body > [data-kg-blk]'), x, y)}; }
+    return payload.source === 'strip' ? {kind: 'bin'} : null;
+  }
+  function onPress(e, payload) {
+    if (running || (e.button !== undefined && e.button > 0)) return;
+    unlockAudio(); setGoalBig(false); setGoalPlaying(false); firstHint.current = true; setHint(null);
+    const r = e.currentTarget.getBoundingClientRect();
+    dragRef.current = {x0: e.clientX, y0: e.clientY, id: e.pointerId, payload, moved: false, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height};
+    const move = (ev) => {
+      const d = dragRef.current; if (!d || ev.pointerId !== d.id) return;
+      if (!d.moved && Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) < 10) return;
+      ev.preventDefault();
+      d.moved = true; d.over = findDrop(ev.clientX, ev.clientY, d.payload);
+      setDrag({payload: d.payload, x: ev.clientX - d.dx, y: ev.clientY - d.dy, w: d.w, h: d.h, over: d.over});
+    };
+    const end = (ev) => {
+      const d = dragRef.current; if (!d || ev.pointerId !== d.id) return;
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+      dragRef.current = null; setDrag(null);
+      if (ev.type === 'pointercancel') return;
+      if (!d.moved) { preview(d.payload.tpl); if (d.payload.source === 'palette') addBlock(d.payload.tpl); return; }
+      drop(d.payload, findDrop(ev.clientX, ev.clientY, d.payload));
+    };
+    window.addEventListener('pointermove', move, {passive: false}); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  }
+  function drop(payload, over) {
+    if (!over) return;
+    const prog = clone(program);
+    let block;
+    if (payload.source === 'strip') {
+      const {strip, index, inside} = payload.from, list = listAt(prog, strip, inside);
+      block = list.splice(index, 1)[0];
+      if (over.kind === 'bin') { commit(prog); play('pop'); return; }
+    } else {
+      if (over.kind === 'bin') return;
+      if (countBlocks(prog) >= limit) { setWiggle((w) => w + 1); play('hmm'); return; }
+      block = newBlock(payload.tpl);
+    }
+    let {strip, inside, index} = over;
+    if (block.type === 'repeat' && inside !== null) { index = inside + 1; inside = null; }
+    const list = listAt(prog, strip, inside); if (!list) return;
+    list.splice(Math.min(index, list.length), 0, block);
+    setActiveStrip(strip); commit(prog); play('snap');
+  }
+
+  // ---------- hint hand ----------
+  function showHint() {
+    if (running || tapLesson) { if (tapLesson || !flagLesson) setHint({tapOnly: true, k: Date.now()}); return; }
+    const h = nextHint(lesson, program);
+    setGoalBig(false); say('hint');
+    if (!h) { setHint(flagLesson ? {play: true, k: Date.now()} : {tapOnly: true, k: Date.now()}); return; }
+    setHint({...h, k: Date.now()});
+  }
+  const hintGeom = useHintGeometry(root, hint, program, palette);
+
+  useEffect(() => { if (!hint) return undefined; const t = setTimeout(() => setHint(null), 5200); return () => clearTimeout(t); }, [hint]);
+
+  const strips = lesson.strips;
+  const actorOf = (id) => lesson.scene.actors.find((a) => a.id === id);
+  const running1 = view.active;
+
+  return <div ref={root} className={`kg-player kg-mode-${mode} ${tapLesson ? 'kg-taplesson' : ''}`} data-kg-lesson={lesson.id} data-kg-running={running ? '1' : '0'} data-kg-result={result ? (result.pass ? 'pass' : 'try') : ''}>
+    <div className="kg-topbar">
+      {classBar || <>
+        <button className="kg-round kg-map-btn" aria-label="Map" {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.home}}/></button>
+        {avatar && <span className="kg-mini-avatar" style={{background: AVATAR_COLORS[avatar.color]}}><img alt="" src={artURL(AVATARS[avatar.animal])}/></span>}
+        <span className="kg-lesson-dots" aria-hidden="true">{free ? <span className="kg-free-badge" dangerouslySetInnerHTML={{__html: ICONS.paint}}/> : null}</span>
+        <span className="kg-grow"/>
+        {free && <button className="kg-round" aria-label="Back to the lesson" {...press(onBackToLesson)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>}
+        {!free && <button className={`kg-round kg-hint-btn ${tries >= 1 && !result?.pass ? 'kg-glow' : ''}`} aria-label="Hint" {...press(showHint)}><span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M32 6a18 18 0 0 0-10 33v7h20v-7A18 18 0 0 0 32 6Z" fill="#ffd43b"/><path d="M24 54h16M27 60h10"/></svg>'}}/></button>}
+      </>}
+    </div>
+    <div className="kg-main">
+      <div className="kg-stage-wrap">
+        {!free && <GoalFilm lesson={lesson} big={goalBig} playing={goalPlaying} card={lesson.scene.card}
+          onClose={() => { setGoalBig(false); unlockAudio(); if (!firstHint.current) { firstHint.current = true; setTimeout(showHint, 350); } }} onReplay={(on) => { setGoalPlaying(on); if (on) setGoalBig(true); }}/>}
+        <Stage lesson={lesson} view={view} onTapActor={tapActor} onTapCell={tapCell} tappable={running ? [] : tapActors} className="kg-stage-main"/>
+      </div>
+      <div className={`kg-controls ${palette.length > 8 ? 'kg-wide' : ''}`}>
+        {(!tapLesson && flagLesson) ? <button className={`kg-play ${running ? 'kg-stop' : ''}`} aria-label={running ? 'Stop' : 'Play'} {...press(pressPlay)} data-kg-play>
+          <span dangerouslySetInnerHTML={{__html: running ? '<svg viewBox="0 0 64 64"><rect x="18" y="18" width="28" height="28" rx="5" fill="#fff"/></svg>' : '<svg viewBox="0 0 64 64"><path d="M22 14l30 18-30 18Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>'}}/>
+        </button> : null}
+        <button className="kg-round kg-reset" aria-label="Start again" {...press(() => { unlockAudio(); reset(); })} data-kg-reset>
+          <span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30a17 17 0 1 0 6-14"/><path d="M14 8v12h12"/></svg>'}}/>
+        </button>
+        {!tapLesson && <div key={'pal' + wiggle} className={`kg-palette ${wiggle ? 'kg-wig' : ''}`} aria-label="Picture blocks">
+          {palette.map((tpl) => <div key={tplKey(tpl)} className="kg-block kg-pal" role="button" aria-label={`block ${blockLabel(tpl)}`} data-kg-pal={tplKey(tpl)}
+            onPointerDown={(e) => onPress(e, {source: 'palette', tpl})}>
+            <BlockFace block={{...tpl, value: tpl.value || (tpl.type === 'repeat' ? 2 : 1)}} numbers={numbers}/>
+          </div>)}
+        </div>}
+      </div>
+      {!tapLesson && <div className="kg-strips">
+        {program.scripts.map((script, si) => {
+          const strip = strips[si], who = actorOf(strip.actor);
+          return <div key={si} className={`kg-strip ${activeStrip === si ? 'kg-strip-active' : ''} ${drag?.over?.strip === si && drag.over.inside == null ? 'kg-strip-over' : ''}`} data-kg-strip={si} onPointerDown={() => setActiveStrip(si)}>
+            <div className="kg-start" data-kg-start={si} style={{'--bc': strip.trigger === 'message' ? '#f08c00' : CAT.event}}>
+              <span className="kg-ico" dangerouslySetInnerHTML={{__html: triggerIcon(strip.trigger, strip.message)}}/>
+              {who && <img className="kg-start-who" alt="" src={artURL(actorArt(who.art))}/>}
+            </div>
+            <div className="kg-strip-body">
+              {script.blocks.map((b, bi) => {
+                const at = `${si}:${bi}`, isSrc = drag?.payload.source === 'strip' && drag.payload.from.strip === si && drag.payload.from.index === bi && drag.payload.from.inside == null;
+                if (b.type === 'repeat') return <div key={b.id} className={`kg-loop ${running1 === at ? 'kg-running' : ''} ${drag?.over?.inside === bi && drag.over.strip === si ? 'kg-loop-over' : ''}`} data-kg-blk={at} data-kg-loop={at} {...(isSrc ? {'data-kg-dragsrc': ''} : {})}
+                  onPointerDown={(e) => { e.stopPropagation(); setActiveStrip(si); onPress(e, {source: 'strip', tpl: b, from: {strip: si, index: bi, inside: null}}); }}>
+                  <div className="kg-loop-head kg-block"><BlockFace block={b} numbers onNumber={() => changeNumber(si, bi, null)} numAttr={at}/>
+                    {view.loopTurn?.at === at && <span className="kg-loop-turn">{view.loopTurn.k}</span>}</div>
+                  <div className="kg-loop-body">
+                    {(b.children || []).map((c, ci) => {
+                      const cat = `${si}:${bi}:${ci}`, csrc = drag?.payload.source === 'strip' && drag.payload.from.strip === si && drag.payload.from.inside === bi && drag.payload.from.index === ci;
+                      return <div key={c.id} className={`kg-block ${running1 === cat ? 'kg-running' : ''}`} data-kg-blk={cat} role="button" aria-label={`code ${blockLabel(c)}`} {...(csrc ? {'data-kg-dragsrc': ''} : {})}
+                        onPointerDown={(e) => { e.stopPropagation(); onPress(e, {source: 'strip', tpl: c, from: {strip: si, index: ci, inside: bi}}); }}>
+                        <BlockFace block={c} numbers={numbers} onNumber={numbers && KG_BLOCKS[c.type].num ? () => changeNumber(si, ci, bi) : undefined} numAttr={cat}/>
+                      </div>;
+                    })}
+                    <div className="kg-slot kg-slot-in" aria-hidden="true"/>
+                  </div>
+                </div>;
+                return <div key={b.id} className={`kg-block ${running1 === at ? 'kg-running' : ''}`} data-kg-blk={at} role="button" aria-label={`code ${blockLabel(b)}`} {...(isSrc ? {'data-kg-dragsrc': ''} : {})}
+                  onPointerDown={(e) => { e.stopPropagation(); setActiveStrip(si); onPress(e, {source: 'strip', tpl: b, from: {strip: si, index: bi, inside: null}}); }}>
+                  <BlockFace block={b} numbers={numbers} onNumber={numbers && KG_BLOCKS[b.type].num ? () => changeNumber(si, bi, null) : undefined} numAttr={at}/>
+                </div>;
+              })}
+              <div className="kg-slot" data-kg-slot={si} aria-hidden="true"/>
+            </div>
+          </div>;
+        })}
+        <div className={`kg-bin ${drag?.payload.source === 'strip' ? 'kg-bin-show' : ''} ${drag?.over?.kind === 'bin' ? 'kg-bin-over' : ''}`} data-kg-bin aria-label="Bin">
+          <span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18h40M26 18v-6h12v6M16 18l3 36q0 4 4 4h18q4 0 4-4l3-36"/><path d="M27 28v20M37 28v20"/></svg>'}}/>
+        </div>
+      </div>}
+    </div>
+    {drag && <div className="kg-ghost" style={{left: drag.x, top: drag.y, width: drag.w, height: drag.h}}><div className="kg-block"><BlockFace block={drag.payload.tpl} numbers={numbers}/></div></div>}
+    {hint && hintGeom && <HintHand geom={hintGeom} hint={hint} numbers={numbers}/>}
+    {reward && <div className="kg-reward" role="dialog" aria-label="Well done" data-kg-stars={reward.stars}>
+      <Confetti/>
+      <div className="kg-reward-card">
+        <div className="kg-reward-stars">{[1, 2, 3].map((i) => <span key={i} className={`kg-star ${i <= reward.stars ? 'kg-star-on' : ''}`} style={{'--d': `${i * .25}s`}} dangerouslySetInnerHTML={{__html: ICONS.star}}/>)}</div>
+        <img className="kg-reward-hero" alt="" src={artURL(zuniPose('cheer'))}/>
+        <div className="kg-reward-actions">
+          <button className="kg-round" aria-label="Play again" {...press(() => { setReward(null); reset(); })}><span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30a17 17 0 1 0 6-14"/><path d="M14 8v12h12"/></svg>'}}/></button>
+          {onFree && !tapLesson && <button className="kg-round kg-free" aria-label="Free play" {...press(() => onFree(program))}><span dangerouslySetInnerHTML={{__html: ICONS.paint}}/></button>}
+          {onExit && mode !== 'class' && <button className="kg-round" aria-label="Map" {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.home}}/></button>}
+          {onNext && <button className="kg-round kg-next" aria-label="Next lesson" {...press(onNext)}><span dangerouslySetInnerHTML={{__html: ICONS.right}}/></button>}
+        </div>
+      </div>
+    </div>}
+  </div>;
+}
+
+/** Where the hint hand starts and ends (palette block → place in the line, block → bin, or a tap on a number). */
+function useHintGeometry(root, hint, program, palette) {
+  const [geom, setGeom] = useState(null);
+  useEffect(() => {
+    if (!hint) { setGeom(null); return undefined; }
+    const frame = requestAnimationFrame(() => {
+      const box = root.current; if (!box) return;
+      const rect = (sel) => box.querySelector(sel)?.getBoundingClientRect() || null;
+      const center = (r) => r && {x: r.left + r.width / 2, y: r.top + r.height / 2};
+      if (hint.tapOnly) {
+        const a = box.querySelector('[data-kg-stage="main"] .kg-tappable') || box.querySelector('[data-kg-stage="main"] .kg-balloon:not(.kg-popped)');
+        const r = a?.getBoundingClientRect(); if (r) setGeom({kind: 'tap', to: center(r)}); return;
+      }
+      if (hint.play) { const r = rect('[data-kg-play]'); if (r) setGeom({kind: 'tap', to: center(r)}); return; }
+      const path = hint.inside === null ? `${hint.strip}:${hint.index}` : `${hint.strip}:${hint.inside}:${hint.index}`;
+      if (hint.action === 'number') { const r = rect(`[data-kg-num="${path}"]`) || rect(`[data-kg-blk="${path}"]`); if (r) setGeom({kind: 'number', to: center(r), value: hint.block.value}); return; }
+      if (hint.action === 'remove') {
+        const from = rect(`[data-kg-blk="${path}"]`), bin = rect('[data-kg-bin]');
+        if (from && bin) setGeom({kind: 'drag', from: center(from), to: center(bin), block: hint.block, bin: true}); return;
+      }
+      const from = rect(`[data-kg-pal="${tplKey(hint.block)}"]`);
+      const container = hint.inside === null ? box.querySelector(`[data-kg-strip="${hint.strip}"] > .kg-strip-body`) : box.querySelector(`[data-kg-loop="${hint.strip}:${hint.inside}"] > .kg-loop-body`);
+      const kids = container ? [...container.querySelectorAll(':scope > [data-kg-blk]')] : [];
+      let to;
+      if (kids[hint.index]) { const r = kids[hint.index].getBoundingClientRect(); to = {x: r.left + 6, y: r.top + r.height / 2}; }
+      else { const slot = container?.querySelector(':scope > .kg-slot'); const r = slot?.getBoundingClientRect(); to = r && center(r); }
+      if (from && to) setGeom({kind: 'drag', from: center(from), to, block: hint.block});
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hint, program, palette]);
+  return geom;
+}
+
+const HAND = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M24 60q-10-8-12-20l-3-10q-1-5 3-6t6 4l4 8V12q0-5 4-5t4 5v18-6q0-4 4-4t4 4v8-4q0-4 4-4t4 4v6-2q0-4 4-4t4 4v14q0 14-8 24Z" fill="#ffe0bd" stroke="#3d2c4e" stroke-width="3" stroke-linejoin="round"/></svg>';
+function HintHand({geom, hint, numbers}) {
+  const el = useRef(null);
+  useEffect(() => {
+    const node = el.current; if (!node || !node.animate) return undefined;
+    let anim;
+    if (geom.kind === 'drag') {
+      anim = node.animate([
+        {transform: `translate(${geom.from.x}px, ${geom.from.y}px) scale(1)`, opacity: 0, offset: 0},
+        {transform: `translate(${geom.from.x}px, ${geom.from.y}px) scale(.9)`, opacity: 1, offset: .15},
+        {transform: `translate(${geom.to.x}px, ${geom.to.y}px) scale(.9)`, opacity: 1, offset: .65},
+        {transform: `translate(${geom.to.x}px, ${geom.to.y}px) scale(1)`, opacity: 0, offset: 1},
+      ], {duration: 2200, iterations: 2, easing: 'ease-in-out'});
+    } else {
+      anim = node.animate([
+        {transform: `translate(${geom.to.x}px, ${geom.to.y}px) scale(1)`, opacity: 0},
+        {transform: `translate(${geom.to.x}px, ${geom.to.y}px) scale(.8)`, opacity: 1, offset: .4},
+        {transform: `translate(${geom.to.x}px, ${geom.to.y}px) scale(1)`, opacity: 1, offset: .7},
+        {transform: `translate(${geom.to.x}px, ${geom.to.y}px) scale(1)`, opacity: 0},
+      ], {duration: 1100, iterations: 4});
+    }
+    return () => anim?.cancel();
+  }, [geom]);
+  return <div className="kg-hint-layer" aria-hidden="true" data-kg-hint={hint.action || (hint.play ? 'play' : 'tap')}>
+    <div ref={el} className="kg-hand">
+      {geom.kind === 'drag' && !geom.bin && <div className="kg-block kg-hand-block"><BlockFace block={{...geom.block, value: geom.block.value || 1}} numbers={numbers}/></div>}
+      {geom.kind === 'number' && <span className="kg-hand-num">{Array.from({length: geom.value}, (_, i) => <i key={i}/>)}</span>}
+      <span className="kg-hand-img" dangerouslySetInnerHTML={{__html: HAND}}/>
+    </div>
+  </div>;
+}

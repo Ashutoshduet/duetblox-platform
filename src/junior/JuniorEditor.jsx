@@ -3,7 +3,7 @@ import {scratchEntryURL} from '../scratch-entry.js';
 import {supportsJuniorCompletion} from '../scratch-protocol.js';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock3, Download, Flag, Image, MessageCircle,
-  Play, Plus, Repeat2, RotateCcw, RotateCw, Square, Trash2, Upload, Volume2, X, ArrowUp, ArrowDown, Home, Eye, EyeOff, Maximize, Minimize, Gauge, Send, Hand, Infinity, Paintbrush, Pen, Mic, BrainCircuit, Cpu, Layers, Undo2, Redo2, Copy, GitBranch, Search, Keyboard, CornerUpLeft, Grid3X3, Expand, SlidersHorizontal, FolderOpen, Save, HelpCircle, ChevronDown} from 'lucide-react';
+  Play, Plus, Repeat2, RotateCcw, RotateCw, Square, Star, Trash2, Upload, Volume2, X, ArrowUp, ArrowDown, Home, Eye, EyeOff, Maximize, Minimize, Gauge, Send, Hand, Infinity, Paintbrush, Pen, Mic, BrainCircuit, Cpu, Layers, Undo2, Redo2, Copy, GitBranch, Search, Keyboard, CornerUpLeft, Grid3X3, Expand, SlidersHorizontal, FolderOpen, Save, HelpCircle, ChevronDown} from 'lucide-react';
 import {artDataURL, BACKDROP_ART, SPRITE_ART, getBuiltinCostumes, juniorCostumeChoices} from './assets.js';
 import {BLOCK_TYPES, compileJuniorProject, makeJuniorBlock, makeJuniorProject, makeJuniorScene,
   makeJuniorSprite, makeJuniorScript, MESSAGE_COLORS, TRIGGERS, parseJuniorProject, removeJuniorBlock, serializeJuniorProject, updateBlockList,
@@ -86,7 +86,7 @@ function BlockCard({block, index, total, project, sprite, onChange, onDelete, on
   </div>;
 }
 
-export default function JuniorEditor({project, onProjectChange, onStatus, onExit, onNavigate, onSaveWorkspace, onOpenWorkspace, workspaceBusy=false, inputStatus, onStopInput}) {
+export default function JuniorEditor({project, onProjectChange, onStatus, onExit, onNavigate, onSaveWorkspace, onOpenWorkspace, workspaceBusy=false, inputStatus, onStopInput, onOpenKG}) {
   const [internal, setInternal] = useState(makeJuniorProject);
   const current = project || internal;
   const scene = current.scenes.find(item => item.id === current.selectedSceneId) || current.scenes[0];
@@ -452,7 +452,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
       <div className="junior-brand"><img src={appPath('favicon.svg')} alt=""/><strong>DUET<span>Blox</span></strong><span className="junior-mode-badge">Junior</span></div>
       {onNavigate&&<details className="junior-explore"><summary>Explore <ChevronDown size={14}/></summary><div>{[['blocks','Blocks'],['ml','ML Studio'],['boards','Boards & robots'],['learn','Learn step by step'],['offline','Offline']].map(([id,label])=><button key={id} onClick={()=>onNavigate(id)}>{label}</button>)}{onOpenWorkspace&&<button disabled={workspaceBusy} onClick={onOpenWorkspace}>Open project</button>}</div></details>}
       <div className="junior-project-heading"><input aria-label="Junior project title" value={current.title} maxLength={80} onChange={event=>change({...current,title:event.target.value})}/></div>
-      <div className="junior-file-actions"><button aria-label="Open story" title="Open story" onClick={()=>input.current?.click()}><FolderOpen size={18}/><span>Open story</span></button><button aria-label="Save story" title="Save story" onClick={download}><Save size={18}/><span>Save story</span></button>{onSaveWorkspace&&<button disabled={workspaceBusy} onClick={onSaveWorkspace} aria-label="Save project" title="Save the complete DUETBlox project"><Download size={18}/></button>}</div>
+      <div className="junior-file-actions">{onOpenKG&&<button aria-label="KG picture course" title="KG picture course: 43 lessons for Nursery, LKG and UKG" onClick={onOpenKG} data-junior-kg><Star size={18}/><span>KG course</span></button>}<button aria-label="Open story" title="Open story" onClick={()=>input.current?.click()}><FolderOpen size={18}/><span>Open story</span></button><button aria-label="Save story" title="Save story" onClick={download}><Save size={18}/><span>Save story</span></button>{onSaveWorkspace&&<button disabled={workspaceBusy} onClick={onSaveWorkspace} aria-label="Save project" title="Save the complete DUETBlox project"><Download size={18}/></button>}</div>
       {inputStatus&&<button className="junior-input-stop" onClick={onStopInput} title="Stop camera and microphone"><Square size={14}/>{inputStatus}</button>}
       <button className="junior-help-button" aria-label="Junior help" aria-pressed={showHelp} onClick={()=>setShowHelp(!showHelp)}><HelpCircle size={23}/></button>
       <input ref={input} type="file" accept=".json,.junior.json" hidden onChange={importFile}/>
