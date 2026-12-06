@@ -525,6 +525,20 @@ async function passGate(page) {
       const tapHand = await page.waitForSelector('[data-kg-hint="tap"]', {timeout: 4000}).catch(() => null);
       ok('r8 u7-4 Play first: no "try again" either; the hand shows the next character to tap', await page.locator('[data-kg-result="try"]').count() === 0 && Boolean(tapHand));
       await toMap(page);
+      // u7-4 part-right story: think again, then Play + a tap – the tap continues after Play (Zuni is not sent back)
+      await openStone(page, 'u7-4');
+      await solve(page, byId('u7-4'), {run: false, blocks: byId('u7-4').check.partial});
+      await tap(page, '[data-kg-play]'); await page.waitForSelector('[data-kg-running="0"]', {timeout: 30000}); await sleep(200);
+      await tap(page, actor('parrot')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(200);
+      await tap(page, actor('cow')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(300);
+      const thought = await page.locator('[data-kg-result="try"]').count() === 1;
+      await tap(page, '[data-kg-play]'); await page.waitForSelector('[data-kg-running="0"]', {timeout: 30000}); await sleep(200);
+      const heroAt = () => page.locator(actor('hero')).evaluate((e) => e.style.transform);
+      const afterPlay = await heroAt();
+      await tap(page, actor('parrot')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(200);
+      const afterTap = await heroAt();
+      ok('r8b u7-4 after "think again": Play, then tap the parrot – Zuni stays where Play took her', thought && afterPlay === afterTap && !/translate\(0px/.test(afterTap), JSON.stringify([thought, afterPlay, afterTap]));
+      await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
 
       // u3-1: a block dragged into a loop further along the same line lands in THAT loop
       await openStone(page, 'u3-1');

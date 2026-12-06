@@ -139,6 +139,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   // ---------- running ----------
   async function runEvents(newEvents, {fromStart}) {
     const my = ++token.current;
+    if (fromStart) tryDone.current = false; // a run from the beginning (Play) is the new try
     const all = fromStart ? newEvents : [...events.current, ...newEvents];
     let prog;
     try { prog = normalizeProgram(lesson, program); } catch { return; }
@@ -209,8 +210,10 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   const tapCell = (x, y) => {
     if (!tapLesson || running || reward || dragRef.current) return;
     unlockAudio(); setGoalBig(false); setGoalPlaying(false); clearHintTimer();
-    if (!viewRef.current.taps.some((t) => !t.popped && t.x === x && t.y === y)) return;
-    runEvents([`tapcell:${x},${y}`], {fromStart: false});
+    const fresh = tryDone.current;
+    if (!fresh && !viewRef.current.taps.some((t) => !t.popped && t.x === x && t.y === y)) return;
+    tryDone.current = false;
+    runEvents([`tapcell:${x},${y}`], {fromStart: fresh});
   };
 
   // the stage is drawn again only when what it shows changes (not on every press elsewhere)
@@ -232,7 +235,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     commit(prog); play('snap');
   }
   function changeNumber(strip, index, inside) {
-    if (running) return;
+    if (running || reward || dragRef.current) return;
     const prog = clone(program), list = listAt(prog, strip, inside), b = list?.[index]; if (!b) return;
     const min = b.type === 'repeat' ? 2 : 1;
     b.value = blockValue(b) >= 5 ? min : blockValue(b) + 1;
@@ -324,7 +327,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     clearHintTimer();
     // the next character still to tap (lessons with tap strips), so the hand points at the right one
     const nextTap = needed.find((e) => e.startsWith('tap:') && !seen.current.has(e))?.slice(4);
-    if (running) { if (tapLesson || !flagLesson) setHint({tapOnly: true, actor: nextTap, k: Date.now()}); return; }
+    if (running) { if (tapLesson || !flagLesson) { setGoalBig(false); setHint({tapOnly: true, actor: nextTap, k: Date.now()}); } return; }
     setGoalBig(false); say('hint');
     if (tapLesson) { setHint({tapOnly: true, k: Date.now()}); return; }
     const h = nextHint(lesson, program);
