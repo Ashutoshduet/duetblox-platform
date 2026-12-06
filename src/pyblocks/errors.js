@@ -15,7 +15,7 @@ export function describeError(text) {
   for (let i = 0; i < lines.length; i++) {
     if (!/File "my_drawing\.py"/.test(lines[i])) continue;
     shown.push(lines[i].trim());
-    if (lines[i + 1] && /^\s{4}\S/.test(lines[i + 1])) shown.push(lines[i + 1].trim());
+    if (lines[i + 1] && /^\s{4,}\S/.test(lines[i + 1])) shown.push(lines[i + 1].trim());
   }
   return {line, kind, message: last.replace(/^turtle\./, '').slice(0, 600), detail: shown.join('\n').slice(0, 2000)};
 }

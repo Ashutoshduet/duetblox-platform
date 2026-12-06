@@ -85,6 +85,10 @@ export class TurtleMachine {
         return {kind: 'draw', line, turtle: t, item};
       }
       case 'CL': {
+        // Other turtles with an open begin_fill() keep their place: their start
+        // index moves back by the number of this turtle's items removed before it.
+        const removedBefore = start => this.items.slice(0, start).filter(item => item.t === id).length;
+        for (const other of this.turtles.values()) if (other !== t && other.filling) other.filling.start -= removedBefore(other.filling.start);
         this.items = this.items.filter(item => item.t !== id);
         if (t.filling) t.filling.start = this.items.length;
         return {kind: 'clear', line, turtle: t};

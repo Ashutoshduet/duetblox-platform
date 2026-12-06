@@ -2,7 +2,9 @@ import React, {useEffect, useMemo, useRef} from 'react';
 
 const KEYWORDS = new Set(['and', 'as', 'break', 'continue', 'def', 'elif', 'else', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'not', 'or', 'pass', 'return', 'while', 'with', 'try', 'except', 'finally', 'class', 'True', 'False', 'None']);
 const BUILTINS = new Set(['print', 'input', 'range', 'int', 'float', 'str', 'len', 'abs', 'round', 'min', 'max', 'sum', 'list', 'enumerate']);
-const TOKEN = /(#.*$)|('(?:\\.|[^'\\])*'?|"(?:\\.|[^"\\])*"?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d'"#]+)/g;
+// Every character must land in some group (the last one catches anything left), so
+// nothing typed can disappear from the coloured layer: 1e5, 0x10, 1_000, 10forward.
+const TOKEN = /(#.*$)|('(?:\\.|[^'\\])*'?|"(?:\\.|[^"\\])*"?)|(\b0[xXoObB][\da-fA-F_]+|\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?[jJ]?)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d'"#]+)|([\s\S])/g;
 
 // Tiny Python highlighter: enough colour for children to see the structure.
 export function highlight(line) {
@@ -69,7 +71,11 @@ export default function CodeView({code, editable = false, onChange, onRun, runni
     <div className="pyb-code-inner">
       <div className="pyb-gutter" aria-hidden="true">{lines.map((_, index) => <div key={index} className={index + 1 === runningLine ? 'is-running' : index + 1 === errorLine ? 'is-error' : undefined}>{index + 1}</div>)}</div>
       <div className="pyb-code-area">
-        <pre className="pyb-code-pre" aria-hidden={editable ? 'true' : undefined} translate="no">{rendered.map((parts, index) => <div key={index} data-line={index + 1} className={`pyb-line ${index + 1 === runningLine ? 'is-running' : ''} ${index + 1 === errorLine ? 'is-error' : ''}`} onClick={onLineClick && !editable ? () => onLineClick(index + 1) : undefined}>{parts.length ? parts : ' '}</div>)}</pre>
+        <pre className="pyb-code-pre" aria-hidden={editable ? 'true' : undefined} translate="no">{rendered.map((parts, index) => <div key={index} data-line={index + 1} className={`pyb-line ${index + 1 === runningLine ? 'is-running' : ''} ${index + 1 === errorLine ? 'is-error' : ''}`} {...(onLineClick && !editable ? {
+          // Lines that point to a block work from the keyboard too (Enter or Space).
+          role: 'button', tabIndex: 0, onClick: () => onLineClick(index + 1),
+          onKeyDown: event => {if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); onLineClick(index + 1);}}
+        } : {})}>{parts.length ? parts : ' '}</div>)}</pre>
         {editable && <textarea ref={input} className="pyb-code-input" value={code} onChange={event => onChange(event.target.value)} onKeyDown={keyDown} spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" wrap="off" aria-label={label} aria-describedby={helpId} translate="no"/>}
       </div>
     </div>

@@ -109,7 +109,7 @@ export function comparePictures(userItems, targetItems, options = {}) {
   const tolerance = options.tolerance ?? 2, threshold = options.threshold ?? 0.9;
   const target = rasterize(targetItems), user = rasterize(userItems);
   const targetInfo = inkInfo(target), userInfo = inkInfo(user);
-  if (!targetInfo.count) return {pass: userInfo.count > 0, precision: 1, recall: 1, colour: 1, missing: [], extra: []};
+  if (!targetInfo.count) return {pass: userInfo.count > 0, precision: 1, recall: 1, colour: 1, missing: [], extra: [], noTargetInk: true};
   if (!userInfo.count) return {pass: false, precision: 0, recall: 0, colour: 0, empty: true, missing: sample(target, () => true), extra: []};
   // Candidates: the drawing where it is (preferred when it fits as well, so the
   // red/orange marks line up with the faint target), then moved so its centre
@@ -211,19 +211,40 @@ const IDEAS = {
 export function usesIdea(code, idea) {
   if (!idea) return true;
   const source = stripComments(code);
-  if (idea === 'nested') {
-    // A loop inside another loop (or inside a function called in a loop).
-    const lines = source.split('\n'), loops = [];
-    for (const line of lines) {
-      if (!/^\s*(for|while)\b/.test(line)) continue;
-      const indent = line.length - line.trimStart().length;
-      if (loops.some(outer => outer < indent)) return true;
-      loops.push(indent);
-    }
-    return false;
-  }
+  if (idea === 'nested') return hasNestedLoop(source);
   if (idea === 'function') return IDEAS.function.test(source) && (source.match(/\b(\w+)\s*\(/g) || []).length > 1 && functionCalled(source);
   return IDEAS[idea] ? IDEAS[idea].test(source) : true;
+}
+// A loop inside another loop, or a call (inside a loop) to a function that has a
+// loop of its own.  Blocks are tracked by indentation, so a loop that has ended
+// (the code went back to its indent) no longer counts as "outer".
+export function hasNestedLoop(source) {
+  const lines = String(source).split('\n').filter(line => line.trim());
+  const indentOf = line => line.length - line.trimStart().length;
+  const loopFunctions = new Set();
+  let open = [];
+  for (const line of lines) {
+    const indent = indentOf(line);
+    open = open.filter(block => block.indent < indent);
+    const def = line.match(/^\s*def\s+(\w+)\s*\(/);
+    if (def) {open.push({indent, kind: 'def', name: def[1]}); continue;}
+    if (/^\s*(for|while)\b/.test(line)) {
+      for (const block of open) if (block.kind === 'def') loopFunctions.add(block.name);
+      open.push({indent, kind: 'loop'});
+    }
+  }
+  open = [];
+  for (const line of lines) {
+    const indent = indentOf(line);
+    open = open.filter(block => block.indent < indent);
+    const inLoop = open.some(block => block.kind === 'loop');
+    if (/^\s*def\s/.test(line)) {open.push({indent, kind: 'def'}); continue;}
+    const isLoop = /^\s*(for|while)\b/.test(line);
+    if (isLoop && inLoop) return true;
+    if (inLoop && [...loopFunctions].some(name => new RegExp(`\\b${name}\\s*\\(`).test(line))) return true;
+    if (isLoop) open.push({indent, kind: 'loop'});
+  }
+  return false;
 }
 function functionCalled(source) {
   const names = [...source.matchAll(/^\s*def\s+(\w+)\s*\(/gm)].map(match => match[1]);
@@ -295,7 +316,8 @@ export function evaluate({activity, events, targetEvents, code, size, solutionSi
     if (wantText) {
       const gotText = machine.items.filter(item => item.k === 'text').map(item => item.text.trim().toLowerCase()).sort().join('|');
       picture.textOk = gotText === wantText;
-      picture.pass = picture.pass && picture.textOk;
+      // A target that only writes text has no lines to match: the text decides.
+      picture.pass = (picture.noTargetInk ? true : picture.pass) && picture.textOk;
     }
   }
   const idea = usesIdea(code, activity.idea);

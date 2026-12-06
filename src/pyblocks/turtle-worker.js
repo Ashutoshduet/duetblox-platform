@@ -1,6 +1,7 @@
 import {appPath} from '../app-paths.js';
 import turtleSource from './turtle.py?raw';
 import {describeError, PROGRAM_NAME} from './errors.js';
+import {lockNetwork} from './network-lock.js';
 
 // Python Blocks worker.  It loads only the pinned local Pyodide runtime that the
 // Python workspace already ships, installs DUETBlox's turtle module, and runs the
@@ -25,10 +26,7 @@ async function load() {
     runtime.runPython('import sys\nsys.path.insert(0, "/duetblox")\nsys.dont_write_bytecode = True');
     // No network after the runtime is ready: user programs cannot fetch or open sockets.
     const blocked = () => {throw new Error('Network access is disabled in Python Blocks.');};
-    self.fetch = async () => blocked();
-    for (const name of ['XMLHttpRequest', 'WebSocket', 'EventSource', 'Worker', 'SharedWorker', 'importScripts']) {
-      try {Object.defineProperty(self, name, {value: blocked, writable: false, configurable: false});} catch { /* already locked */ }
-    }
+    lockNetwork(blocked);
     pyodide = runtime;
     return runtime;
   })();

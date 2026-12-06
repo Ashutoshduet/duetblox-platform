@@ -46,7 +46,11 @@ export default function PyBlocksStudio({active = true, onStatus}) {
   const L = (key, values) => t(locale, key, values);
   const ids = {help: useId(), editorHelp: useId(), input: useId(), speed: useId()};
 
-  const [mode, setMode] = useState(saved.mode === 'text' ? 'text' : 'blocks');
+  const [mode, setModeState] = useState(saved.mode === 'text' ? 'text' : 'blocks');
+  // The mode is also kept in a ref, set at once, because Blockly reports a load
+  // synchronously — before React has re-rendered with the new mode.
+  const modeRef = useRef(mode);
+  const setMode = next => {modeRef.current = next; setModeState(next);};
   const [blockCode, setBlockCode] = useState({code: '', lineBlocks: [null], blocks: 0});
   const [textCode, setTextCode] = useState(saved.text || '');
   const [answers, setAnswers] = useState(saved.input ?? activity.input ?? '');
@@ -61,6 +65,22 @@ export default function PyBlocksStudio({active = true, onStatus}) {
   const [target, setTarget] = useState(null);
   const [tab, setTab] = useState('blocks');
   const [drawer, setDrawer] = useState(false);
+  const drawerRef = useRef(null), activitiesButton = useRef(null), drawerWasOpen = useRef(false);
+  // When the activity list closes, focus goes back to the button that opened it.
+  useEffect(() => {
+    if (drawer) {drawerWasOpen.current = true; return;}
+    if (drawerWasOpen.current) {drawerWasOpen.current = false; activitiesButton.current?.focus();}
+  }, [drawer]);
+  // Escape closes the list; Tab and Shift+Tab stay inside it while it is open.
+  const drawerKeys = event => {
+    if (event.key === 'Escape') {event.preventDefault(); setDrawer(false); return;}
+    if (event.key !== 'Tab' || !drawerRef.current) return;
+    const items = [...drawerRef.current.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')];
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {event.preventDefault(); last.focus();}
+    else if (!event.shiftKey && document.activeElement === last) {event.preventDefault(); first.focus();}
+  };
   const [helpOpen, setHelpOpen] = useState(() => !(saved.stars > 0));
   const [replaced, setReplaced] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -102,18 +122,32 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     if (!activity.solution) {setTarget(null); return;}
     const cached = targets.current.get(activity.id);
     if (cached) {setTarget(cached); return;}
-    let made;
-    try {
-      const solution = headlessCode(activity.solution);
-      made = {id: activity.id, code: solution.code, blocks: solution.blocks, lines: codeLines(solution.code), events: null};
-    } catch {setTarget(null); return;}
+    const made = targetShape(activity);
     setTarget(made);
-    runner.current?.run(made.code, {seed: TARGET_SEED, input: activity.input || ''}).then(response => {
-      const ready = {...made, events: response.events};
-      targets.current.set(activity.id, ready);
-      if (activityRef.current === activity.id) setTarget(ready);
-    }).catch(() => {});
+    if (!made) return;
+    targetFor(activity).then(ready => {if (ready && activityRef.current === activity.id) setTarget(ready);}).catch(() => {});
   }, [activity.id]);
+
+  // The target picture is the activity's own solution, run once and kept.  If that
+  // run was stopped (Stop pressed while it was still going), it is made again on
+  // the next check instead of leaving the activity without marking.
+  function targetShape(act) {
+    try {
+      const solution = headlessCode(act.solution);
+      return {id: act.id, code: solution.code, blocks: solution.blocks, lines: codeLines(solution.code), events: null};
+    } catch {return null;}
+  }
+  function targetFor(act) {
+    const cached = targets.current.get(act.id);
+    if (cached?.events) return Promise.resolve(cached);
+    const made = targetShape(act);
+    if (!made || !runner.current) return Promise.resolve(null);
+    return runner.current.run(made.code, {seed: TARGET_SEED, input: act.input || ''}).then(response => {
+      const ready = {...made, events: response.events};
+      targets.current.set(act.id, ready);
+      return ready;
+    });
+  }
 
   // Work is saved shortly after each change; switching activity saves at once.
   const flushSave = () => {
@@ -123,7 +157,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     if (pending) store.saveWork(pending.id, pending.work);
   };
   const saveSoon = work => {
-    const id = activity.id;
+    const id = activityRef.current;
     if (pendingSave.current && pendingSave.current.id !== id) flushSave();
     pendingSave.current = {id, work: {...(pendingSave.current?.work || {}), ...work}};
     clearTimeout(saveTimer.current);
@@ -131,9 +165,10 @@ export default function PyBlocksStudio({active = true, onStatus}) {
   };
   const onBlocksChange = useCallback(next => {
     setBlockCode({code: next.code, lineBlocks: next.lineBlocks, blocks: next.blocks});
-    if (mode === 'blocks') saveSoon({workspace: next.state, mode: 'blocks'});
+    if (next.programmatic) return; // a load by the page is not new work
+    if (modeRef.current === 'blocks') saveSoon({workspace: next.state, mode: 'blocks'});
     setProblem(null);
-  }, [mode, activity.id]);
+  }, []);
 
   function stopAll() {
     runner.current?.stop();
@@ -148,7 +183,12 @@ export default function PyBlocksStudio({active = true, onStatus}) {
 
   const run = async () => {
     if (busy || !runner.current) return;
-    const runCode = code, lineBlocks = mode === 'blocks' ? blockCode.lineBlocks : null, id = activity.id;
+    const blockMode = modeRef.current === 'blocks';
+    const fresh = blockMode ? blocks.current?.flush?.() : null;
+    const runCode = blockMode ? (fresh?.code ?? blockCode.code) : textCode;
+    const lineBlocks = blockMode ? (fresh?.lineBlocks ?? blockCode.lineBlocks) : null;
+    const runSize = blockMode ? (fresh?.blocks ?? blockCode.blocks) : codeLines(runCode);
+    const runMode = blockMode ? 'blocks' : 'text', id = activity.id;
     setProblem(null); setResult(null); setShowDiff(false); setOutput([]); outputBuffer.current = [];
     if (window.innerHeight < 900) setHelpOpen(false);
     blocks.current?.warn(null);
@@ -192,11 +232,16 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     setMessage({key: 'finished', values: {ms: response.elapsed}});
     const current = findActivity(id);
     if (!current?.check) return;
-    const targetNow = targets.current.get(id) || target;
+    let targetNow = targets.current.get(id) || target;
+    if (!current.check.rules && !targetNow?.events && current.solution) {
+      try {targetNow = await targetFor(current);} catch {targetNow = null;}
+      if (activityRef.current !== id) return;
+      if (targetNow) setTarget(targetNow);
+    }
     if (!current.check.rules && !targetNow?.events) return;
     const entry = store.snapshot().progress.activities[id] || {};
     const verdict = evaluate({activity: current, events: response.events, targetEvents: targetNow?.events || [], code: runCode,
-      size: mode === 'blocks' ? blockCode.blocks : codeLines(runCode), solutionSize: mode === 'blocks' ? targetNow?.blocks : targetNow?.lines, mode, usedSolution: entry.usedSolution === true});
+      size: runSize, solutionSize: runMode === 'blocks' ? targetNow?.blocks : targetNow?.lines, mode: runMode, usedSolution: entry.usedSolution === true});
     setResult(verdict);
     setShowDiff(!verdict.pass && !current.check.rules && verdict.picture.mode === 'same');
     if (verdict.stars) store.recordResult(id, verdict.stars);
@@ -259,7 +304,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
 
   return <div className="pyb" data-tab={tab} lang={locale === 'hg' ? 'hi-Latn' : locale}>
     <header className="pyb-head">
-      <button className="pyb-activities-button" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer}><List size={18}/><span>{L('activities')}</span><small>{stats.done}/{stats.total}</small></button>
+      <button ref={activitiesButton} className="pyb-activities-button" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer}><List size={18}/><span>{L('activities')}</span><small>{stats.done}/{stats.total}</small></button>
       <div className="pyb-title">
         <div className="pyb-eyebrow">{activity.level ? `${L('level', {n: activity.level})} · ${tr(level?.title, locale)} · ${L('activityNumber', {n: activity.number})}` : L('freePlay')}</div>
         <h1>{tr(activity.title, locale)} {saved.stars > 0 && <Stars count={saved.stars} size={15} label={`${saved.stars} / 3`}/>}</h1>
@@ -350,7 +395,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     </div>
 
     {drawer && <div className="pyb-drawer-backdrop" onClick={event => {if (event.target === event.currentTarget) setDrawer(false);}}>
-      <aside className="pyb-drawer" role="dialog" aria-modal="true" aria-label={L('activityList')}>
+      <aside ref={drawerRef} className="pyb-drawer" role="dialog" aria-modal="true" aria-label={L('activityList')} onKeyDown={drawerKeys}>
         <div className="pyb-drawer-head"><div><strong>{L('activityList')}</strong><span>{L('progress', stats)}</span></div><button className="pyb-icon-button" onClick={() => setDrawer(false)} aria-label={L('close')} autoFocus><X size={18}/></button></div>
         <div className="pyb-drawer-body">
           <button data-activity={FREE_PLAY.id} className={`pyb-activity ${activity.id === FREE_PLAY.id ? 'current' : ''}`} onClick={() => choose(FREE_PLAY.id)}><span className="pyb-activity-number"><Turtle size={15}/></span><span className="pyb-activity-title">{tr(FREE_PLAY.title, locale)}</span></button>

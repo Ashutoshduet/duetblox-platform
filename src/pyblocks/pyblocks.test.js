@@ -169,3 +169,83 @@ test('interface text exists in all three languages', () => {
     for (const value of values) assert.ok(value && !value.includes('{value}'), key);
   }
 });
+
+// --- Fixes from the Google AI Studio review of Build 3 ---------------------------
+
+test('network lock cannot be undone by deleting fetch or calling the prototype copy', async () => {
+  const realFetch = async () => 'network';
+  const proto = {fetch: realFetch, importScripts() {return 'loaded';}};
+  const scope = Object.create(proto);
+  scope.fetch = realFetch; scope.XMLHttpRequest = function XHR() {}; scope.navigator = Object.create({sendBeacon: () => true});
+  const {lockNetwork} = await import('./network-lock.js');
+  lockNetwork(() => {throw new Error('blocked');}, scope);
+  await assert.rejects(scope.fetch('x'), /blocked/);
+  assert.throws(() => {delete scope.fetch;}, TypeError); // strict mode: a locked property cannot be deleted
+  await assert.rejects(Object.getPrototypeOf(scope).fetch.call(scope, 'x'), /blocked/);
+  assert.throws(() => Object.getPrototypeOf(scope).importScripts('x'), /blocked/);
+  assert.throws(() => new scope.XMLHttpRequest(), /blocked/);
+  assert.equal(scope.navigator.sendBeacon('x', 'y'), false);
+});
+
+test('nested-loop idea: an ended loop does not count as outer; loops in called functions do', async () => {
+  const {hasNestedLoop} = await import('./check.js');
+  assert.equal(usesIdea('for i in range(4):\n    for j in range(3):\n        t.forward(5)', 'nested'), true);
+  assert.equal(usesIdea('for i in range(4):\n    t.forward(5)\nif x > 0:\n    for j in range(4):\n        t.left(90)', 'nested'), false);
+  assert.equal(hasNestedLoop('def sq():\n    for i in range(4):\n        t.forward(5)\nfor k in range(6):\n    sq()'), true);
+  assert.equal(hasNestedLoop('def sq():\n    for i in range(4):\n        t.forward(5)\nsq()\nfor k in range(6):\n    t.left(60)'), false);
+});
+
+test('a target that only writes text is marked by the text alone', () => {
+  const textEvent = text => [['N', 0, 1, 1], ['X', 0, 0, 0, text, 'left', 12, 'normal', '#000000', 2]];
+  const target = textEvent('Hello');
+  const activity = {check: {}, idea: null};
+  assert.ok(finalPicture(target).items.some(item => item.k === 'text'));
+  assert.equal(evaluate({activity, events: textEvent('Hello'), targetEvents: target, code: 't.write("Hello")', size: 1, solutionSize: 1}).picture.pass, true);
+  assert.equal(evaluate({activity, events: textEvent('Bye'), targetEvents: target, code: 't.write("Bye")', size: 1, solutionSize: 1}).picture.pass, false);
+});
+
+test('clearing one turtle keeps another turtle\'s open fill in the right place', () => {
+  const machine = finalPicture([['N', 0, 1, 1], ['N', 1, 1, 1], ['M', 0, 10, 0, 2], ['BF', 1, 3], ['M', 1, 0, 10, 4], ['M', 1, 10, 10, 5],
+    ['CL', 0, 6], ['M', 1, 0, 0, 7], ['EF', 1, 8]]);
+  const kinds = machine.items.map(item => item.k);
+  assert.equal(kinds[0], 'fill');
+  assert.ok(machine.items.every(item => item.t === 1));
+});
+
+test('error detail keeps the student line even when it is indented inside a loop', () => {
+  const trace = 'Traceback (most recent call last):\n  File "my_drawing.py", line 3, in <module>\n        t.forwrd(10)\nAttributeError: \'Turtle\' object has no attribute \'forwrd\'';
+  assert.match(describeError(trace).detail, /t\.forwrd\(10\)/);
+});
+
+test('runner: Stop works while Python is loading, and a failed start is tried again', async () => {
+  const workers = [];
+  const runner = new TurtleRunner({workerFactory: () => {
+    const worker = {sent: [], terminated: false, postMessage(message) {this.sent.push(message);}, terminate() {this.terminated = true;}, reply(type, extra = {}) {this.onmessage({data: {id: this.sent.at(-1).id, type, ...extra}});}};
+    workers.push(worker);
+    return worker;
+  }});
+  const waiting = runner.run('print(1)');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(runner.state, 'loading');
+  runner.stop();
+  await assert.rejects(waiting, error => error.reason === 'stopped');
+  workers[0].reply('ready');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(workers[0].sent.filter(message => message.type === 'run').length, 0, 'a stopped run is never sent');
+  runner.dispose();
+
+  const second = [];
+  const retry = new TurtleRunner({workerFactory: () => {
+    const worker = {sent: [], postMessage(message) {this.sent.push(message);}, terminate() {}, reply(type, extra = {}) {this.onmessage({data: {id: this.sent.at(-1).id, type, ...extra}});}};
+    second.push(worker);
+    return worker;
+  }});
+  const first = retry.load();
+  second[0].reply('failed', {message: 'offline pack missing'});
+  await assert.rejects(first);
+  const again = retry.load();
+  assert.equal(second.length, 2, 'a new worker is started after a failed load');
+  second[1].reply('ready');
+  await again;
+  retry.dispose();
+});

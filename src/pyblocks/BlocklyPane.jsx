@@ -35,11 +35,15 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
   const pendingState = useRef(initialState);
   changeRef.current = onChange;
 
-  const emit = () => {
+  // programmatic: the workspace was loaded by the page (activity switch, undo of a
+  // replace), not edited by the child, so the page must not treat it as new work.
+  const emit = (programmatic = false) => {
     const ws = workspace.current;
-    if (!ws) return;
+    if (!ws) return null;
     const {code, lineBlocks} = generatePython(ws, pythonGenerator);
-    changeRef.current?.({state: Blockly.serialization.workspaces.save(ws), code, lineBlocks, blocks: countBlocks(ws)});
+    const next = {state: Blockly.serialization.workspaces.save(ws), code, lineBlocks, blocks: countBlocks(ws), programmatic};
+    changeRef.current?.(next);
+    return next;
   };
   const load = state => {
     const ws = workspace.current;
@@ -52,7 +56,8 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
     } finally {Blockly.Events.enable();}
     ws.clearUndo();
     showTopLeft(ws);
-    emit();
+    clearTimeout(timer.current);
+    emit(true);
   };
   const inject = () => {
     const width = host.current.getBoundingClientRect().width || 800;
@@ -73,7 +78,7 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
     ws.addChangeListener(event => {
       if (event.isUiEvent || IGNORED.has(event.type)) return;
       clearTimeout(timer.current);
-      timer.current = setTimeout(emit, 120);
+      timer.current = setTimeout(() => {timer.current = 0; emit(false);}, 120);
     });
   };
 
@@ -97,6 +102,14 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
 
   useImperativeHandle(ref, () => ({
     load,
+    // Run reads the code through flush(), so an edit made just before pressing Run
+    // (inside the 120 ms debounce) is never left out.
+    flush() {
+      const waiting = timer.current;
+      clearTimeout(timer.current);
+      timer.current = 0;
+      return workspace.current ? emit(!waiting) : null;
+    },
     save: () => workspace.current ? Blockly.serialization.workspaces.save(workspace.current) : pendingState.current,
     highlight(id) {
       const ws = workspace.current;
