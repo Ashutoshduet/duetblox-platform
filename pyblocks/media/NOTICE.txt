@@ -1,0 +1,6 @@
+These interface images are unchanged copies of the media folder of Blockly 13.5.0
+(https://github.com/RaspberryPiFoundation/blockly), Copyright Google LLC and
+Raspberry Pi Foundation, licensed under the Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). They are served locally so the
+DUETBlox Python Blocks editor works offline and never loads Blockly's demo media
+server. Sound files are not included because DUETBlox turns Blockly sounds off.
