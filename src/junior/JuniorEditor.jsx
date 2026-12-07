@@ -24,7 +24,7 @@ import {celebrations} from '../celebrations/store.js';
 import {JUNIOR_CHALLENGES, completedRunMatches, checkJuniorChallenge} from '../celebrations/junior-milestones.js';
 import {useLang} from '../i18n/lang.js';
 import LangSwitch from '../i18n/LangSwitch.jsx';
-import {jt, blockLabel, blockHelp, unitLabel, triggerLabel, conditionLabel, modelLabel, categoryLabel, choiceLabel, challengeText, findBlocks, sequenceWarning} from './i18n.js';
+import {jt, blockLabel, blockHelp, unitLabel, triggerLabel, conditionLabel, modelLabel, categoryLabel, choiceLabel, choiceIdLabel, challengeText, findBlocks, sequenceWarning} from './i18n.js';
 
 export {compileJuniorProject, makeJuniorProject, parseJuniorProject, serializeJuniorProject} from './model.js';
 const BLOCK_ICONS = {bounce:CornerUpLeft,direction:ArrowUp,setX:ArrowRight,setY:ArrowUp,rotationStyle:RotateCw,waitUntil:Clock3,repeatUntil:Repeat2,messageWait:Send,startSound:Volume2,stopSounds:Square,volume:Volume2,move:ArrowRight,turn:RotateCw,right:ArrowRight,left:ArrowLeft,up:ArrowUp,down:ArrowDown,turnLeft:RotateCcw,hop:ArrowUp,home:Home,random:Maximize,say:MessageCircle,grow:Maximize,shrink:Minimize,resetSize:RotateCcw,show:Eye,hide:EyeOff,nextCostume:Layers,costume:Image,wait:Clock3,repeat:Repeat2,forever:Infinity,if:GitBranch,ifElse:GitBranch,stop:Square,end:Square,speed:Gauge,scene:Image,message:Send,sound:Volume2,penDown:Pen,penUp:Pen,clear:Trash2,penColor:Paintbrush,penSize:Pen,stamp:Image,predict:BrainCircuit,sayPrediction:MessageCircle};
@@ -506,7 +506,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
             {paletteBlocks.map(([type, info]) => {
               const Icon = BLOCK_ICONS[type] || Cpu;
               return <button key={type} draggable onDragStart={event=>{if(totalBlocks>=1000||(info.container&&branchView.path.length>=8)){event.preventDefault();return;}startDrag(event,{kind:'palette',type});}} onDragEnd={endDrag} className={`junior-palette-block junior-palette-${info.category}`} disabled={totalBlocks>=1000||(info.container&&branchView.path.length>=8)} onClick={() => addBlock(type)}
-                title={totalBlocks>=1000?jt('max1000'):info.container&&branchView.path.length>=8?jt('max8'):blockHelp(type)} aria-label={jt('addBlockAria',{b:blockLabel(type)})}><PieceShape/><Icon size={32}/><strong>{blockLabel(type)}</strong><span className={info.value!==undefined?'junior-palette-value':'junior-palette-detail'}>{info.value!==undefined?info.value:info.choice?choiceLabel(info.choice):''}</span><Plus className="junior-palette-plus" size={14}/></button>;
+                title={totalBlocks>=1000?jt('max1000'):info.container&&branchView.path.length>=8?jt('max8'):blockHelp(type)} aria-label={jt('addBlockAria',{b:blockLabel(type)})}><PieceShape/><Icon size={32}/><strong>{blockLabel(type)}</strong><span className={info.value!==undefined?'junior-palette-value':'junior-palette-detail'}>{info.value!==undefined?info.value:info.choice?choiceIdLabel(info.choice):''}</span><Plus className="junior-palette-plus" size={14}/></button>;
             })}
             {searching&&!paletteBlocks.length&&!paletteTriggers.length&&<p className="junior-palette-description">{jt('noMatch')}</p>}
             {!searching&&category==='control'&&<p className="junior-palette-description">{jt('controlNote')}</p>}

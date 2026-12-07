@@ -103,7 +103,7 @@ test('inline three-language texts (Challenge t3, lesson copy) are complete', () 
 
 // The screens translated in Build 12 must not get new hard-coded English: JSX text and aria-label / title / alt /
 // placeholder written as plain English fail here. Add the words to src/i18n/shell.js or src/junior/i18n.js instead.
-const TRANSLATED = ['src/App.jsx', 'src/components/StudentStart.jsx', 'src/components/ZuniWelcome.jsx', 'src/ProjectLibrary.jsx', 'src/junior/JuniorEditor.jsx', 'src/kg/KGCourse.jsx', 'src/kg/LessonPlayer.jsx', 'src/kg/Stage.jsx', 'src/i18n/LangSwitch.jsx'];
+const TRANSLATED = ['src/App.jsx', 'src/components/StudentStart.jsx', 'src/components/ZuniWelcome.jsx', 'src/ProjectLibrary.jsx', 'src/junior/JuniorEditor.jsx', 'src/kg/KGCourse.jsx', 'src/kg/LessonPlayer.jsx', 'src/kg/Stage.jsx', 'src/i18n/LangSwitch.jsx', 'src/celebrations/MascotCompanion.jsx', 'src/celebrations/CelebrationCard.jsx'];
 const ALLOWED_LITERALS = new Set(['DUET', ' Jugnu', 'Jugnu', 'Language · भाषा · Bhasha']);
 test('translated screens have no new hard-coded English', () => {
   const problems = [];

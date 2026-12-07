@@ -4,3 +4,5 @@
 .lang-switch-compact{height:34px;padding-left:7px}
 .lang-switch-compact select{font-size:12px;max-width:86px}
 @media(max-width:600px){.lang-switch{padding-left:6px;gap:3px}.lang-switch select{font-size:12px;max-width:78px;padding:0 2px}}
+/* Hindi is never letter-spaced (spacing breaks the joined letters); the small capitals of the eyebrows stay Latin-only */
+html[lang="hi"] body *{letter-spacing:normal!important}

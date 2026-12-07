@@ -246,6 +246,9 @@ export const modelLabel = (id, lang = getLang()) => pick(MODEL_TEXT[id], lang, J
 export const categoryLabel = (id, lang = getLang()) => text(CATEGORY_TEXT, id, {}, lang);
 /** A fixed choice word (dropdown entry, colour, key, backdrop, character kind); names a child typed stay as they are. */
 export const choiceLabel = (label, lang = getLang()) => pick(CHOICE_TEXT[label], lang, label);
+// the palette shows a block's first choice by its id ('chime', 'left-right' …): English keeps the id, Hindi / Hinglish get the word
+const CHOICE_IDS = {chime: 'Chime', image: 'Image', sound: 'Sound', pose: 'Pose', 'left-right': 'Flip left / right', 'all around': 'Turn all around', "don't rotate": 'Stay upright', slow: 'Slow', normal: 'Normal', fast: 'Fast', all: 'All scripts', 'this script': 'This script', 'other scripts in sprite': 'Other scripts here'};
+export const choiceIdLabel = (id, lang = getLang()) => (lang === 'en' ? id : choiceLabel(CHOICE_IDS[id] || id, lang));
 export const challengeText = (id, part, lang = getLang()) => pick(CHALLENGE_TEXT[id]?.[part], lang, JUNIOR_CHALLENGES[id]?.[part] || '');
 
 /** Block search in the child's language as well as English (the English words always work too). */
