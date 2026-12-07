@@ -13,6 +13,7 @@ import {KG_TEXT, ANIMAL_TEXT, KG_BLOCK_TEXT, UNIT_TEXT as KG_UNITS} from '../../
 import {ANIMALS} from '../../src/kg/store.js';
 import {KG_BLOCKS} from '../../src/kg/engine.js';
 import {PYB_TEXT} from '../../src/pyblocks/i18n.js';
+import {SERVER_TEXT} from '../../src/challenge/errors.js';
 import {langFromCode, langFromAddress, initialLang, openedFromLms, createLangStore, LANG_KEY} from '../../src/i18n/lang.js';
 
 const DEV = /[ऀ-ॿ]/;
@@ -53,6 +54,7 @@ test('every shell, Titli Blocks, KG and Python Blocks text has English, हि�
   checkTable('kg.animal', ANIMAL_TEXT, problems);
   checkTable('kg.block', KG_BLOCK_TEXT, problems);
   checkTable('pyblocks', PYB_TEXT, problems);
+  for (const [code, row] of Object.entries(SERVER_TEXT)) checkRow(`challenge.server.${code}`, row.en, row.hi, row.hg, problems);
   for (const [id, [title, about]] of Object.entries(KG_UNITS)) { checkRow(`kg.unit.${id}.title`, ...title, problems); checkRow(`kg.unit.${id}.about`, ...about, problems); }
   assert.deepEqual(problems, []);
 });

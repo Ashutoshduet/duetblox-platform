@@ -8,6 +8,7 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowLeft, Blocks, Check, Code2, Lightbulb, List, Play, Send, Square, Trophy, Turtle, Type, X} from 'lucide-react';
 import {useLessonLocale, setLessonLocale} from '../learn/LearnCenter.jsx';
 import {langFromCode} from '../i18n/lang.js';
+import {serverText} from './errors.js';
 import BlocklyPane, {prepareBlockly} from '../pyblocks/BlocklyPane.jsx';
 import CodeView from '../pyblocks/CodeView.jsx';
 import TurtleStage from '../pyblocks/TurtleStage.jsx';
@@ -150,7 +151,7 @@ export default function ChallengeStudio({active = true}) {
       api('sub.get', {id: vid}).then(r => {
         const s = r.sub; if (s.kind !== 'blox') throw new Error(L(W.unknown));
         setView(s); setRid(''); open(s.task, {view: s, rid: ''});
-      }).catch(e => setMsg({bad: true, text: e.code === 'login' || e.code === 'csrf' ? W.signIn : {en: tx(W.err, 'en', {e: e.message}), hi: tx(W.err, 'hi', {e: e.message}), hg: tx(W.err, 'hg', {e: e.message})}}));
+      }).catch(e => setMsg({bad: true, text: e.code === 'login' || e.code === 'csrf' ? W.signIn : {en: tx(W.err, 'en', {e: serverText(e).en}), hi: tx(W.err, 'hi', {e: serverText(e).hi || e.message}), hg: tx(W.err, 'hg', {e: serverText(e).hg || e.message})}}));
       return;
     }
     if (!id || id === 'practice') {setList(true); return;}
@@ -171,7 +172,7 @@ export default function ChallengeStudio({active = true}) {
         // no internet: a task this account started before keeps its clock, and its submission waits on the device
         const kept = e.net ? startOf(uid, rid, task.id) : null;
         if (kept) {setStart(kept); setMsg({bad: true, text: W.offWork});}
-        else setMsg({bad: true, text: e.net ? W.offStart : ['login', 'csrf', 'profile'].includes(e.code) ? W.signIn : {en: e.message}});
+        else setMsg({bad: true, text: e.net ? W.offStart : ['login', 'csrf', 'profile'].includes(e.code) ? W.signIn : serverText(e)});
       });
   }, [task?.id, rid, uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -233,7 +234,7 @@ export default function ChallengeStudio({active = true}) {
       setStart(s => {if (!s) return s; const st = {...s, left: r.left}; keepStart(uid, rid, task.id, st); return st;});
     } catch (e) {
       if (e.net) {enqueue({uid, qid, body, at: Date.now()}); setMsg({bad: true, text: W.queued});}
-      else setMsg({bad: true, text: ['login', 'csrf'].includes(e.code) ? W.signIn : {en: e.message}});
+      else setMsg({bad: true, text: ['login', 'csrf'].includes(e.code) ? W.signIn : serverText(e)});
     }
     setBusy(false);
   }
