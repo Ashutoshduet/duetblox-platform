@@ -39,14 +39,18 @@ test('ids, URLs, file names, comments and rename notes are allowed', () => {
   assert.deepEqual(has('a.js', "// Junior Blocks editor (route #/junior)\nconst u = '../duetblox/'; /* DUETBlox */ const f = 'DUETBlox-Hello-Fox.junior.json';"), []);
   assert.deepEqual(has('a.js', "const n = 'DUET-CSE-L1-2026-000001'; const id = 'trk-py-b';"), []);
   assert.deepEqual(has('a.js', "help = 'DUET Jugnu (formerly DUETBlox)'"), []);
-  assert.deepEqual(has('a.js', "x = 'Python Blocks – draw with code'; y = 'Titli Blocks'; z = 'Python · Ankur (Class 3–6)'"), []);
+  assert.deepEqual(has('a.js', "x = 'Python Blocks – draw with code'; y = 'Titli Blocks'; z = 'Python · Spark (Class 3–6)'"), []);
   assert.deepEqual(has('a.js', "const r = /Junior Blocks/; const s = 'ok';"), []);
   assert.deepEqual(has('a.html', '<link rel="manifest" href="./DUETBlox.webmanifest"><p>DUET Jugnu</p>'), []);
 });
 test('Build 13: another CT programme\'s name in visible text is caught (our puzzles and plans are our own)', () => {
   assert.deepEqual(has('puzzles.json', '{"t": "A Bebras-style beaver task"}'), ['Bebras']);
   assert.deepEqual(has('a.js', "x = 'from CS Unplugged'; y = 'Kodable level'; z = 'Codingal class'"), ['CS Unplugged', 'Kodable', 'Codingal']);
-  assert.deepEqual(has('a.js', "// ideas only – never Bebras or CS Unplugged text\nconst p = 'Paheli Pitara';"), []);
+  assert.deepEqual(has('a.js', "// ideas only – never Bebras or CS Unplugged text\nconst p = 'Puzzle Galaxy';"), []);
+});
+test('Build 14: another school platform\'s name in visible text is caught; the playground see-saw is fine', () => {
+  assert.deepEqual(has('a.js', "x = 'like Teachmint reports'; y = 'a Seesaw dashboard'"), ['Teachmint', 'Seesaw']);
+  assert.deepEqual(has('bank.mjs', "q = 'Two boxes sit on a see-saw'; r = 'the seesaw tips'"), []);
 });
 test('League / Quest / Hackathon only matter on the challenge pages; Meta Quest is fine', () => {
   assert.deepEqual(has('hub.js', "x = 'Maker Quest'", { challenge: true }), ['Quest']);
@@ -61,4 +65,14 @@ test('this repository passes the guard', () => {
   const bad = hits.filter((h) => !h.known);
   assert.ok(files > 0, 'nothing was scanned');
   assert.equal(bad.length, 0, bad.slice(0, 10).map((h) => `${h.file}: ${h.text} (${h.where})`).join('\n'));
+});
+
+// Build 15: the owner's English display names – the old ones are caught in visible text, ids and rename notes are not
+test('Build 15 names: old display names are caught, ids, routes and rename notes are not', () => {
+  for (const bad of ["x = 'DUET Prabhav'", "x = 'DUET प्रभाव'", "x = 'Shuruaati Jaanch'", "x = 'Start check'", "x = 'आख़िरी जाँच'", "x = 'DUET Sopaan'",
+    "x = 'Kaksha Diary'", "x = 'पहेली पिटारा'", "x = 'Python · Ankur (Class 3–6)'", "x = 'Web Development · Paudha'", "x = 'Python · बरगद'", "x = '★★☆ Paudha'"])
+    assert.ok(has('a.js', bad).length > 0, bad);
+  for (const ok of ["x = '#/sopaan'", "x = 'js/prabhav.html'", "x = 'paheli/'", "x = 'jaanch.js'", "x = 'DUET Lumen'", "x = 'Python · Spark (Class 3–6)'",
+    "x = 'Puzzle Galaxy (Build 15; formerly Paheli Pitara)'", "x = 'मिट्टी में पौधा लगाओ'", "x = 'Paudha bahut khush hai'"])
+    assert.deepEqual(has('a.js', ok), [], ok);
 });

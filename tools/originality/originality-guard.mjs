@@ -2,7 +2,10 @@
 // PictoBlox's or STEMpedia's – or one of our own old names that Build 11 replaced. Only text a person can see is checked:
 // string literals of JS / PHP (not comments), HTML text and attributes, JSON values and keys, lesson text files.
 // Allowed: internal ids, routes and file names (#/junior, /duetblox/, .junior.json, trk-py-b, DUET-CSE-… certificate
-// numbers), and the clause of a line that explains the rename (it says "formerly" or "Build 11").
+// numbers), and the clause of a line that explains the rename (it says "formerly", "Build 11" or "Build 15").
+// Build 15 (owner's decision): the old display names DUET Prabhav, Shuruaati / Aakhri Jaanch, DUET Sopaan, Kaksha Diary,
+// Paheli Pitara and the levels Ankur / Paudha / Bargad are caught too (now DUET Lumen, Baseline / Endline test, DUET Compass,
+// Class Spotlight, Puzzle Galaxy, Spark / Rise / Summit).
 //   node originality-guard.mjs [--root DIR] [--config FILE.json] [--list] [extra files or folders…]
 // The same file is in every DUET STEM repo; each repo's guard.config.json says what to scan there.
 import fs from 'node:fs';
@@ -25,8 +28,8 @@ export const BANNED = [
   [/\bDUET Learn\b/, 'too close to "STEMROBO Learn"'],
   [/\bkachhua code\b|\bchitra blocks?\b/i, 'a name the owner did not choose (Python Blocks stays; Junior Blocks → Titli Blocks)'],
   [/[·•]\s*(?:Beginner|Intermediate|Expert|Advanced)\b|\b(?:Beginner|Intermediate|Expert)\s+(?:level|course|track|band)s?\b|★[★☆]{2}\s*(?:Beginner|Intermediate|Advanced|Expert)\b/,
-    'STEMROBO level names – say Ankur / Paudha / Bargad'],
-  [/·\s*(?:शुरुआती|मध्यम|उन्नत)\b|★[★☆]{2}\s*(?:शुरुआती|मध्यम|उन्नत)/, 'old level names – say अंकुर / पौधा / बरगद'],
+    'STEMROBO level names – say Spark / Rise / Summit'],
+  [/·\s*(?:शुरुआती|मध्यम|उन्नत)\b|★[★☆]{2}\s*(?:शुरुआती|मध्यम|उन्नत)/, 'old level names – say स्पार्क / राइज़ / समिट'],
   [/\b(?:Junior|Middle|Senior)\s*(?:·\s*)?(?:Class|कक्षा)|\b(?:Junior|Middle|Senior)\s+(?:blocks?|Python|bands?)\b|(?:जूनियर|मिडिल|सीनियर)\s*(?:·|कक्षा|बैंड)/,
     'old challenge bands – say Nova / Orbit / Zenith'],
   [/\b(?:Chingari|Jwala|Mashaal)\s*(?:·|\((?:Class|\d|spark|flame|torch)|Class\b|band)|(?:चिंगारी|ज्वाला|मशाल)\s*(?:·|–\s*कक्षा|\(कक्षा|\(\d)/,
@@ -35,12 +38,23 @@ export const BANNED = [
   [/\bthis is to certify\b/i, 'boilerplate certificate wording – we use our own'],
   [/(?<![\w/.\-])(?:DUETBlox|DuetBlox|DUETBLOX)(?!\w|-[\w$]|\/[a-z0-9_.])/, 'the app is called DUET Jugnu now (DUETBlox only in URLs, ids, file names or a "formerly DUETBlox" line)'],
   // Build 13 (CBSE CT & AI kit): our puzzles, plans and journal are our own – never another CT programme's name or task
-  [/\bbebras\b|\bcs\s*unplugged\b|\bkodable\b|\bcodingal\b/i, 'another computational-thinking programme’s name – Paheli Pitara, DUET Sopaan and Kaksha Diary are our own'],
+  [/\bbebras\b|\bcs\s*unplugged\b|\bkodable\b|\bcodingal\b/i, 'another computational-thinking programme’s name – Puzzle Galaxy, DUET Compass and Class Spotlight are our own'],
+  // Build 14 (DUET Lumen, then called DUET Prabhav): our impact dashboard and checks are our own – never another school platform's product name
+  // (the playground "see-saw" / "seesaw" in a question is fine: only the capitalised product name is caught)
+  [/\bTeachmint\b|\bSeesaw\b|\bteachmint\b/, 'another school platform’s name – DUET Lumen, the Baseline test and the Endline test are our own'],
+  // Build 15 (owner's decision): English display names – the old ones must not come back in what people see (ids, routes,
+  // file names and short addresses such as #/sopaan, /lms/paheli/, prabhav.html, jaanch/ stay and are not text)
+  [/\bDUET\s+Prabhav\b|DUET\s+प्रभाव|\bShuruaati\s+Jaanch\b|\bAakhri\s+Jaanch\b|शुरुआती\s+जाँच|आख़िरी\s+जाँच|\b(?:Start|End)\s+checks?\b/i,
+    'Build 15 names – say DUET Lumen (DUET ल्यूमेन), Baseline test / Endline test (बेसलाइन / एंडलाइन टेस्ट)'],
+  [/\bDUET\s+Sopaan\b|DUET\s+सोपान|\bKaksha\s+Diary\b|कक्षा\s+डायरी|\bPaheli\s+Pitara\b|पहेली\s+पिटारा/i,
+    'Build 15 names – say DUET Compass (DUET कम्पास), Class Spotlight (क्लास स्पॉटलाइट), Puzzle Galaxy (पज़ल गैलेक्सी)'],
+  [/[·•]\s*(?:Ankur|Paudha|Bargad)\b|★[★☆]{2}\s*(?:Ankur|Paudha|Bargad)\b|\b(?:Ankur|Paudha|Bargad)\s*(?:\((?:Class|sprout|sapling|banyan)|[–-]\s*(?:the\s+(?:first|second|third)|pehla|doosra|teesra))|[·•]\s*(?:अंकुर|पौधा|बरगद)(?=$|[\s(,.।])|(?:अंकुर|पौधा|बरगद)\s*[–-]\s*(?:पहला|दूसरा|तीसरा)\s+स्तर/,
+    'Build 15 level names – say Spark / Rise / Summit (स्पार्क / राइज़ / समिट)'],
 ];
 // only in the competition's own files (configured as "challenge"): category words STEMROBO's league uses
 export const BANNED_CHALLENGE = [[/\bleague\b|(?<!Meta\s)\bQuest\b|\bhackathon\b/i, 'never League / Quest / Hackathon as a challenge name']];
 // text that explains the rename may name the old words – only the clause that explains it, not the rest of the line
-export const ALLOW = /\bformerly\b|\bBuild 11\b|\bpehle ka naam\b|पहले का नाम/i;
+export const ALLOW = /\bformerly\b|\bBuild 1[15]\b|\bpehle ka naam\b|पहले का नाम/i;
 const CLAUSE = /(?<=[.;!?,।])\s+|[()[\]—–]/;
 const parts = (line, allow) => (ALLOW.test(line) || allow.some((r) => r.test(line)) ? line.split(CLAUSE) : [line])
   .filter((p) => p && !ALLOW.test(p) && !allow.some((r) => r.test(p)));
