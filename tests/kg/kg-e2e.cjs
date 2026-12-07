@@ -297,6 +297,15 @@ async function passGate(page) {
       for (const L of LESSONS.filter((l) => units.includes(l.unit))) {
         const t0 = Date.now();
         await openStone(page, L.id);
+        if (L.scene.card) {
+          // Build 12: the counting card's screen-reader name is the number and the thing, in the language of the moment
+          // (switched here the way another tab does it: a storage event that DUET Jugnu follows)
+          const say = (lang) => page.evaluate((l) => { localStorage.setItem('duetjugnu.lang', l); window.dispatchEvent(new StorageEvent('storage', {key: 'duetjugnu.lang'})); }, lang);
+          const label = () => page.locator('.kg-countcard').first().getAttribute('aria-label');
+          const en = await label(); await say('hi'); await sleep(300); const hi = await label(); await say('en'); await sleep(300);
+          const want = {flower: ['flowers', 'फूल'], mango: ['mangoes', 'आम']}[L.scene.card.kind] || ['?', '?'];
+          ok(`l ${L.id}: the counting card is read as "${L.scene.card.n} ${want[0]}" / "${L.scene.card.n} ${want[1]}"`, en === `${L.scene.card.n} ${want[0]}` && hi === `${L.scene.card.n} ${want[1]}`, `${en} · ${hi}`);
+        }
         const s = await solve(page, L);
         ok(`l ${L.id}: built by dragging picture blocks, ran, checked automatically: ${s}★ (${((Date.now() - t0) / 1000).toFixed(1)} s)`, s === 3, s);
         if (L.id === 'u3-2') await shot(page, 'b10-11-tablet-loop-reward');
