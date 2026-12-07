@@ -88,7 +88,8 @@ test('HTML shell and font stylesheet resolve within both root and subpath deploy
       assert.ok(resolved.includes(`href="${base}${suffix}"`), suffix);
     }
     const fontURLs = [...css.matchAll(/url\(([^)]+)\)/g)].map(match => new URL(match[1], `https://duetpower.in${base}fonts/fonts.css`));
-    assert.equal(fontURLs.length, 9);
+    assert.equal(fontURLs.length, 20); // 9 DM Sans / Manrope faces + 11 Devanagari (Mukta) faces for हिन्दी (Build 12)
+    assert.equal(new Set(fontURLs.map(String)).size, 11);
     assert.ok(fontURLs.every(url => url.pathname.startsWith(`${base}fonts/`)));
   }
 });
