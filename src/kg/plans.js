@@ -224,3 +224,21 @@ export function planFor(id, lang = 'en') {
   const i = LANG[lang] ?? 0;
   return Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v[i]]));
 }
+
+// CBSE Computational Thinking & AI map (Build 13, DUET Sopaan): [KG level, strands, minutes] for every lesson. The KG
+// course is below Class 3, so these lessons are outside CBSE's CT & AI classes (3-8); the strands say which kind of
+// thinking each one starts. Strands: abs = Abstract Thinking, pat = Pattern Recognition, dec = Decomposition,
+// alg = Algorithmic Thinking (CBSE's names; tools/ctai of duet-lms-source merges every app's tags into one map).
+export const CT_TAGS = {
+  w1: ['nursery', 'alg', 10], w2: ['nursery', 'alg', 10], w3: ['nursery', 'alg', 10], 'u1-1': ['nursery', 'alg', 10],
+  'u1-2': ['nursery', 'alg', 10], 'u1-3': ['nursery', 'alg', 10], 'u1-4': ['nursery', 'alg', 10], 'u1-5': ['nursery', 'alg', 10],
+  'u1-6': ['nursery', 'alg', 10], 'u2-1': ['nursery', 'alg dec', 10], 'u2-2': ['nursery', 'alg dec', 10], 'u2-3': ['nursery', 'alg dec', 10],
+  'u2-4': ['nursery', 'alg dec', 10], 'u2-5': ['nursery', 'alg dec', 10], 'u2-6': ['nursery', 'alg dec', 10], 'u3-1': ['lkg', 'pat alg', 10],
+  'u3-2': ['lkg', 'pat alg', 10], 'u3-3': ['lkg', 'pat alg', 10], 'u3-4': ['lkg', 'pat alg', 10], 'u3-5': ['lkg', 'pat alg', 10],
+  'u3-6': ['lkg', 'pat alg', 10], 'u4-1': ['lkg', 'pat', 10], 'u4-2': ['lkg', 'pat', 10], 'u4-3': ['lkg', 'pat', 10],
+  'u4-4': ['lkg', 'pat', 10], 'u4-5': ['lkg', 'pat', 10], 'u4-6': ['lkg', 'pat', 10], 'u5-1': ['ukg', 'dec alg', 10],
+  'u5-2': ['ukg', 'dec alg', 10], 'u5-3': ['ukg', 'dec alg', 10], 'u5-4': ['ukg', 'dec alg', 10], 'u5-5': ['ukg', 'dec alg', 10],
+  'u5-6': ['ukg', 'dec alg', 10], 'u6-1': ['ukg', 'alg dec', 10], 'u6-2': ['ukg', 'alg dec', 10], 'u6-3': ['ukg', 'alg dec', 10],
+  'u6-4': ['ukg', 'alg dec', 10], 'u6-5': ['ukg', 'alg dec', 10], 'u6-6': ['ukg', 'alg dec', 10], 'u7-1': ['ukg', 'dec abs', 10],
+  'u7-2': ['ukg', 'dec abs', 10], 'u7-3': ['ukg', 'dec abs', 10], 'u7-4': ['ukg', 'dec abs', 10]
+};

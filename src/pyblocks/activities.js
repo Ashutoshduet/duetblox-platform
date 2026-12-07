@@ -472,3 +472,25 @@ export const ACTIVITIES = A.map((activity, index) => ({...activity, number: inde
 export const activityById = id => ACTIVITIES.find(activity => activity.id === id);
 export const FREE_PLAY = {id: 'sandbox', level: 0, number: 0, title: T('Free play', 'खुला खेल', 'Khula khel'), goal: T('Build anything. There is no check here.', 'कुछ भी बनाओ। यहाँ कोई जाँच नहीं है।', 'Kuch bhi banaiye. Yahan koi check nahi hai.'), explain: T('Use any blocks or switch to text and write Python yourself.', 'कोई भी ब्लॉक लगाओ या टेक्स्ट में जाकर ख़ुद Python लिखो।', 'Koi bhi block lagaiye ya text mein jaakar khud Python likhiye.'), hints: [], check: null, starter: program([repeat(4, fd(100), lt(90))]), solution: null};
 export const text = (value, locale) => value ? (value[locale] || value.en) : '';
+
+// CBSE Computational Thinking & AI map (Build 13, DUET Sopaan): [classes, strands, minutes] for every activity.
+// Strands: abs = Abstract Thinking, pat = Pattern Recognition, dec = Decomposition, alg = Algorithmic Thinking (CBSE's
+// names). tools/ctai of duet-lms-source merges every app's tags into the one map the LMS serves.
+export const CT_TAGS = {
+  line: ['4-6', 'alg', 20], corner: ['4-6', 'alg', 20], square: ['4-6', 'alg', 20], rectangle: ['4-6', 'alg', 20],
+  triangle: ['4-6', 'alg', 20], stairs: ['4-6', 'alg', 20], plus: ['4-6', 'alg', 20], dashes: ['4-6', 'alg', 20],
+  'square-loop': ['5-7', 'pat alg', 25], pentagon: ['5-7', 'pat alg', 25], hexagon: ['5-7', 'pat alg', 25], octagon: ['5-7', 'pat alg', 25],
+  'dash-loop': ['5-7', 'pat alg', 25], star: ['5-7', 'pat alg', 25], 'gold-star': ['5-7', 'pat alg', 25], mountains: ['5-7', 'pat alg', 25],
+  circle: ['5-7', 'abs alg', 25], bullseye: ['5-7', 'abs alg', 25], rings: ['5-7', 'abs alg', 25], smile: ['5-7', 'abs alg', 25],
+  umbrella: ['5-7', 'abs alg', 25], sun: ['5-7', 'abs alg', 25], 'spin-squares': ['6-8', 'pat alg', 30], 'circle-flower': ['6-8', 'pat alg', 30],
+  petal: ['6-8', 'pat alg', 30], flower: ['6-8', 'pat alg', 30], 'triangle-wheel': ['6-8', 'pat alg', 30], chakra: ['6-8', 'pat alg', 30],
+  pinwheel: ['6-8', 'pat alg', 30], 'square-spiral': ['6-8', 'abs pat', 30], 'count-spiral': ['6-8', 'abs pat', 30], 'any-polygon': ['6-8', 'abs pat', 30],
+  'growing-squares': ['6-8', 'abs pat', 30], 'polygon-family': ['6-8', 'abs pat', 30], rainbow: ['6-8', 'abs pat', 30], 'colour-spiral': ['6-8', 'abs pat', 30],
+  'dot-grid': ['5-8', 'pat dec', 30], 'rangoli-flower': ['5-8', 'pat dec', 30], diya: ['5-8', 'pat dec', 30], kite: ['5-8', 'pat dec', 30],
+  tiranga: ['5-8', 'pat dec', 30], kolam: ['5-8', 'pat dec', 30], house: ['5-7', 'dec abs', 30], tree: ['5-7', 'dec abs', 30],
+  boat: ['5-7', 'dec abs', 30], night: ['5-7', 'dec abs', 30], 'letters-lt': ['6-8', 'dec alg', 25], 'letters-hi': ['6-8', 'dec alg', 25],
+  'write-name': ['6-8', 'dec', 25], 'ask-name': ['6-8', 'alg', 25], 'fn-square': ['7-8', 'abs dec', 30], 'fn-size': ['7-8', 'abs dec', 30],
+  'fn-polygon': ['7-8', 'abs dec', 30], 'fn-flower': ['7-8', 'abs dec', 30], 'fn-stars': ['7-8', 'abs dec', 30], confetti: ['7-8', 'alg', 30],
+  'random-walk': ['7-8', 'alg', 30], stripes: ['7-8', 'alg pat', 30], 'random-stars': ['7-8', 'alg', 30], chessboard: ['7-8', 'alg pat', 30],
+  honeycomb: ['7-8', 'dec pat', 40], clock: ['7-8', 'dec pat', 40], snowflake: ['7-8', 'dec pat', 40], free: ['5-8', 'dec abs', 30]
+};

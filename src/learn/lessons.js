@@ -157,3 +157,15 @@ export const LESSONS = [...LESSON_ORDER.map(id => ALL.find(lesson => lesson.id =
 export const LOCALES = ['en', 'hi', 'hg'];
 export const lessonById = id => LESSONS.find(lesson => lesson.id === id);
 export const translate = (value, locale) => value[locale] || value.en;
+
+// CBSE Computational Thinking & AI map (Build 13, DUET Sopaan): [classes, strands, minutes] for every lesson here
+// (Titli Blocks, Blocks, ML Studio, boards, Python). Strands: abs = Abstract Thinking, pat = Pattern Recognition,
+// dec = Decomposition, alg = Algorithmic Thinking; ai6-1 … ai8-4 = CBSE's AI units of Classes 6-8 (CBSE's names,
+// listed in tools/ctai/cbse.json of duet-lms-source, which merges every app's tags into the map the LMS serves).
+export const CT_TAGS = {
+  'junior-story': ['3-4', 'alg', 30], 'scratch-animation': ['3-5', 'alg', 35], 'star-catch': ['4-6', 'alg dec', 40],
+  'quiz-score': ['5-7', 'dec alg', 40], 'pen-shapes': ['4-6', 'pat alg', 40], 'music-tune': ['3-5', 'pat', 35],
+  'junior-decisions': ['3-5', 'alg', 35], 'image-detective': ['6-8', 'ai6-3 ai7-1 ai8-2', 40], 'text-greetings': ['7-8', 'ai7-1 ai8-2', 35],
+  'virtual-traffic-light': ['5-7', 'alg dec', 40], 'arduino-led': ['6-8', 'alg', 40], 'board-code-check': ['6-8', 'alg dec', 35],
+  'python-table': ['6-8', 'pat alg', 35]
+};
