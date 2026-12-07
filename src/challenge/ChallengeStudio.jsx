@@ -21,7 +21,7 @@ import './challenge.css';
 
 const W = {
   name: t3('DUET STEM Challenge', 'DUET STEM चैलेंज', 'DUET STEM Challenge'),
-  band: {J: t3('Chingari · Class 3–5', 'चिंगारी · कक्षा 3–5', 'Chingari · Class 3–5'), M: t3('Jwala · Class 6–8', 'ज्वाला · कक्षा 6–8', 'Jwala · Class 6–8'), S: t3('Mashaal · Class 9–12', 'मशाल · कक्षा 9–12', 'Mashaal · Class 9–12')},   // Build 11: our own band names (spark / flame / torch); codes J / M / S stay
+  band: {J: t3('Nova · Class 3–5', 'नोवा · कक्षा 3–5', 'Nova · Class 3–5'), M: t3('Orbit · Class 6–8', 'ऑर्बिट · कक्षा 6–8', 'Orbit · Class 6–8'), S: t3('Zenith · Class 9–12', 'ज़ेनिथ · कक्षा 9–12', 'Zenith · Class 9–12')},   // Build 12: the band names Nova / Orbit / Zenith (the owner's choice); codes J / M / S stay
   practice: t3('Practice', 'अभ्यास', 'Practice'), round: t3('Round', 'राउंड', 'Round'), view: t3('Replay', 'दोबारा देखिए', 'Replay'),
   pick: t3('Pick a practice task', 'अभ्यास का काम चुनिए', 'Practice ka kaam chuniye'),
   pickNote: t3('Practice works without internet too. The real rounds are on duetpower.in/lms/challenge.', 'अभ्यास बिना इंटरनेट के भी चलता है। असली राउंड duetpower.in/lms/challenge पर होते हैं।', 'Practice bina internet ke bhi chalta hai. Asli rounds duetpower.in/lms/challenge par hote hain.'),

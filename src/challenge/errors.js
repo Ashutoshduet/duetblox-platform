@@ -8,7 +8,7 @@ export const SERVER_TEXT = {
   bad_op: {en: "Bad request id", hi: "अनुरोध की पहचान ग़लत है", hg: "Request ki ID galat hai"},
   band: {en: "Check the band", hi: "बैंड जाँचें", hg: "Band check karo"},
   band_empty: {en: "This round has no tasks for that band", hi: "इस राउंड में उस बैंड के लिए कोई काम नहीं है", hg: "Is round mein us band ke liye koi task nahi hai"},
-  band_pick: {en: "Which band? Chingari (Class 3-5), Jwala (6-8) or Mashaal (9-12)", hi: "कौन-सा बैंड? चिंगारी (कक्षा 3-5), ज्वाला (6-8) या मशाल (9-12)", hg: "Kaun sa band? Chingari (Class 3-5), Jwala (6-8) ya Mashaal (9-12)"},
+  band_pick: {en: "Which band? Nova (Class 3-5), Orbit (6-8) or Zenith (9-12)", hi: "कौन-सा बैंड? नोवा (कक्षा 3-5), ऑर्बिट (6-8) या ज़ेनिथ (9-12)", hg: "Kaun sa band? Nova (Class 3-5), Orbit (6-8) ya Zenith (9-12)"},
   certs: {en: "The certificates of this round have been made", hi: "इस राउंड के सर्टिफ़िकेट बन चुके हैं", hg: "Is round ke certificates ban chuke hain"},
   certs_after: {en: "Certificates are made after the round closes", hi: "सर्टिफ़िकेट राउंड बंद होने के बाद बनते हैं", hg: "Certificates round band hone ke baad bante hain"},
   certs_late: {en: "The certificates of this round have been made: late work can no longer be decided", hi: "इस राउंड के सर्टिफ़िकेट बन चुके हैं: अब देर से आए काम पर फ़ैसला नहीं हो सकता", hg: "Is round ke certificates ban chuke hain: ab der se aaye kaam par faisla nahi ho sakta"},
