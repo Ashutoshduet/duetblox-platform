@@ -72,7 +72,7 @@ export default function App(){
   let cancelled=false;setRestoreError(null);for(const [,service] of models)service.restore();
   Promise.all([readRecord('current-workspace'),readRecord('projects'),readRecord('workspace-recovery')]).then(([saved,library,recovery])=>{
    if(cancelled)return;
-   if(library!==undefined&&!Array.isArray(library)||recovery!==undefined&&!Array.isArray(recovery))throw new Error(st('eLibraryRead'));
+   if(library!==undefined&&!Array.isArray(library)||recovery!==undefined&&!Array.isArray(recovery))throw Object.assign(new Error('eLibraryRead'),{key:'eLibraryRead'});
    // Validate all workspace sections before exposing a partially restored editor.
    const restoredJunior=saved?.junior?parseJuniorProject(saved.junior):null;
    const restoredPython=saved?.python?validatePythonProject(saved.python):null;
@@ -83,7 +83,7 @@ export default function App(){
    setProjects(library||[]);setRecoveries(recovery||[]);
    if(saved){projectId.current=saved.projectId||crypto.randomUUID();setName(saved.name||'My first project');if(restoredJunior)setJunior(restoredJunior);if(restoredPython)setPythonProject(restoredPython);if(restoredSpice)setSpiceProject(restoredSpice);if(saved.sb3){pendingProject.current=saved.sb3;lastProject.current=saved.sb3;}if(getBoard(saved.board))setBoard(saved.board);}
    setRestored(true);
-  }).catch(error=>{if(!cancelled)setRestoreError(error.message?{text:error.message}:{key:'eStorage'});});
+  }).catch(error=>{if(!cancelled)setRestoreError(error.key?{key:error.key}:error.message?{text:error.message}:{key:'eStorage'});});
   return()=>{cancelled=true;};
  },[restoreAttempt]);
  useEffect(()=>{const navigate=()=>navigationHandler.current?.(pageFromHash(window.location.hash)||'home',{navigate:false});window.addEventListener('popstate',navigate);const requested=pageFromHash(window.location.hash);if(requested&&requested!==page)navigate();else rememberWorkspacePage(page,{replace:true});return()=>window.removeEventListener('popstate',navigate);},[]);

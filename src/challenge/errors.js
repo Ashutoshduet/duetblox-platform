@@ -74,7 +74,8 @@ export const SERVER_TEXT = {
 };
 /** {en, hi, hg} for an error thrown by net.js api(): the words of its key or code with {n} filled, else the server's text. */
 export function serverText(error) {
-  const row = error && ((error.key && SERVER_TEXT[error.key]) || (error.code && SERVER_TEXT[error.code]));
+  const own = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(SERVER_TEXT, k);   // a code like "constructor" is not a word of ours
+  const row = error && ((own(error.key) && SERVER_TEXT[error.key]) || (own(error.code) && SERVER_TEXT[error.code]));
   const args = (error && error.args) || {};
   if (!row || (row.en.match(/\{\w+\}/g) || []).some(h => args[h.slice(1, -1)] == null)) return {en: error?.message || ''};
   const fill = s => s.replace(/\{(\w+)\}/g, (m, k) => String(args[k]));

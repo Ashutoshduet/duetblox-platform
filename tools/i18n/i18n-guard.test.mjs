@@ -73,6 +73,20 @@ test('Challenge server answers: words for every code and key; the key first, the
   assert.equal(serverText({code: 'tries', key: 'tries_range', args: {n: 20}, message: 'x'}).hi, 'हर काम के मौक़े: 1 से 20');
   assert.deepEqual(serverText({code: 'late', key: 'late_wait', message: '2 late submission(s) still wait'}), {en: '2 late submission(s) still wait'}, 'words that need a number the server did not send: the server\'s text');
   assert.deepEqual(serverText({code: 'mystery', message: 'Server words'}), {en: 'Server words'});
+  // Build 13: only our own words – a code or key like "constructor" is not one of them, so the server's text is shown
+  for (const k of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
+    assert.deepEqual(serverText({code: k, message: 'Server words'}), {en: 'Server words'}, 'code ' + k);
+    assert.deepEqual(serverText({key: k, code: 'mystery', message: 'Server words'}), {en: 'Server words'}, 'key ' + k);
+  }
+  assert.equal(serverText({key: 'constructor', code: 'tries', message: 'x'}).hi, SERVER_TEXT.tries.hi, 'a strange key: the code\'s words');
+});
+
+test('a project-library read error keeps its key, so it is said again in the language chosen later (like eStorage)', () => {
+  const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /throw Object\.assign\(new Error\([^)]*\),\{key:'eLibraryRead'\}\)/);
+  assert.doesNotMatch(app, /new Error\(st\('eLibraryRead'\)\)/, 'no words of the moment in the error');
+  assert.match(app, /setRestoreError\(error\.key\?\{key:error\.key\}:/);
+  assert.match(app, /restoreError\?\.key\?st\(restoreError\.key\)/, 'the dialog says the key in the language of the moment');
 });
 
 test('Titli Blocks: every block, help text, start event, condition, model and unit is translated', () => {
