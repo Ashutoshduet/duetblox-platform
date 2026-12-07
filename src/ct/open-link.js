@@ -2,11 +2,10 @@
 // /duetblox/?open=py.<activity>  Python Blocks with that activity     /duetblox/?open=learn.<lesson>  that Learn lesson
 // /duetblox/?open=ml.<kind>      ML Studio (image, sound, pose, text, numbers, objects)
 // The app's own "current item" is written before the app starts (each page reads its store once, when it loads), the
-// address becomes #/<page> and ?open= is dropped, so a reload or a bookmark behaves like a normal visit. Unknown ids
-// change nothing; other query words (?lang=) stay.
-import {ACTIVITIES} from '../pyblocks/activities.js';
+// address becomes #/<page> and ?open= is dropped, so a reload or a bookmark behaves like a normal visit. Other query
+// words (?lang=) stay. This runs before the app, so it imports no lesson lists (they would join the first download):
+// an id that is not an activity or lesson is dropped by the page's own store, which then opens its first one.
 import {PROGRESS_KEY as PY_KEY, emptyProgress as pyEmpty} from '../pyblocks/progress.js';
-import {LESSONS} from '../learn/lessons.js';
 
 export const OPEN_PAGES = {py: 'pyblocks', learn: 'learn', ml: 'ml'};
 export const ML_KINDS = ['image', 'sound', 'pose', 'text', 'numbers', 'objects'];
@@ -27,7 +26,6 @@ function writeJSON(storage, key, value) { try { storage?.setItem(key, JSON.strin
 export function applyOpen(link, storage) {
   if (!link) return null;
   if (link.kind === 'py') {
-    if (!ACTIVITIES.some(a => a.id === link.id)) return null;
     const saved = readJSON(storage, PY_KEY);
     const next = saved && saved.version === 1 && typeof saved === 'object' ? saved : pyEmpty();
     next.current = link.id;
@@ -35,7 +33,6 @@ export function applyOpen(link, storage) {
     return OPEN_PAGES.py;
   }
   if (link.kind === 'learn') {
-    if (!LESSONS.some(l => l.id === link.id)) return null;
     const saved = readJSON(storage, LEARN_KEY);
     if (saved && saved.version === 1 && typeof saved === 'object') { saved.selected = link.id; writeJSON(storage, LEARN_KEY, saved); }
     else writeJSON(storage, LEARN_KEY, {version: 1, locale: 'en', selected: link.id, active: null, steps: {}, completed: {}});

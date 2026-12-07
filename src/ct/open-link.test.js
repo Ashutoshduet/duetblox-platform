@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parseOpen, applyOpen, cleanAddress, bootOpen} from './open-link.js';
-import {PROGRESS_KEY} from '../pyblocks/progress.js';
+import {PROGRESS_KEY, normalizeProgress} from '../pyblocks/progress.js';
+import {normalizeProgress as learnNormalize} from '../learn/progress.js';
 import {CT_TAGS as PY_TAGS, ACTIVITIES} from '../pyblocks/activities.js';
 import {CT_TAGS as KG_TAGS} from '../kg/plans.js';
 import {LESSONS as KG_LESSONS} from '../kg/lessons.js';
@@ -24,7 +25,9 @@ test('a Python Blocks link makes that activity current and keeps saved work', ()
   const p = JSON.parse(s.m.get(PROGRESS_KEY));
   assert.equal(p.current, 'tiranga'); assert.equal(p.speed, 4); assert.equal(p.activities.line.stars, 3);
   const e = mem(); assert.equal(applyOpen({kind: 'py', id: 'square'}, e), 'pyblocks'); assert.equal(JSON.parse(e.m.get(PROGRESS_KEY)).current, 'square');
-  const u = mem(); assert.equal(applyOpen({kind: 'py', id: 'no-such'}, u), null); assert.equal(u.m.size, 0);
+  // an id that is no activity: the page opens and its own store drops the id (no lesson list in the first download)
+  const u = mem(); assert.equal(applyOpen({kind: 'py', id: 'no-such'}, u), 'pyblocks');
+  assert.equal(normalizeProgress(JSON.parse(u.m.get(PROGRESS_KEY)), new Set(ACTIVITIES.map(a => a.id))).current, null);
 });
 
 test('a Learn link selects the lesson; an ML link opens ML Studio', () => {
@@ -32,7 +35,7 @@ test('a Learn link selects the lesson; an ML link opens ML Studio', () => {
   assert.equal(JSON.parse(s.m.get('duetblox-learning-v1')).selected, 'image-detective');
   assert.equal(applyOpen({kind: 'ml', id: 'pose'}, mem()), 'ml');
   assert.equal(applyOpen({kind: 'ml', id: 'dance'}, mem()), null);
-  assert.equal(applyOpen({kind: 'learn', id: 'nope'}, mem()), null);
+  assert.equal(learnNormalize({version: 1, selected: 'nope'}).selected, LESSONS[0].id);
 });
 
 test('the address loses ?open= and keeps ?lang=', () => {
@@ -46,6 +49,11 @@ test('the address loses ?open= and keeps ?lang=', () => {
 const STRANDS = new Set(['abs', 'pat', 'dec', 'alg', 'ai6-1', 'ai6-2', 'ai6-3', 'ai6-4', 'ai7-1', 'ai7-2', 'ai7-3', 'ai7-4', 'ai8-1', 'ai8-2', 'ai8-3', 'ai8-4', 'prj']);
 const okTag = (t, kg) => Array.isArray(t) && t.length === 3 && (kg ? ['nursery', 'lkg', 'ukg'].includes(t[0]) : /^[3-8](-[3-8])?$/.test(t[0]))
   && t[1].split(' ').every(x => STRANDS.has(x)) && Number.isInteger(t[2]) && t[2] >= 5 && t[2] <= 120;
+test('opening a link loads no lesson list (they stay out of the first download)', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('./open-link.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /from '\.\.\/(?:pyblocks\/activities|learn\/lessons|kg\/lessons)\.js'/);
+});
+
 test('every KG lesson, Python Blocks activity, Learn lesson and ML Studio kind has a CBSE CT & AI tag', () => {
   for (const a of ACTIVITIES) assert.ok(okTag(PY_TAGS[a.id]), 'pyblocks ' + a.id);
   for (const l of KG_LESSONS) assert.ok(okTag(KG_TAGS[l.id], true), 'kg ' + l.id);
