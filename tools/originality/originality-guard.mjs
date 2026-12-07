@@ -91,6 +91,8 @@ export function visible(file, src) {
 /* ---------- check ---------- */
 export function check(file, src, { challenge = false, known = [], allow = [] } = {}) {
   const hits = [];
+  // a name split over two elements in the markup ("DUET<span>Blox</span>")
+  if (/\.(jsx|html?)$/i.test(file)) for (const m of src.matchAll(/DUET\s*<span[^>]*>\s*Blox\b/g)) hits.push({ file, text: m[0], where: m[0], why: 'the app is called DUET Jugnu now', known: '' });
   const rules = challenge ? BANNED.concat(BANNED_CHALLENGE) : BANNED;
   for (const s of visible(file, src)) {
     for (const line of String(s).split('\n')) {

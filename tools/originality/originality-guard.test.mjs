@@ -19,6 +19,7 @@ test('old names in visible text are caught (JS strings, PHP strings, HTML, JSON,
   assert.ok(has('a.js', "x = 'boards: Quarky, Wizbot, evive'").length >= 1);
   assert.ok(has('a.js', "x = 'This is to certify that'").length === 1);
   assert.ok(has('a.js', "x = 'Kachhua Code'").length === 1 && has('a.js', "x = 'Chitra Blocks'").length === 1);
+  assert.deepEqual(has('a.jsx', 'const b = <strong>DUET<span>Blox</span></strong>;'), ['DUET<span>Blox']);
 });
 test('ids, URLs, file names, comments and rename notes are allowed', () => {
   assert.deepEqual(has('a.js', "// Junior Blocks editor (route #/junior)\nconst u = '../duetblox/'; /* DUETBlox */ const f = 'DUETBlox-Hello-Fox.junior.json';"), []);
