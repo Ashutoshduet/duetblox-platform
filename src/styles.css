@@ -41,3 +41,5 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 .pyblocks-banner>.button{margin-left:auto}
 .pyblocks-banner:hover{background:#fff3d6}
 @media(max-width:800px){.pyblocks-banner>.button{margin-left:0}}
+/* Build 11: the DUET Jugnu name and its line stay on one line in the sidebar */
+.brand{font-size:21px;letter-spacing:-.8px}.brand>span{white-space:nowrap}.brand small{letter-spacing:.55px}
