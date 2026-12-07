@@ -30,7 +30,8 @@ test('review round 1: rename notes cover only their own clause; JSX text beside 
   assert.deepEqual(has('a.md', 'Middle blocks with typed answers'), ['Middle blocks']);
   assert.deepEqual(has('a.md', 'Senior Python text'), ['Senior Python']);
   assert.deepEqual(has('a.md', 'Nova Class 3–5 picture tasks, Orbit blocks, Zenith Python; middle school, senior secondary'), []);
-  assert.deepEqual(has('a.md', 'Chingari · Class 3–5 and Mashaal (9-12)'), ['Chingari ·', 'Mashaal (9']);
+  assert.deepEqual(has('a.md', 'Chingari · Class 3–5'), ['Chingari ·']);
+  assert.deepEqual(has('a.md', 'Which band? Mashaal (9-12)'), ['Mashaal (9']);
   assert.deepEqual(has('a.md', 'spark plug chingari deta hai; ज्वाला (फ़्लेम) सेंसर; मशाल दिवा'), []);   // the ordinary words spark / flame / torch stay
   assert.deepEqual(has('a.php', "<?php $s = 'line one\nJunior Blocks';"), ['Junior Blocks']);
 });
