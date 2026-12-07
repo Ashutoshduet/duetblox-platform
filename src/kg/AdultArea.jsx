@@ -10,6 +10,7 @@ import {AVATARS, AVATAR_COLORS, ICONS, ITEMS, MARKS, artURL} from './art.js';
 import {totalStars} from './store.js';
 import {localVoice} from './voice.js';
 import {kgToJunior} from './junior-export.js';
+import {setLang, useLang} from '../i18n/lang.js';
 
 const WORDS = {
   en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'],
@@ -183,6 +184,7 @@ function SettingsTab({lang, data, store, onExit}) {
   return <div className="kg-adult-section">
     <label className="kg-check"><input type="checkbox" checked={s.voice} disabled={!voiceOk && !s.voice} onChange={(e) => store.setSettings({voice: e.target.checked})}/>{t(lang, 'voiceOn')}</label>
     <p className="kg-muted">{voiceOk ? t(lang, 'voiceOk') : t(lang, 'voiceNone')}</p>
+    <p className="kg-muted" data-kg-voicelangs>{t(lang, 'voiceLangs')}</p>
     <label className="kg-check"><input type="checkbox" checked={s.sound} onChange={(e) => store.setSettings({sound: e.target.checked})}/>{t(lang, 'soundsOn')}</label>
     <label className="kg-check"><input type="checkbox" checked={s.openAll} data-kg-openall onChange={(e) => store.setSettings({openAll: e.target.checked})}/>{t(lang, 'openAll')}</label>
     <p className="kg-muted">{t(lang, 'privacy')}</p>
@@ -193,7 +195,7 @@ function SettingsTab({lang, data, store, onExit}) {
 
 /** The teacher / parent area (behind the gate). */
 export default function AdultArea({store, data, onClose, onExit, onClass, onTeacherLesson, onOpenJunior}) {
-  const lang = data.settings.lang;
+  const lang = useLang(); // the one DUET Jugnu language
   const [tab, setTab] = useState('plans');
   const top = useRef(null);
   useEffect(() => { top.current?.focus?.(); }, []);
@@ -201,7 +203,7 @@ export default function AdultArea({store, data, onClose, onExit, onClass, onTeac
   return <div className="kg-adult" data-kg-screen="adult" data-kg-tab={tab}>
     <header className="kg-adult-head" ref={top} tabIndex={-1}>
       <div><h1>{t(lang, 'course')}</h1><p className="kg-muted">{t(lang, 'intro')}</p></div>
-      <div className="kg-langs" role="group" aria-label={t(lang, 'language')}>{[['en', 'English'], ['hi', 'हिन्दी'], ['hg', 'Hinglish']].map(([id, label]) => <button key={id} className={`kg-chip ${lang === id ? 'on' : ''}`} aria-pressed={lang === id} data-kg-lang={id} onClick={() => store.setSettings({lang: id})}>{label}</button>)}</div>
+      <div className="kg-langs" role="group" aria-label={t(lang, 'language')}>{[['en', 'English'], ['hi', 'हिन्दी'], ['hg', 'Hinglish']].map(([id, label]) => <button key={id} className={`kg-chip ${lang === id ? 'on' : ''}`} aria-pressed={lang === id} data-kg-lang={id} onClick={() => { setLang(id); store.setSettings({lang: id}); }}>{label}</button>)}</div>
       <button className="kg-btn" data-kg-close onClick={onClose}>{t(lang, 'close')}</button>
     </header>
     <nav className="kg-tabs" role="tablist">{tabs.map(([id, key]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} data-kg-tabbtn={id} onClick={() => setTab(id)}>{t(lang, key)}</button>)}</nav>

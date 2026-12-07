@@ -1,6 +1,8 @@
 import React, {useId, useMemo} from 'react';
 import {ACTORS, ITEMS, MARKS, ROCKS, ICONS, SOUND_COLORS, background, artURL, zuniPose} from './art.js';
 import {COLORS} from './engine.js';
+import {t} from './i18n.js';
+import {getLang} from '../i18n/lang.js';
 
 const SIZE = {'-2': .6, '-1': .8, 0: 1, 1: 1.25, 2: 1.5};
 const flower = (cx, cy, color, r = 30) => <g className="kg-paint" key={`${cx},${cy}`}>
@@ -32,7 +34,7 @@ function Stage({lesson, view, mini = false, onTapActor, onTapCell, tappable = []
     return [Math.floor(p.x / 100), Math.floor(p.y / 100)];
   };
   return <svg className={`kg-stage ${mini ? 'kg-stage-mini' : ''} ${className}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet"
-    role="img" aria-label={mini ? 'Goal picture' : 'Stage'} data-kg-stage={mini ? 'goal' : 'main'} data-fx={view.fx}
+    role="img" aria-label={t(getLang(), mini ? 'a_goalPicture' : 'a_stage')} data-kg-stage={mini ? 'goal' : 'main'} data-fx={view.fx}
     onPointerDown={!mini && onTapCell ? (e) => { const [x, y] = cellOf(e); onTapCell(x, y, e); } : undefined}>
     <defs><clipPath id={clip}><rect width={W} height={H} rx={mini ? 18 : 26}/></clipPath></defs>
     <g clipPath={`url(#${clip})`}>

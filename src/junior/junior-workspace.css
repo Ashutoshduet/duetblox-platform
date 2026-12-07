@@ -249,3 +249,9 @@
  .junior-trigger-settings {min-height:34px;padding:3px 0;}
 }
 @media(max-width:380px) {.junior-mobile-state{display:none;}.junior-view-switch button{padding:0 10px;}}
+/* Build 12: the language switch on the purple Titli Blocks bar */
+.junior-topbar .junior-lang{background:#ffffff1c;border-color:#ffffff33;color:white;height:40px}
+.junior-topbar .junior-lang select{color:white}
+.junior-topbar .junior-lang select option{color:#30334e}
+@media (max-width:800px){.junior-topbar .junior-lang{order:3;height:38px}}
+@media (max-width:480px){.junior-topbar .junior-lang svg{display:none}.junior-topbar .junior-lang{padding-left:4px}}

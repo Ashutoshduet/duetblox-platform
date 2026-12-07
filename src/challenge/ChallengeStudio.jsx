@@ -7,6 +7,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowLeft, Blocks, Check, Code2, Lightbulb, List, Play, Send, Square, Trophy, Turtle, Type, X} from 'lucide-react';
 import {useLessonLocale, setLessonLocale} from '../learn/LearnCenter.jsx';
+import {langFromCode} from '../i18n/lang.js';
 import BlocklyPane, {prepareBlockly} from '../pyblocks/BlocklyPane.jsx';
 import CodeView from '../pyblocks/CodeView.jsx';
 import TurtleStage from '../pyblocks/TurtleStage.jsx';
@@ -104,7 +105,7 @@ export default function ChallengeStudio({active = true}) {
   const [deciding, setDeciding] = useState('');     // the late submission being decided (its buttons are off meanwhile)
   const runner = useRef(null), stage = useRef(null), blocks = useRef(null), saveTimer = useRef(0);
   useMemo(() => prepareBlockly(locale), [locale]);
-  useEffect(() => {const l = P.get('lang'); if (['en', 'hi', 'hg'].includes(l) && l !== locale) setLessonLocale(l);}, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {const l = langFromCode(P.get('lang')); if (l && l !== locale) setLessonLocale(l);}, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // one warm Python worker for this page
   useEffect(() => {

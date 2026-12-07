@@ -9,7 +9,8 @@ import {AVATARS, AVATAR_COLORS, ICONS, MARKS, ITEMS, ACTORS, ROCKS, artURL, zuni
 import {setSoundEnabled, unlockAudio, play} from './sound.js';
 import {stopSpeaking} from './voice.js';
 import {planFor} from './plans.js';
-import {t, htmlLang} from './i18n.js';
+import {t, htmlLang, animalName} from './i18n.js';
+import {useLang} from '../i18n/lang.js';
 
 export const kgStore = createKGStore();
 const LOCK = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><rect x="14" y="28" width="36" height="28" rx="6" fill="#fff" fill-opacity=".25"/><path d="M22 28v-8a10 10 0 0 1 20 0v8"/></svg>';
@@ -30,6 +31,7 @@ function Avatar({profile, size = 'm'}) {
 }
 
 function ProfilePicker({data, onPick, onAdult}) {
+  const lang = useLang();
   const [adding, setAdding] = useState(Object.keys(data.profiles).length === 0);
   const [animal, setAnimal] = useState(null);
   const profiles = Object.entries(data.profiles).sort((a, b) => a[1].created - b[1].created);
@@ -41,29 +43,30 @@ function ProfilePicker({data, onPick, onAdult}) {
     <div className="kg-screen-top">
       <img className="kg-logo-zuni" alt="" src={artURL(zuniPose('hello'))}/>
       <span className="kg-grow"/>
-      <button className="kg-adult-btn" aria-label="Grown-ups" {...press(onAdult)}><span dangerouslySetInnerHTML={{__html: LOCK}}/></button>
+      <button className="kg-adult-btn" aria-label={t(lang, 'a_grownups')} {...press(onAdult)}><span dangerouslySetInnerHTML={{__html: LOCK}}/></button>
     </div>
-    {!adding && <div className="kg-avatar-grid" aria-label="Who is playing?">
-      {profiles.map(([id, p]) => <button key={id} className="kg-avatar-btn" aria-label={`child ${p.animal} ${p.color}`} data-kg-profile={id} {...press(() => { unlockAudio(); play('pop'); onPick(id); })}>
+    {!adding && <div className="kg-avatar-grid" aria-label={t(lang, 'a_who')}>
+      {profiles.map(([id, p]) => <button key={id} className="kg-avatar-btn" aria-label={t(lang, 'a_child', {animal: animalName(lang, p.animal), color: p.color})} data-kg-profile={id} {...press(() => { unlockAudio(); play('pop'); onPick(id); })}>
         <Avatar profile={p} size="l"/><span className="kg-avatar-stars"><i dangerouslySetInnerHTML={{__html: ICONS.star}}/>{totalStars(p)}</span>
       </button>)}
-      {!full && <button className="kg-avatar-btn kg-avatar-add" aria-label="New child" data-kg-add {...press(() => { unlockAudio(); setAdding(true); setAnimal(null); })}><span className="kg-avatar kg-avatar-l kg-plus" dangerouslySetInnerHTML={{__html: PLUS}}/></button>}
+      {!full && <button className="kg-avatar-btn kg-avatar-add" aria-label={t(lang, 'a_newChild')} data-kg-add {...press(() => { unlockAudio(); setAdding(true); setAnimal(null); })}><span className="kg-avatar kg-avatar-l kg-plus" dangerouslySetInnerHTML={{__html: PLUS}}/></button>}
     </div>}
     {adding && <div className="kg-new">
-      {!animal && <div className="kg-animal-grid" aria-label="Choose your picture">
-        {ANIMALS.map((a) => { const none = AVATAR_COLORS.every((_, i) => taken(a, i)); return <button key={a} className={`kg-animal ${none ? 'kg-taken' : ''}`} disabled={none} aria-label={`picture ${a}`} data-kg-animal={a} {...press(() => { if (none) return; play('pop'); setAnimal(a); })}><img alt="" src={artURL(AVATARS[a])}/></button>; })}
+      {!animal && <div className="kg-animal-grid" aria-label={t(lang, 'a_choosePicture')}>
+        {ANIMALS.map((a) => { const none = AVATAR_COLORS.every((_, i) => taken(a, i)); return <button key={a} className={`kg-animal ${none ? 'kg-taken' : ''}`} disabled={none} aria-label={t(lang, 'a_picture', {animal: animalName(lang, a)})} data-kg-animal={a} {...press(() => { if (none) return; play('pop'); setAnimal(a); })}><img alt="" src={artURL(AVATARS[a])}/></button>; })}
       </div>}
-      {animal && <div className="kg-color-row" aria-label="Choose your colour">
-        {AVATAR_COLORS.map((c, i) => <button key={c} className={`kg-color-pick ${taken(animal, i) ? 'kg-taken' : ''}`} disabled={taken(animal, i)} aria-label={`colour ${i}`} data-kg-color={i} style={{background: c}} {...press(() => { if (!taken(animal, i)) create(animal, i); })}><img alt="" src={artURL(AVATARS[animal])}/></button>)}
+      {animal && <div className="kg-color-row" aria-label={t(lang, 'a_chooseColour')}>
+        {AVATAR_COLORS.map((c, i) => <button key={c} className={`kg-color-pick ${taken(animal, i) ? 'kg-taken' : ''}`} disabled={taken(animal, i)} aria-label={t(lang, 'a_colour', {n: i})} data-kg-color={i} style={{background: c}} {...press(() => { if (!taken(animal, i)) create(animal, i); })}><img alt="" src={artURL(AVATARS[animal])}/></button>)}
       </div>}
-      {profiles.length > 0 && <button className="kg-round kg-back" aria-label="Back" {...press(() => (animal ? setAnimal(null) : setAdding(false)))}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>}
+      {profiles.length > 0 && <button className="kg-round kg-back" aria-label={t(lang, 'a_back')} {...press(() => (animal ? setAnimal(null) : setAdding(false)))}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>}
     </div>}
   </div>;
 }
 
 function LessonStone({lesson, stars, open, current, onOpen}) {
+  const lang = useLang();
   const art = lessonArt(lesson.icon);
-  return <button className={`kg-stone ${open ? '' : 'kg-locked'} ${current ? 'kg-current' : ''}`} disabled={!open} aria-label={`lesson ${lesson.id}${open ? '' : ' locked'}`} data-kg-stone={lesson.id} data-stars={stars || 0} {...press(() => { unlockAudio(); onOpen(lesson.id); })}>
+  return <button className={`kg-stone ${open ? '' : 'kg-locked'} ${current ? 'kg-current' : ''}`} disabled={!open} aria-label={t(lang, open ? 'a_lesson' : 'a_locked', {id: lesson.id})} data-kg-stone={lesson.id} data-stars={stars || 0} {...press(() => { unlockAudio(); onOpen(lesson.id); })}>
     <span className="kg-stone-pic">{art.src ? <img alt="" src={art.src}/> : <span dangerouslySetInnerHTML={{__html: art.html}}/>}</span>
     <span className="kg-stone-stars">{[1, 2, 3].map((i) => <i key={i} className={i <= (stars || 0) ? 'on' : ''} dangerouslySetInnerHTML={{__html: ICONS.star}}/>)}</span>
     {!open && <span className="kg-stone-lock" dangerouslySetInnerHTML={{__html: LOCK}}/>}
@@ -71,22 +74,23 @@ function LessonStone({lesson, stars, open, current, onOpen}) {
 }
 
 function UnitMap({data, profileId, onOpen, onSwitch, onAdult}) {
+  const lang = useLang();
   const profile = data.profiles[profileId];
   const open = unlockedLessons(LESSONS, profile, data.settings.openAll);
   const firstOpenNotDone = LESSONS.find((l) => open.has(l.id) && !profile.stars[l.id])?.id;
   useEffect(() => { document.querySelector(`[data-kg-stone="${firstOpenNotDone}"]`)?.scrollIntoView?.({block: 'center', behavior: 'instant'}); }, []);
   return <div className="kg-screen kg-map" data-kg-screen="map">
     <div className="kg-screen-top">
-      <button className="kg-avatar-switch" aria-label="Change child" {...press(onSwitch)}><Avatar profile={profile}/><span dangerouslySetInnerHTML={{__html: SWITCH}}/></button>
-      <span className="kg-total" aria-label={`${totalStars(profile)} stars`}><i dangerouslySetInnerHTML={{__html: ICONS.star}}/><b data-kg-total>{totalStars(profile)}</b></span>
+      <button className="kg-avatar-switch" aria-label={t(lang, 'a_changeChild')} {...press(onSwitch)}><Avatar profile={profile}/><span dangerouslySetInnerHTML={{__html: SWITCH}}/></button>
+      <span className="kg-total" aria-label={t(lang, 'a_stars', {n: totalStars(profile)})}><i dangerouslySetInnerHTML={{__html: ICONS.star}}/><b data-kg-total>{totalStars(profile)}</b></span>
       <span className="kg-grow"/>
-      <button className="kg-adult-btn" aria-label="Grown-ups" {...press(onAdult)}><span dangerouslySetInnerHTML={{__html: LOCK}}/></button>
+      <button className="kg-adult-btn" aria-label={t(lang, 'a_grownups')} {...press(onAdult)}><span dangerouslySetInnerHTML={{__html: LOCK}}/></button>
     </div>
     <div className="kg-units">
       {UNITS.map((u) => {
         const lessons = LESSONS.filter((l) => l.unit === u.id), got = lessons.reduce((n, l) => n + (profile.stars[l.id] || 0), 0);
         return <section key={u.id} className="kg-unit" style={{'--uc': u.color}} data-kg-unit={u.id}>
-          <div className="kg-unit-badge"><span dangerouslySetInnerHTML={{__html: unitIcon[u.icon]}}/><small aria-label={`${got} of ${lessons.length * 3} stars`}>{got}/{lessons.length * 3}</small></div>
+          <div className="kg-unit-badge"><span dangerouslySetInnerHTML={{__html: unitIcon[u.icon]}}/><small aria-label={t(lang, 'a_starsOf', {got, all: lessons.length * 3})}>{got}/{lessons.length * 3}</small></div>
           <div className="kg-unit-path">{lessons.map((l) => <LessonStone key={l.id} lesson={l} stars={profile.stars[l.id]} open={open.has(l.id)} current={l.id === firstOpenNotDone} onOpen={onOpen}/>)}</div>
         </section>;
       })}
@@ -105,7 +109,7 @@ export default function KGCourse({onExit, onOpenJunior}) {
   const [classAt, setClassAt] = useState(null);
   const [cmd, setCmd] = useState(null);
   const [runKey, setRunKey] = useState(0);
-  const settings = data.settings, lang = settings.lang;
+  const settings = data.settings, lang = useLang(); // one language for DUET Jugnu (the KG settings follow it)
   useEffect(() => { setSoundEnabled(settings.sound); }, [settings.sound]);
   useEffect(() => () => stopSpeaking(), []);
   useEffect(() => { const sync = (e) => { if (e.key === null || e.key === 'duetblox:kg:v1') kgStore.reload(); }; window.addEventListener('storage', sync); return () => window.removeEventListener('storage', sync); }, []);

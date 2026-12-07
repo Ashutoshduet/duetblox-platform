@@ -7,6 +7,8 @@ import {freePalette} from './lessons.js';
 import {initialView, applyFrame, frameTime, frameSound} from './view.js';
 import {play, unlockAudio} from './sound.js';
 import {speak} from './voice.js';
+import {t, kgBlockWord} from './i18n.js';
+import {getLang, useLang} from '../i18n/lang.js';
 
 const CAT = {move: '#2f80ed', look: '#8b5cf6', sound: '#e64980', color: '#f08c00', control: '#f5a524', event: '#12b886'};
 let uid = 0;
@@ -16,7 +18,7 @@ const withIds = (blocks) => blocks.map((b) => ({...b, id: `k${++uid}`, ...(b.chi
 const programWithIds = (p) => ({scripts: p.scripts.map((s) => ({...s, blocks: withIds(s.blocks)}))});
 const clone = (p) => JSON.parse(JSON.stringify(p));
 const tplKey = (b) => `${b.type}:${b.choice || ''}`;
-const blockLabel = (b) => b.choice ? `${b.type} ${b.choice}` : b.type;
+const blockLabel = (b, lang = 'en') => b.choice ? `${kgBlockWord(lang, b.type)} ${b.choice}` : kgBlockWord(lang, b.type);
 
 /** The picture of a block (also used on print sheets and in the teacher area). */
 export function BlockFace({block, numbers = false, small = false, onNumber, numAttr}) {
@@ -31,7 +33,7 @@ export function BlockFace({block, numbers = false, small = false, onNumber, numA
       <span className="kg-ico" dangerouslySetInnerHTML={{__html: icon}}/>
       {block.type === 'color' && <span className="kg-swatch" style={{background: COLORS[block.choice]}}/>}
     </span>
-    {showNum && <span className="kg-num" role={onNumber ? 'button' : undefined} aria-label={onNumber ? `number ${n}, tap to change` : `number ${n}`} data-kg-num={numAttr}
+    {showNum && <span className="kg-num" role={onNumber ? 'button' : undefined} aria-label={t(getLang(), onNumber ? 'a_numberTap' : 'a_number', {n})} data-kg-num={numAttr}
       onPointerDown={onNumber ? (e) => { e.stopPropagation(); e.preventDefault(); onNumber(); } : undefined}>
       <span className="kg-dots">{Array.from({length: n}, (_, i) => <i key={i}/>)}</span><b>{n}</b>
     </span>}
@@ -73,13 +75,13 @@ function GoalFilm({lesson, big, onClose, playing, onReplay, card}) {
   useEffect(() => { if (round >= 2) onReplay?.(false); }, [round]);
   useEffect(() => { if (playing) setRound(0); }, [playing]);
   return <div className={`kg-goal ${big ? 'kg-goal-big' : ''}`} style={{'--kg-ar': lesson.scene.cols / lesson.scene.rows}} data-kg-goal={big ? 'big' : 'small'} onPointerDown={(e) => { if (big && e.target === e.currentTarget) onClose(); }}>
-    <button className="kg-goal-frame" aria-label="Watch the goal" {...press(() => onReplay?.(true))}>
+    <button className="kg-goal-frame" aria-label={t(getLang(), 'a_watchGoal')} {...press(() => onReplay?.(true))}>
       <span className="kg-goal-eye" dangerouslySetInnerHTML={{__html: ICONS.show}}/>
       <Stage lesson={lesson} view={view} mini/>
       {!playing && <span className="kg-goal-replay" dangerouslySetInnerHTML={{__html: ICONS.flag}}/>}
     </button>
     {card && <div className="kg-countcard" aria-label={`${card.n} ${card.kind}`}><img alt="" src={artURL(MARKS[card.kind] || ITEMS[card.kind])}/><span>{Array.from({length: card.n}, (_, i) => <i key={i}/>)}</span></div>}
-    {big && <button className="kg-goal-ok" aria-label="Start" {...press(onClose)}><span dangerouslySetInnerHTML={{__html: ICONS.flag}}/></button>}
+    {big && <button className="kg-goal-ok" aria-label={t(getLang(), 'a_start')} {...press(onClose)}><span dangerouslySetInnerHTML={{__html: ICONS.flag}}/></button>}
   </div>;
 }
 
@@ -93,7 +95,7 @@ function Confetti() {
  */
 export default function LessonPlayer({lesson, mode = 'child', settings, avatar, onPass, onExit, onNext, onFree, onBackToLesson, classBar, initialProgram, command}) {
   const free = mode === 'free', tapLesson = lesson.kind === 'tap';
-  const lang = settings?.lang || 'en';
+  const lang = useLang(); // the one DUET Jugnu language (settings.lang follows it)
   const palette = useMemo(() => (free ? freePalette(lesson) : lesson.palette), [lesson, free]);
   const numbers = Boolean(lesson.numbers);
   const [program, setProgram] = useState(() => programWithIds(initialProgram ? normalizeProgram(lesson, initialProgram) : starterProgram(lesson)));
@@ -347,12 +349,12 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   return <div ref={root} className={`kg-player kg-mode-${mode} ${tapLesson ? 'kg-taplesson' : ''}`} data-kg-lesson={lesson.id} data-kg-running={running ? '1' : '0'} data-kg-result={result ? (result.pass ? 'pass' : 'try') : ''}>
     <div className="kg-topbar">
       {classBar || <>
-        <button className="kg-round kg-map-btn" aria-label="Map" {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.home}}/></button>
+        <button className="kg-round kg-map-btn" aria-label={t(lang, 'a_map')} {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.home}}/></button>
         {avatar && <span className="kg-mini-avatar" style={{background: AVATAR_COLORS[avatar.color]}}><img alt="" src={artURL(AVATARS[avatar.animal])}/></span>}
         <span className="kg-lesson-dots" aria-hidden="true">{free ? <span className="kg-free-badge" dangerouslySetInnerHTML={{__html: ICONS.paint}}/> : null}</span>
         <span className="kg-grow"/>
-        {free && <button className="kg-round" aria-label="Back to the lesson" {...press(onBackToLesson)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>}
-        {!free && <button className={`kg-round kg-hint-btn ${tries >= 1 && !result?.pass ? 'kg-glow' : ''}`} aria-label="Hint" {...press(showHint)}><span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M32 6a18 18 0 0 0-10 33v7h20v-7A18 18 0 0 0 32 6Z" fill="#ffd43b"/><path d="M24 54h16M27 60h10"/></svg>'}}/></button>}
+        {free && <button className="kg-round" aria-label={t(lang, 'a_backLesson')} {...press(onBackToLesson)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>}
+        {!free && <button className={`kg-round kg-hint-btn ${tries >= 1 && !result?.pass ? 'kg-glow' : ''}`} aria-label={t(lang, 'a_hint')} {...press(showHint)}><span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M32 6a18 18 0 0 0-10 33v7h20v-7A18 18 0 0 0 32 6Z" fill="#ffd43b"/><path d="M24 54h16M27 60h10"/></svg>'}}/></button>}
       </>}
     </div>
     <div className="kg-main">
@@ -362,14 +364,14 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
         <Stage lesson={lesson} view={view} onTapActor={onTapActor} onTapCell={onTapCell} tappable={tappable} className="kg-stage-main"/>
       </div>
       <div className={`kg-controls ${palette.length > 8 ? 'kg-wide' : ''}`}>
-        {(!tapLesson && flagLesson) ? <button className={`kg-play ${running ? 'kg-stop' : ''}`} aria-label={running ? 'Stop' : 'Play'} {...press(pressPlay)} data-kg-play>
+        {(!tapLesson && flagLesson) ? <button className={`kg-play ${running ? 'kg-stop' : ''}`} aria-label={t(lang, running ? 'a_stop' : 'a_play')} {...press(pressPlay)} data-kg-play>
           <span dangerouslySetInnerHTML={{__html: running ? '<svg viewBox="0 0 64 64"><rect x="18" y="18" width="28" height="28" rx="5" fill="#fff"/></svg>' : '<svg viewBox="0 0 64 64"><path d="M22 14l30 18-30 18Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>'}}/>
         </button> : null}
-        <button className="kg-round kg-reset" aria-label="Start again" {...press(() => { unlockAudio(); reset(); })} data-kg-reset>
+        <button className="kg-round kg-reset" aria-label={t(lang, 'a_startAgain')} {...press(() => { unlockAudio(); reset(); })} data-kg-reset>
           <span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30a17 17 0 1 0 6-14"/><path d="M14 8v12h12"/></svg>'}}/>
         </button>
-        {!tapLesson && <div key={'pal' + wiggle} className={`kg-palette ${wiggle ? 'kg-wig' : ''}`} aria-label="Picture blocks">
-          {palette.map((tpl) => <div key={tplKey(tpl)} className="kg-block kg-pal" role="button" aria-label={`block ${blockLabel(tpl)}`} data-kg-pal={tplKey(tpl)}
+        {!tapLesson && <div key={'pal' + wiggle} className={`kg-palette ${wiggle ? 'kg-wig' : ''}`} aria-label={t(lang, 'a_palette')}>
+          {palette.map((tpl) => <div key={tplKey(tpl)} className="kg-block kg-pal" role="button" aria-label={t(lang, 'a_block', {b: blockLabel(tpl, lang)})} data-kg-pal={tplKey(tpl)}
             onPointerDown={(e) => onPress(e, {source: 'palette', tpl})}>
             <BlockFace block={{...tpl, value: tpl.value || (tpl.type === 'repeat' ? 2 : 1)}} numbers={numbers}/>
           </div>)}
@@ -393,7 +395,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
                   <div className="kg-loop-body">
                     {(b.children || []).map((c, ci) => {
                       const cat = `${si}:${bi}:${ci}`, csrc = drag?.payload.source === 'strip' && drag.payload.from.strip === si && drag.payload.from.inside === bi && drag.payload.from.index === ci;
-                      return <div key={c.id} className={`kg-block ${running1 === cat ? 'kg-running' : ''}`} data-kg-blk={cat} role="button" aria-label={`code ${blockLabel(c)}`} {...(csrc ? {'data-kg-dragsrc': ''} : {})}
+                      return <div key={c.id} className={`kg-block ${running1 === cat ? 'kg-running' : ''}`} data-kg-blk={cat} role="button" aria-label={t(lang, 'a_code', {b: blockLabel(c, lang)})} {...(csrc ? {'data-kg-dragsrc': ''} : {})}
                         onPointerDown={(e) => { e.stopPropagation(); onPress(e, {source: 'strip', tpl: c, from: {strip: si, index: ci, inside: bi}}); }}>
                         <BlockFace block={c} numbers={numbers} onNumber={numbers && KG_BLOCKS[c.type].num ? () => changeNumber(si, ci, bi) : undefined} numAttr={cat}/>
                       </div>;
@@ -401,7 +403,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
                     <div className="kg-slot kg-slot-in" aria-hidden="true"/>
                   </div>
                 </div>;
-                return <div key={b.id} className={`kg-block ${running1 === at ? 'kg-running' : ''}`} data-kg-blk={at} role="button" aria-label={`code ${blockLabel(b)}`} {...(isSrc ? {'data-kg-dragsrc': ''} : {})}
+                return <div key={b.id} className={`kg-block ${running1 === at ? 'kg-running' : ''}`} data-kg-blk={at} role="button" aria-label={t(lang, 'a_code', {b: blockLabel(b, lang)})} {...(isSrc ? {'data-kg-dragsrc': ''} : {})}
                   onPointerDown={(e) => { e.stopPropagation(); setActiveStrip(si); onPress(e, {source: 'strip', tpl: b, from: {strip: si, index: bi, inside: null}}); }}>
                   <BlockFace block={b} numbers={numbers} onNumber={numbers && KG_BLOCKS[b.type].num ? () => changeNumber(si, bi, null) : undefined} numAttr={at}/>
                 </div>;
@@ -410,23 +412,23 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
             </div>
           </div>;
         })}
-        <div className={`kg-bin ${drag?.payload.source === 'strip' ? 'kg-bin-show' : ''} ${drag?.over?.kind === 'bin' ? 'kg-bin-over' : ''}`} data-kg-bin aria-label="Bin">
+        <div className={`kg-bin ${drag?.payload.source === 'strip' ? 'kg-bin-show' : ''} ${drag?.over?.kind === 'bin' ? 'kg-bin-over' : ''}`} data-kg-bin aria-label={t(lang, 'a_bin')}>
           <span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18h40M26 18v-6h12v6M16 18l3 36q0 4 4 4h18q4 0 4-4l3-36"/><path d="M27 28v20M37 28v20"/></svg>'}}/>
         </div>
       </div>}
     </div>
     {drag && <div ref={ghostRef} className="kg-ghost" style={{transform: `translate(${drag.x}px, ${drag.y}px)`, width: drag.w, height: drag.h}}><div className="kg-block"><BlockFace block={drag.payload.tpl} numbers={numbers}/></div></div>}
     {hint && hintGeom && <HintHand geom={hintGeom} hint={hint} numbers={numbers}/>}
-    {reward && <div className="kg-reward" role="dialog" aria-label="Well done" data-kg-stars={reward.stars}>
+    {reward && <div className="kg-reward" role="dialog" aria-label={t(lang, 'a_wellDone')} data-kg-stars={reward.stars}>
       <Confetti/>
       <div className="kg-reward-card">
         <div className="kg-reward-stars">{[1, 2, 3].map((i) => <span key={i} className={`kg-star ${i <= reward.stars ? 'kg-star-on' : ''}`} style={{'--d': `${i * .25}s`}} dangerouslySetInnerHTML={{__html: ICONS.star}}/>)}</div>
         <img className="kg-reward-hero" alt="" src={artURL(zuniPose('cheer'))}/>
         <div className="kg-reward-actions">
-          <button className="kg-round" aria-label="Play again" {...press(() => { setReward(null); reset(); })}><span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30a17 17 0 1 0 6-14"/><path d="M14 8v12h12"/></svg>'}}/></button>
-          {onFree && !tapLesson && <button className="kg-round kg-free" aria-label="Free play" {...press(() => onFree(program))}><span dangerouslySetInnerHTML={{__html: ICONS.paint}}/></button>}
-          {onExit && mode !== 'class' && <button className="kg-round" aria-label="Map" {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.home}}/></button>}
-          {onNext && <button className="kg-round kg-next" aria-label="Next lesson" {...press(onNext)}><span dangerouslySetInnerHTML={{__html: ICONS.right}}/></button>}
+          <button className="kg-round" aria-label={t(lang, 'a_playAgain')} {...press(() => { setReward(null); reset(); })}><span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30a17 17 0 1 0 6-14"/><path d="M14 8v12h12"/></svg>'}}/></button>
+          {onFree && !tapLesson && <button className="kg-round kg-free" aria-label={t(lang, 'a_freePlay')} {...press(() => onFree(program))}><span dangerouslySetInnerHTML={{__html: ICONS.paint}}/></button>}
+          {onExit && mode !== 'class' && <button className="kg-round" aria-label={t(lang, 'a_map')} {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.home}}/></button>}
+          {onNext && <button className="kg-round kg-next" aria-label={t(lang, 'next')} {...press(onNext)}><span dangerouslySetInnerHTML={{__html: ICONS.right}}/></button>}
         </div>
       </div>
     </div>}

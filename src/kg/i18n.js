@@ -63,7 +63,44 @@ const S = {
   showHint: ['Show the hand hint', 'हाथ वाला संकेत', 'Haath wala hint'],
   endClass: ['End class mode', 'क्लास मोड बंद', 'Class mode band'],
   nursery: ['Nursery', 'नर्सरी', 'Nursery'], lkg: ['LKG', 'LKG', 'LKG'], ukg: ['UKG', 'UKG', 'UKG'],
+  // screen-reader labels of the children's screens (Build 12): read aloud by TalkBack / NVDA in the chosen language
+  a_grownups: ['Grown-ups', 'बड़ों के लिए', 'Badon ke liye'],
+  a_who: ['Who is playing?', 'कौन खेल रहा है?', 'Kaun khel raha hai?'],
+  a_child: ['child {animal} {color}', 'बच्चा: {animal}, रंग {color}', 'bachcha: {animal}, rang {color}'],
+  a_newChild: ['New child', 'नया बच्चा', 'Naya bachcha'],
+  a_choosePicture: ['Choose your picture', 'अपना चित्र चुनो', 'Apna picture chuno'],
+  a_picture: ['picture {animal}', 'चित्र: {animal}', 'picture: {animal}'],
+  a_chooseColour: ['Choose your colour', 'अपना रंग चुनो', 'Apna rang chuno'],
+  a_colour: ['colour {n}', 'रंग {n}', 'rang {n}'],
+  a_back: ['Back', 'वापस', 'Wapas'],
+  a_lesson: ['lesson {id}', 'पाठ {id}', 'lesson {id}'],
+  a_locked: ['lesson {id} locked', 'पाठ {id} – अभी बंद', 'lesson {id} – abhi band'],
+  a_changeChild: ['Change child', 'बच्चा बदलो', 'Bachcha badlo'],
+  a_stars: ['{n} stars', '{n} स्टार', '{n} stars'],
+  a_starsOf: ['{got} of {all} stars', '{all} में से {got} स्टार', '{all} mein se {got} stars'],
+  a_number: ['number {n}', 'संख्या {n}', 'number {n}'],
+  a_numberTap: ['number {n}, tap to change', 'संख्या {n}, बदलने के लिए टैप करो', 'number {n}, badalne ke liye tap karo'],
+  a_watchGoal: ['Watch the goal', 'लक्ष्य देखो', 'Goal dekho'],
+  a_start: ['Start', 'शुरू करो', 'Shuru karo'],
+  a_map: ['Map', 'नक्शा', 'Naksha'],
+  a_backLesson: ['Back to the lesson', 'पाठ पर वापस', 'Lesson par wapas'],
+  a_hint: ['Hint', 'संकेत', 'Hint'],
+  a_play: ['Play', 'चलाओ', 'Chalao'],
+  a_stop: ['Stop', 'रोको', 'Roko'],
+  a_startAgain: ['Start again', 'फिर से शुरू करो', 'Phir se shuru karo'],
+  a_palette: ['Picture blocks', 'चित्र ब्लॉक', 'Picture blocks'],
+  a_block: ['block {b}', 'ब्लॉक: {b}', 'block: {b}'],
+  a_code: ['code {b}', 'कोड: {b}', 'code: {b}'],
+  a_bin: ['Bin', 'कूड़ेदान', 'Kooda-daan'],
+  a_wellDone: ['Well done', 'शाबाश', 'Shabaash'],
+  a_playAgain: ['Play again', 'फिर से खेलो', 'Phir se khelo'],
+  a_freePlay: ['Free play', 'खुला खेल', 'Khula khel'],
+  a_goalPicture: ['Goal picture', 'लक्ष्य का चित्र', 'Goal ka picture'],
+  a_stage: ['Stage', 'मंच', 'Stage'],
+  voiceLangs: ['Spoken prompts come in English or Hindi only. With Hinglish chosen, the Hindi voice speaks.', 'बोलकर बताने वाले संकेत सिर्फ़ अंग्रेज़ी या हिन्दी में हैं। Hinglish चुनने पर हिन्दी आवाज़ बोलती है।', 'Bolkar batane wale sanket sirf English ya Hindi mein hain. Hinglish chunne par Hindi awaaz bolti hai.'],
 };
+export const ANIMAL_TEXT = {lion: ['lion', 'शेर', 'sher'], elephant: ['elephant', 'हाथी', 'haathi'], tiger: ['tiger', 'बाघ', 'baagh'], monkey: ['monkey', 'बंदर', 'bandar'], rabbit: ['rabbit', 'खरगोश', 'khargosh'], cat: ['cat', 'बिल्ली', 'billi'], dog: ['dog', 'कुत्ता', 'kutta'], owl: ['owl', 'उल्लू', 'ullu'], frog: ['frog', 'मेंढक', 'mendhak'], panda: ['panda', 'पांडा', 'panda'], bear: ['bear', 'भालू', 'bhaalu'], parrot: ['parrot', 'तोता', 'tota']};
+export const KG_BLOCK_TEXT = {right: ['right', 'दाएँ', 'right'], left: ['left', 'बाएँ', 'left'], up: ['up', 'ऊपर', 'upar'], down: ['down', 'नीचे', 'neeche'], home: ['home', 'घर', 'ghar'], hop: ['hop', 'कूदो', 'koodo'], spin: ['spin', 'घूमो', 'ghoomo'], grow: ['grow', 'बड़ा', 'bada'], shrink: ['shrink', 'छोटा', 'chhota'], hide: ['hide', 'छिपो', 'chhupo'], show: ['show', 'दिखो', 'dikho'], say: ['say', 'बोलो', 'bolo'], sound: ['sound', 'आवाज़', 'awaaz'], color: ['color', 'रंग', 'rang'], paint: ['paint', 'रंग भरो', 'rang bharo'], light: ['light', 'रोशनी', 'roshni'], wait: ['wait', 'रुको', 'ruko'], repeat: ['repeat', 'दोहराओ', 'dohrao'], message: ['message', 'संदेश', 'sandesh']};
 export const UNIT_TEXT = {
   w: [['Using the tablet', 'टैबलेट चलाना', 'Tablet chalana'], ['Tap, drag, play and take away.', 'टैप, खींचना, चलाना और हटाना।', 'Tap, kheenchna, chalana aur hatana.']],
   u1: [['Move and direction', 'चलना और दिशा', 'Chalna aur disha'], ['Right, left, up and down – one block is one step.', 'दाएँ, बाएँ, ऊपर, नीचे – एक ब्लॉक एक कदम।', 'Right, left, up, down – ek block ek kadam.']],
@@ -83,3 +120,5 @@ export function t(lang, key, vars = {}) {
 export const unitTitle = (lang, id) => UNIT_TEXT[id]?.[0][IDX[lang] ?? 0] || id;
 export const unitAbout = (lang, id) => UNIT_TEXT[id]?.[1][IDX[lang] ?? 0] || '';
 export const htmlLang = (lang) => (lang === 'hi' ? 'hi' : lang === 'hg' ? 'hi-Latn' : 'en');
+export const animalName = (lang, id) => ANIMAL_TEXT[id]?.[IDX[lang] ?? 0] || id;
+export const kgBlockWord = (lang, type) => KG_BLOCK_TEXT[type]?.[IDX[lang] ?? 0] || type;

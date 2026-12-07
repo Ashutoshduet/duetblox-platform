@@ -7,6 +7,7 @@ import {starterFile} from './examples.js';
 import {ACTIVITY_STARTERS} from './activity-starters.js';
 import './learn.css';
 import MascotCompanion from '../celebrations/MascotCompanion.jsx';
+import {setLang, useLang} from '../i18n/lang.js';
 import {celebrations} from '../celebrations/store.js';
 
 let storage;
@@ -14,7 +15,11 @@ try { storage = globalThis.localStorage; } catch { /* A restricted browser still
 const store = createProgressStore(storage);
 const icons = {Shapes, Blocks, Image, MessageCircle, Cpu, Gamepad2, HelpCircle, PenTool, Music, TrafficCone, Code2};
 const pageLabels = {junior: 'Titli Blocks', blocks: 'Blocks', ml: 'ML Studio', boards: 'Boards & robots', python: 'Python'};
-const useProgress = () => useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
+// The language is the one DUET Jugnu language (src/i18n/lang.js): every page changes together.
+const useProgress = () => {
+  const snap = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot), lang = useLang();
+  return snap.progress.locale === lang ? snap : {...snap, progress: {...snap.progress, locale: lang}};
+};
 const send = action => {
   const before = store.snapshot().progress;
   store.dispatch(action);
@@ -38,14 +43,14 @@ function useStorageSync() {
 }
 
 // Python Blocks shares this language choice so one switch changes both pages.
-export const useLessonLocale = () => useProgress().progress.locale;
-export const setLessonLocale = locale => send({type: 'locale', locale});
+export const useLessonLocale = () => useLang();
+export const setLessonLocale = locale => {setLang(locale); send({type: 'locale', locale});};
 
 export function LanguagePicker({locale, label = 'Lesson language'}) {
   return <div className="learn-languages" role="group" aria-label={label}>
-    <button lang="en" aria-pressed={locale === 'en'} onClick={() => send({type: 'locale', locale: 'en'})}>English</button>
-    <button lang="hi" aria-pressed={locale === 'hi'} onClick={() => send({type: 'locale', locale: 'hi'})}>हिन्दी</button>
-    <button lang="hi-Latn" aria-pressed={locale === 'hg'} onClick={() => send({type: 'locale', locale: 'hg'})}>Hinglish</button>
+    <button lang="en" aria-pressed={locale === 'en'} onClick={() => setLessonLocale('en')}>English</button>
+    <button lang="hi" aria-pressed={locale === 'hi'} onClick={() => setLessonLocale('hi')}>हिन्दी</button>
+    <button lang="hi-Latn" aria-pressed={locale === 'hg'} onClick={() => setLessonLocale('hg')}>Hinglish</button>
   </div>;
 }
 
