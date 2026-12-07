@@ -34,6 +34,8 @@ export const BANNED = [
   [/\bLevel\s*\d\s*·\s*(?:Foundation|Practitioner|Mentor)\b|स्तर\s*\d\s*·\s*(?:फ़ाउंडेशन|प्रैक्टिशनर|मेंटर)/, 'old educator levels – say Lab Sanchalak / Lab Shilpi / Lab Guru'],
   [/\bthis is to certify\b/i, 'boilerplate certificate wording – we use our own'],
   [/(?<![\w/.\-])(?:DUETBlox|DuetBlox|DUETBLOX)(?!\w|-[\w$]|\/[a-z0-9_.])/, 'the app is called DUET Jugnu now (DUETBlox only in URLs, ids, file names or a "formerly DUETBlox" line)'],
+  // Build 13 (CBSE CT & AI kit): our puzzles, plans and journal are our own – never another CT programme's name or task
+  [/\bbebras\b|\bcs\s*unplugged\b|\bkodable\b|\bcodingal\b/i, 'another computational-thinking programme’s name – Paheli Pitara, DUET Sopaan and Kaksha Diary are our own'],
 ];
 // only in the competition's own files (configured as "challenge"): category words STEMROBO's league uses
 export const BANNED_CHALLENGE = [[/\bleague\b|(?<!Meta\s)\bQuest\b|\bhackathon\b/i, 'never League / Quest / Hackathon as a challenge name']];

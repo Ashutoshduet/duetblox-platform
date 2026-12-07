@@ -43,6 +43,11 @@ test('ids, URLs, file names, comments and rename notes are allowed', () => {
   assert.deepEqual(has('a.js', "const r = /Junior Blocks/; const s = 'ok';"), []);
   assert.deepEqual(has('a.html', '<link rel="manifest" href="./DUETBlox.webmanifest"><p>DUET Jugnu</p>'), []);
 });
+test('Build 13: another CT programme\'s name in visible text is caught (our puzzles and plans are our own)', () => {
+  assert.deepEqual(has('puzzles.json', '{"t": "A Bebras-style beaver task"}'), ['Bebras']);
+  assert.deepEqual(has('a.js', "x = 'from CS Unplugged'; y = 'Kodable level'; z = 'Codingal class'"), ['CS Unplugged', 'Kodable', 'Codingal']);
+  assert.deepEqual(has('a.js', "// ideas only – never Bebras or CS Unplugged text\nconst p = 'Paheli Pitara';"), []);
+});
 test('League / Quest / Hackathon only matter on the challenge pages; Meta Quest is fine', () => {
   assert.deepEqual(has('hub.js', "x = 'Maker Quest'", { challenge: true }), ['Quest']);
   assert.deepEqual(has('hub.js', "x = 'Works on a Meta Quest headset'", { challenge: true }), []);
