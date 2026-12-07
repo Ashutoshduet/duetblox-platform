@@ -21,6 +21,17 @@ test('old names in visible text are caught (JS strings, PHP strings, HTML, JSON,
   assert.ok(has('a.js', "x = 'Kachhua Code'").length === 1 && has('a.js', "x = 'Chitra Blocks'").length === 1);
   assert.deepEqual(has('a.jsx', 'const b = <strong>DUET<span>Blox</span></strong>;'), ['DUET<span>Blox']);
 });
+test('review round 1: rename notes cover only their own clause; JSX text beside {…}; apostrophes; bands without "·"', () => {
+  assert.deepEqual(has('a.md', 'DUET Jugnu (formerly DUETBlox) ships boards. It is not used by DUETBlox.'), ['DUETBlox']);
+  assert.deepEqual(has('a.md', 'DUET Jugnu, formerly DUETBlox, opens .duet files.'), []);
+  assert.deepEqual(has('a.jsx', 'const p = <p>{n} Junior Blocks &amp; more</p>;'), ['Junior Blocks']);
+  assert.deepEqual(has('a.jsx', "const a = <p>It's here</p>;\nconst b = 'Coding Tracks';"), ['Coding Tracks']);
+  assert.deepEqual(has('a.md', '6 per band: Junior Class 3–5 picture tasks in blocks'), ['Junior Class']);
+  assert.deepEqual(has('a.md', 'Middle blocks with typed answers'), ['Middle blocks']);
+  assert.deepEqual(has('a.md', 'Senior Python text'), ['Senior Python']);
+  assert.deepEqual(has('a.md', 'Chingari Class 3–5 picture tasks, Jwala blocks, Mashaal Python; middle school, senior secondary'), []);
+  assert.deepEqual(has('a.php', "<?php $s = 'line one\nJunior Blocks';"), ['Junior Blocks']);
+});
 test('ids, URLs, file names, comments and rename notes are allowed', () => {
   assert.deepEqual(has('a.js', "// Junior Blocks editor (route #/junior)\nconst u = '../duetblox/'; /* DUETBlox */ const f = 'DUETBlox-Hello-Fox.junior.json';"), []);
   assert.deepEqual(has('a.js', "const n = 'DUET-CSE-L1-2026-000001'; const id = 'trk-py-b';"), []);

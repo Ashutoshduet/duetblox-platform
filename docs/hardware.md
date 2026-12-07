@@ -112,7 +112,7 @@ Still required before physical support is verified: board/bootloader identificat
 
 ## Firmware sources and notices
 
-The [hardware source download page](../public/source/hardware/index.html) includes the exact DUET Jugnu (formerly DUETBlox) firmware/generator sources, installed AVR 1.8.8 platform and Servo 1.3.0 sources, the official ESP32 core 3.3.7 archive, original license notices, SHA256 manifests, build commands, and the ESP-IDF/lib-builder/component versions used by the precompiled SDK. Large ESP source archives are split into parts of at most 24 MiB and can be reassembled without modification. The source manifest distinguishes mirrored sources from upstream SDK/submodule references; it does not claim that every component in the upstream SDK is used by DUETBlox. Compiler executables and unrelated toolchain archives are not included in these source downloads.
+The [hardware source download page](../public/source/hardware/index.html) includes the exact DUET Jugnu (formerly DUETBlox) firmware/generator sources, installed AVR 1.8.8 platform and Servo 1.3.0 sources, the official ESP32 core 3.3.7 archive, original license notices, SHA256 manifests, build commands, and the ESP-IDF/lib-builder/component versions used by the precompiled SDK. Large ESP source archives are split into parts of at most 24 MiB and can be reassembled without modification. The source manifest distinguishes mirrored sources from upstream SDK/submodule references; it does not claim that every component in the upstream SDK is used by DUET Jugnu. Compiler executables and unrelated toolchain archives are not included in these source downloads.
 
 ## Virtual Board Lab (0.6)
 

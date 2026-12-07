@@ -2,7 +2,7 @@
 // PictoBlox's or STEMpedia's – or one of our own old names that Build 11 replaced. Only text a person can see is checked:
 // string literals of JS / PHP (not comments), HTML text and attributes, JSON values and keys, lesson text files.
 // Allowed: internal ids, routes and file names (#/junior, /duetblox/, .junior.json, trk-py-b, DUET-CSE-… certificate
-// numbers), and text that explains the rename (it says "formerly" or "Build 11").
+// numbers), and the clause of a line that explains the rename (it says "formerly" or "Build 11").
 //   node originality-guard.mjs [--root DIR] [--config FILE.json] [--list] [extra files or folders…]
 // The same file is in every DUET STEM repo; each repo's guard.config.json says what to scan there.
 import fs from 'node:fs';
@@ -27,15 +27,19 @@ export const BANNED = [
   [/[·•]\s*(?:Beginner|Intermediate|Expert|Advanced)\b|\b(?:Beginner|Intermediate|Expert)\s+(?:level|course|track|band)s?\b|★[★☆]{2}\s*(?:Beginner|Intermediate|Advanced|Expert)\b/,
     'STEMROBO level names – say Ankur / Paudha / Bargad'],
   [/·\s*(?:शुरुआती|मध्यम|उन्नत)\b|★[★☆]{2}\s*(?:शुरुआती|मध्यम|उन्नत)/, 'old level names – say अंकुर / पौधा / बरगद'],
-  [/\b(?:Junior|Middle|Senior)\s*·\s*(?:Class|कक्षा)|(?:जूनियर|मिडिल|सीनियर)\s*·/, 'old challenge bands – say Chingari / Jwala / Mashaal'],
+  [/\b(?:Junior|Middle|Senior)\s*(?:·\s*)?(?:Class|कक्षा)|\b(?:Junior|Middle|Senior)\s+(?:blocks?|Python|bands?)\b|(?:जूनियर|मिडिल|सीनियर)\s*(?:·|कक्षा|बैंड)/,
+    'old challenge bands – say Chingari / Jwala / Mashaal'],
   [/\bLevel\s*\d\s*·\s*(?:Foundation|Practitioner|Mentor)\b|स्तर\s*\d\s*·\s*(?:फ़ाउंडेशन|प्रैक्टिशनर|मेंटर)/, 'old educator levels – say Lab Sanchalak / Lab Shilpi / Lab Guru'],
   [/\bthis is to certify\b/i, 'boilerplate certificate wording – we use our own'],
   [/(?<![\w/.\-])(?:DUETBlox|DuetBlox|DUETBLOX)(?!\w|-[\w$]|\/[a-z0-9_.])/, 'the app is called DUET Jugnu now (DUETBlox only in URLs, ids, file names or a "formerly DUETBlox" line)'],
 ];
 // only in the competition's own files (configured as "challenge"): category words STEMROBO's league uses
 export const BANNED_CHALLENGE = [[/\bleague\b|(?<!Meta\s)\bQuest\b|\bhackathon\b/i, 'never League / Quest / Hackathon as a challenge name']];
-// text that explains the rename may name the old words
+// text that explains the rename may name the old words – only the clause that explains it, not the rest of the line
 export const ALLOW = /\bformerly\b|\bBuild 11\b|\bpehle ka naam\b|पहले का नाम/i;
+const CLAUSE = /(?<=[.;!?,।])\s+|[()[\]—–]/;
+const parts = (line, allow) => (ALLOW.test(line) || allow.some((r) => r.test(line)) ? line.split(CLAUSE) : [line])
+  .filter((p) => p && !ALLOW.test(p) && !allow.some((r) => r.test(p)));
 
 /* ---------- visible text of a file ---------- */
 // string literals of C-like source (JS, PHP), comments skipped; regex literals skipped where they can be told apart
@@ -48,7 +52,8 @@ export function literals(src, php = false) {
     if (c === '/' && d === '*') { const j = src.indexOf('*/', i + 2); i = j < 0 ? n : j + 2; continue; }
     if (c === '"' || c === "'" || c === '`') {
       let j = i + 1, s = '';
-      while (j < n && src[j] !== c) { if (src[j] === '\\') { s += src[j + 1] ?? ''; j += 2; continue; } s += src[j]; j++; }
+      // a JS '…' or "…" string never runs past the end of its line, so an apostrophe in JSX text ("It's") cannot swallow the file
+      while (j < n && src[j] !== c && !(c !== '`' && !php && src[j] === '\n')) { if (src[j] === '\\') { s += src[j + 1] ?? ''; j += 2; continue; } s += src[j]; j++; }
       out.push(s); i = j + 1; prevSig = 'x'; continue;
     }
     if (c === '/' && !php && src[i - 1] !== '<' && /(^|[(,=:[!&|?{};+\-*%<>~^]|return|typeof)$/.test(prevSig)) {   // a regex literal (not a JSX </tag>)
@@ -69,10 +74,11 @@ export function htmlText(src) {
   parts.push(src.replace(/<(?:link|meta)\b[^>]*\b(?:href|src)="[^"]*"[^>]*>/gi, (m) => m.replace(/\b(href|src)="[^"]*"/gi, '')));
   return parts;
 }
-// JSX text between tags (">Titli Blocks<"), comments removed first
+// JSX text between tags or next to an {expression} (">Titli Blocks<", "<p>{n} Titli Blocks</p>"), comments and
+// HTML entities (&amp;) removed first
 export function jsxText(src) {
-  const code = src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
-  return [...code.matchAll(/>([^<>{}=;`]*[A-Za-z\u0900-\u097F][^<>{}=;`]*)</g)].map((m) => m[1]);
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1').replace(/&[a-zA-Z#0-9]+;/g, ' ');
+  return [...code.matchAll(/[>}]([^<>{}=;`]*[A-Za-z\u0900-\u097F][^<>{}=;`]*)(?=[<{])/g)].map((m) => m[1]);
 }
 export function jsonText(src) {
   const out = []; const walk = (o) => { if (typeof o === 'string') out.push(o); else if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { out.push(k); walk(v); } };
@@ -95,10 +101,9 @@ export function check(file, src, { challenge = false, known = [], allow = [] } =
   if (/\.(jsx|html?)$/i.test(file)) for (const m of src.matchAll(/DUET\s*<span[^>]*>\s*Blox\b/g)) hits.push({ file, text: m[0], where: m[0], why: 'the app is called DUET Jugnu now', known: '' });
   const rules = challenge ? BANNED.concat(BANNED_CHALLENGE) : BANNED;
   for (const s of visible(file, src)) {
-    for (const line of String(s).split('\n')) {
-      if (ALLOW.test(line) || allow.some((r) => r.test(line))) continue;
+    for (const line of String(s).split('\n')) for (const part of parts(line, allow)) {
       for (const [rx, why] of rules) {
-        const m = rx.exec(line); if (!m) continue;
+        const m = rx.exec(part); if (!m) continue;
         const k = known.find((x) => x.file && file.endsWith(x.file) && new RegExp(x.match, 'i').test(m[0]));
         hits.push({ file, text: m[0], where: line.trim().slice(0, 160), why, known: k ? k.why : '' });
       }
