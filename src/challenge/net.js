@@ -45,7 +45,7 @@ export async function api(action, body, file = 'challenge.php', again = true) {
   let data = null;
   try {data = await response.json();} catch { /* not JSON: a captive portal or a proxy page */ }
   if (again && file === 'challenge.php' && data?.code === 'csrf') {token = null; return api(action, body, file, false);}
-  if (!response.ok || !data) throw Object.assign(new Error(data?.error || `HTTP ${response.status}`), {status: response.status, code: data?.code, args: data?.args, net: !data && response.status >= 500});
+  if (!response.ok || !data) throw Object.assign(new Error(data?.error || `HTTP ${response.status}`), {status: response.status, code: data?.code, key: data?.key, args: data?.args, net: !data && response.status >= 500});
   return data;
 }
 

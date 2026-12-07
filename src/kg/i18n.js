@@ -99,6 +99,8 @@ export const KG_TEXT = {
   a_stage: ['Stage', 'मंच', 'Stage'],
   voiceLangs: ['Spoken prompts come in English or Hindi only. With Hinglish chosen, the Hindi voice speaks.', 'बोलकर बताने वाले संकेत सिर्फ़ अंग्रेज़ी या हिन्दी में हैं। Hinglish चुनने पर हिन्दी आवाज़ बोलती है।', 'Bolkar batane wale sanket sirf English ya Hindi mein hain. Hinglish chunne par Hindi awaaz bolti hai.'],
 };
+// things shown on a counting card (lessons.js scene.card; always 2 or more, so the words are plural)
+export const ITEM_TEXT = {flower: ['flowers', 'फूल', 'phool'], mango: ['mangoes', 'आम', 'aam']};
 export const ANIMAL_TEXT = {lion: ['lion', 'शेर', 'sher'], elephant: ['elephant', 'हाथी', 'haathi'], tiger: ['tiger', 'बाघ', 'baagh'], monkey: ['monkey', 'बंदर', 'bandar'], rabbit: ['rabbit', 'खरगोश', 'khargosh'], cat: ['cat', 'बिल्ली', 'billi'], dog: ['dog', 'कुत्ता', 'kutta'], owl: ['owl', 'उल्लू', 'ullu'], frog: ['frog', 'मेंढक', 'mendhak'], panda: ['panda', 'पांडा', 'panda'], bear: ['bear', 'भालू', 'bhaalu'], parrot: ['parrot', 'तोता', 'tota']};
 export const KG_BLOCK_TEXT = {right: ['right', 'दाएँ', 'right'], left: ['left', 'बाएँ', 'left'], up: ['up', 'ऊपर', 'upar'], down: ['down', 'नीचे', 'neeche'], home: ['home', 'घर', 'ghar'], hop: ['hop', 'कूदो', 'koodo'], spin: ['spin', 'घूमो', 'ghoomo'], grow: ['grow', 'बड़ा', 'bada'], shrink: ['shrink', 'छोटा', 'chhota'], hide: ['hide', 'छिपो', 'chhupo'], show: ['show', 'दिखो', 'dikho'], say: ['say', 'बोलो', 'bolo'], sound: ['sound', 'आवाज़', 'awaaz'], color: ['color', 'रंग', 'rang'], paint: ['paint', 'रंग भरो', 'rang bharo'], light: ['light', 'रोशनी', 'roshni'], wait: ['wait', 'रुको', 'ruko'], repeat: ['repeat', 'दोहराओ', 'dohrao'], message: ['message', 'संदेश', 'sandesh']};
 export const UNIT_TEXT = {
@@ -122,3 +124,5 @@ export const unitAbout = (lang, id) => UNIT_TEXT[id]?.[1][IDX[lang] ?? 0] || '';
 export const htmlLang = (lang) => (lang === 'hi' ? 'hi' : lang === 'hg' ? 'hi-Latn' : 'en');
 export const animalName = (lang, id) => ANIMAL_TEXT[id]?.[IDX[lang] ?? 0] || id;
 export const kgBlockWord = (lang, type) => KG_BLOCK_TEXT[type]?.[IDX[lang] ?? 0] || type;
+/** what a screen reader says for a counting card: "3 flowers" / "3 फूल" / "3 phool" */
+export const countCardLabel = (lang, n, kind) => `${n} ${ITEM_TEXT[kind]?.[IDX[lang] ?? 0] || kind}`;

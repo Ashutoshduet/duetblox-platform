@@ -24,6 +24,7 @@ export const SHELL = {
   navLabel: ['Workspaces', 'वर्कस्पेस', 'Workspaces'],
   // sidebar
   brandLabel: ['DUET Jugnu workspace', 'DUET जुगनू वर्कस्पेस', 'DUET Jugnu workspace'],
+  wordJugnu: ['Jugnu', 'जुगनू', 'Jugnu'],   // the wordmark "DUET Jugnu" (DUET stays in every language)
   tagline: ['CODE THAT LIGHTS UP IDEAS', 'कोड जो आइडिया जगमगा दे', 'CODE JO IDEAS JAGMAGA DE'],
   yourWorkspace: ['YOUR WORKSPACE', 'तुम्हारा वर्कस्पेस', 'AAPKA WORKSPACE'],
   moreToExplore: ['More to explore', 'और भी देखो', 'Aur bhi dekho'],

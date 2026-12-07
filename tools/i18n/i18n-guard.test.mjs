@@ -6,15 +6,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {SHELL} from '../../src/i18n/shell.js';
-import {JT, BLOCK_TEXT, HELP_TEXT, UNIT_TEXT, TRIGGER_TEXT, CONDITION_TEXT, MODEL_TEXT, CATEGORY_TEXT, CHOICE_TEXT, CHALLENGE_TEXT} from '../../src/junior/i18n.js';
+import {JT, say, words, BLOCK_TEXT, HELP_TEXT, UNIT_TEXT, TRIGGER_TEXT, CONDITION_TEXT, MODEL_TEXT, CATEGORY_TEXT, CHOICE_TEXT, CHALLENGE_TEXT} from '../../src/junior/i18n.js';
 import {BLOCK_TYPES, TRIGGERS, CONDITION_TYPES, JUNIOR_MODEL_TYPES, MESSAGE_COLORS, JUNIOR_KEYS, JUNIOR_BLOCK_HELP} from '../../src/junior/model.js';
 import {JUNIOR_CHALLENGES} from '../../src/celebrations/junior-milestones.js';
-import {KG_TEXT, ANIMAL_TEXT, KG_BLOCK_TEXT, UNIT_TEXT as KG_UNITS} from '../../src/kg/i18n.js';
+import {KG_TEXT, ANIMAL_TEXT, KG_BLOCK_TEXT, ITEM_TEXT, UNIT_TEXT as KG_UNITS, countCardLabel} from '../../src/kg/i18n.js';
+import {LESSONS as KG_LESSONS} from '../../src/kg/lessons.js';
 import {ANIMALS} from '../../src/kg/store.js';
 import {KG_BLOCKS} from '../../src/kg/engine.js';
 import {PYB_TEXT} from '../../src/pyblocks/i18n.js';
-import {SERVER_TEXT} from '../../src/challenge/errors.js';
-import {langFromCode, langFromAddress, initialLang, openedFromLms, createLangStore, LANG_KEY} from '../../src/i18n/lang.js';
+import {SERVER_TEXT, serverText} from '../../src/challenge/errors.js';
+import {langFromCode, langFromAddress, initialLang, openedFromLms, createLangStore, followStorage, LANG_KEY, LMS_LANG_KEY} from '../../src/i18n/lang.js';
 
 const DEV = /[ऀ-ॿ]/;
 // English that may stay the same in Hindi: names, technical words and numbers used as-is in our LMS glossary.
@@ -53,10 +54,25 @@ test('every shell, Titli Blocks, KG and Python Blocks text has English, हि�
   checkTable('kg', KG_TEXT, problems);
   checkTable('kg.animal', ANIMAL_TEXT, problems);
   checkTable('kg.block', KG_BLOCK_TEXT, problems);
+  checkTable('kg.item', ITEM_TEXT, problems);
   checkTable('pyblocks', PYB_TEXT, problems);
   for (const [code, row] of Object.entries(SERVER_TEXT)) checkRow(`challenge.server.${code}`, row.en, row.hi, row.hg, problems);
   for (const [id, [title, about]] of Object.entries(KG_UNITS)) { checkRow(`kg.unit.${id}.title`, ...title, problems); checkRow(`kg.unit.${id}.about`, ...about, problems); }
   assert.deepEqual(problems, []);
+});
+
+// the codes challenge.php sends (the same as before Build 12), the keys beside them, and the answers of the server itself
+const SERVER_CODES = ['csrf', 'login', 'profile', 'server', 'db', 'json', 'method', 'origin', 'perm', 'unknown', 'not_installed', 'bad_op', 'forbidden', 'school', 'round', 'student', 'closed', 'soon', 'band', 'task', 'join', 'tries', 'data', 'who', 'score', 'start', 'certs', 'rate', 'sub', 'open', 'late', 'decided', 'named', 'entry', 'name', 'dates', 'tasks', 'type'];
+const SERVER_KEYS = ['teachers_only', 'admins_only', 'not_allowed', 'no_school', 'which_school', 'band_pick', 'band_empty', 'task_none', 'task_band', 'tries_left', 'tries_range', 'data_empty', 'code_long', 'circuit_bad', 'data_big', 'rate_day', 'rate_wait', 'rate_lookup', 'started_late', 'certs_sent', 'certs_late', 'certs_after', 'open_after', 'late_list', 'late_wait', 'tasks_max', 'tasks_pick', 'tasks_used', 'json_only'];
+test('Challenge server answers: words for every code and key; the key first, then the code, then the server\'s text', () => {
+  const problems = [];
+  for (const k of [...SERVER_CODES, ...SERVER_KEYS]) if (!SERVER_TEXT[k]) problems.push(`challenge.server.${k}: no words`);
+  assert.deepEqual(problems, []);
+  assert.equal(serverText({code: 'data', key: 'code_long', message: 'The code is too long'}).hi, 'कोड बहुत लंबा है');
+  assert.equal(serverText({code: 'data', message: 'The code is too long'}).hg, SERVER_TEXT.data.hg, 'an older server (no key): the code\'s words');
+  assert.equal(serverText({code: 'tries', key: 'tries_range', args: {n: 20}, message: 'x'}).hi, 'हर काम के मौक़े: 1 से 20');
+  assert.deepEqual(serverText({code: 'late', key: 'late_wait', message: '2 late submission(s) still wait'}), {en: '2 late submission(s) still wait'}, 'words that need a number the server did not send: the server\'s text');
+  assert.deepEqual(serverText({code: 'mystery', message: 'Server words'}), {en: 'Server words'});
 });
 
 test('Titli Blocks: every block, help text, start event, condition, model and unit is translated', () => {
@@ -79,6 +95,8 @@ test('Titli Blocks: every block, help text, start event, condition, model and un
   }
   for (const id of ANIMALS) if (!ANIMAL_TEXT[id]) problems.push(`kg.animal.${id}: missing`);
   for (const id of Object.keys(KG_BLOCKS)) if (!KG_BLOCK_TEXT[id]) problems.push(`kg.block.${id}: missing`);
+  // counting cards: the screen reader says "3 flowers" / "3 फूल" / "3 phool" (plural words: a card shows 2 or more)
+  for (const l of KG_LESSONS) { const c = l.scene?.card; if (!c) continue; if (!ITEM_TEXT[c.kind]) problems.push(`kg.item.${c.kind}: no words (lesson ${l.id})`); if (!(c.n >= 2)) problems.push(`lesson ${l.id}: a counting card shows 2 or more (the words are plural)`); }
   assert.deepEqual(problems, []);
 });
 
@@ -104,12 +122,22 @@ test('inline three-language texts (Challenge t3, lesson copy) are complete', () 
 // The screens translated in Build 12 must not get new hard-coded English: JSX text and aria-label / title / alt /
 // placeholder written as plain English fail here. Add the words to src/i18n/shell.js or src/junior/i18n.js instead.
 const TRANSLATED = ['src/App.jsx', 'src/components/StudentStart.jsx', 'src/components/ZuniWelcome.jsx', 'src/ProjectLibrary.jsx', 'src/junior/JuniorEditor.jsx', 'src/kg/KGCourse.jsx', 'src/kg/LessonPlayer.jsx', 'src/kg/Stage.jsx', 'src/i18n/LangSwitch.jsx', 'src/celebrations/MascotCompanion.jsx', 'src/celebrations/CelebrationCard.jsx'];
-const ALLOWED_LITERALS = new Set(['DUET', ' Jugnu', 'Jugnu', 'Language · भाषा · Bhasha']);
+const ALLOWED_LITERALS = new Set(['DUET', 'Language · भाषा · Bhasha']);
+// expressions inside a template-literal label: a call of a translation helper, or a value that is already one
+const TRANSLATED_EXPR = /^(?:st|jt|t|T|text|words|blockHelp|animalName|kgBlockWord|unitTitle|unitAbout|countCardLabel|[a-z]\w*Label)\(/;
+const ALLOWED_EXPR = new Set(['name']);   // JuniorEditor block row: name = blockLabel(block.type)
 test('translated screens have no new hard-coded English', () => {
   const problems = [];
   for (const file of TRANSLATED) {
     const src = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
     for (const m of src.matchAll(/(?:aria-label|title|placeholder|alt)="([^"]*[A-Za-z]{2}[^"]*)"/g)) if (!ALLOWED_LITERALS.has(m[1])) problems.push(`${file}: ${m[0]}`);
+    // …also written as {`…${x}…`} or {'…'}: no English words outside ${}, and every ${} comes from a translation helper
+    // (a bare ${card.kind} is an English id: it fails here)
+    for (const m of src.matchAll(/(?:aria-label|title|placeholder|alt)=\{\s*(`(?:[^`\\]|\\.)*`|'[^']*'|"[^"]*")\s*\}/g)) {
+      const words = m[1].slice(1, -1).replace(/\$\{[^}]*\}/g, ' ');
+      if (/[A-Za-z]{2}/.test(words) && !ALLOWED_LITERALS.has(words.trim())) problems.push(`${file}: ${m[0]}`);
+      for (const [, expr] of m[1].matchAll(/\$\{([^}]*)\}/g)) if (!TRANSLATED_EXPR.test(expr.trim()) && !ALLOWED_EXPR.has(expr.trim())) problems.push(`${file}: ${m[0]} – \${${expr}} is not a translated text`);
+    }
     for (const m of src.matchAll(/>([^<>{}\n]*[A-Za-z]{3,}[^<>{}\n]*)</g)) {
       const t = m[1];
       if (ALLOWED_LITERALS.has(t) || /[=;&|?'"+]|=>|\(|\)|\w\.\w/.test(t)) continue; // code between tags (comparisons, SVG strings), not text
@@ -138,4 +166,17 @@ test('language choice: ?lang=, the LMS, the saved choice and older choices, in t
   let calls = 0; store.subscribe(() => calls++);
   store.set('hng'); assert.equal(store.get(), 'hg'); assert.equal(values[LANG_KEY], 'hg'); assert.equal(calls, 1);
   store.set('xx'); assert.equal(store.get(), 'hg');
+  // another tab: DUET Jugnu's own choice is followed; the LMS's only while DUET Jugnu has no choice of its own
+  const vals = {}, other = createLangStore({storage: mem(vals), initial: 'en'});
+  followStorage(other, mem(vals), {key: LMS_LANG_KEY, newValue: 'hng'}); assert.equal(other.get(), 'hg');
+  vals[LANG_KEY] = 'hi'; followStorage(other, mem(vals), {key: LANG_KEY, newValue: 'hi'}); assert.equal(other.get(), 'hi');
+  followStorage(other, mem(vals), {key: LMS_LANG_KEY, newValue: 'en'}); assert.equal(other.get(), 'hi', 'own choice wins over the LMS');
+  assert.equal(vals[LMS_LANG_KEY], undefined, 'nothing written by following');
+});
+
+test('status lines and counting cards are said in the language of the moment', () => {
+  const m = say('duplicated', {b: () => 'X'});
+  assert.notEqual(words(m, 'en'), words(m, 'hi'));
+  assert.equal(words('engine text', 'hi'), 'engine text');
+  assert.equal(countCardLabel('hi', 3, 'flower'), '3 फूल'); assert.equal(countCardLabel('en', 4, 'mango'), '4 mangoes'); assert.equal(countCardLabel('hg', 3, 'flower'), '3 phool');
 });

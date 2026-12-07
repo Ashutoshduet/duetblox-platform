@@ -229,7 +229,7 @@ export default function ChallengeStudio({active = true}) {
     try {
       const send = () => api('sub.save', {qid, ...body});
       // one submission every 3 seconds per student: a second one sent at once waits a moment and goes by itself
-      const r = await send().catch(e => (e.status === 429 && e.code === 'rate' ? new Promise(ok => setTimeout(ok, 3500)).then(send) : Promise.reject(e)));
+      const r = await send().catch(e => (e.status === 429 && e.code === 'rate' && e.key !== 'rate_day' ? new Promise(ok => setTimeout(ok, 3500)).then(send) : Promise.reject(e)));
       setMsg({text: {en: '', hi: '', hg: ''}, sent: r});
       setStart(s => {if (!s) return s; const st = {...s, left: r.left}; keepStart(uid, rid, task.id, st); return st;});
     } catch (e) {

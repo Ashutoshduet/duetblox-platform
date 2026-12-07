@@ -236,6 +236,10 @@ export const JT = {
 };
 
 export const jt = (key, vars, lang = getLang()) => text(JT, key, vars, lang);
+/** A status line kept as {k, v} instead of finished words, so it is said again in the language of the moment;
+    a value of v may be a function (a block's name, say), asked at that moment too. words() also takes plain text. */
+export const say = (k, v) => ({k, v});
+export const words = (m, lang = getLang()) => (m && typeof m === 'object' && m.k ? jt(m.k, Object.fromEntries(Object.entries(m.v || {}).map(([a, x]) => [a, typeof x === 'function' ? x() : x])), lang) : m || '');
 const pick = (row, lang, en) => (lang === 'en' || !row ? en : row[I(lang) - 1] || en);
 export const blockLabel = (type, lang = getLang()) => pick(BLOCK_TEXT[type], lang, BLOCK_TYPES[type]?.label || type);
 export const blockHelp = (type, lang = getLang()) => pick(HELP_TEXT[type], lang, JUNIOR_BLOCK_HELP[type] || '');

@@ -24,7 +24,7 @@ import {celebrations} from '../celebrations/store.js';
 import {JUNIOR_CHALLENGES, completedRunMatches, checkJuniorChallenge} from '../celebrations/junior-milestones.js';
 import {useLang} from '../i18n/lang.js';
 import LangSwitch from '../i18n/LangSwitch.jsx';
-import {jt, blockLabel, blockHelp, unitLabel, triggerLabel, conditionLabel, modelLabel, categoryLabel, choiceLabel, choiceIdLabel, challengeText, findBlocks, sequenceWarning} from './i18n.js';
+import {jt, say, words, blockLabel, blockHelp, unitLabel, triggerLabel, conditionLabel, modelLabel, categoryLabel, choiceLabel, choiceIdLabel, challengeText, findBlocks, sequenceWarning} from './i18n.js';
 
 export {compileJuniorProject, makeJuniorProject, parseJuniorProject, serializeJuniorProject} from './model.js';
 const BLOCK_ICONS = {bounce:CornerUpLeft,direction:ArrowUp,setX:ArrowRight,setY:ArrowUp,rotationStyle:RotateCw,waitUntil:Clock3,repeatUntil:Repeat2,messageWait:Send,startSound:Volume2,stopSounds:Square,volume:Volume2,move:ArrowRight,turn:RotateCw,right:ArrowRight,left:ArrowLeft,up:ArrowUp,down:ArrowDown,turnLeft:RotateCcw,hop:ArrowUp,home:Home,random:Maximize,say:MessageCircle,grow:Maximize,shrink:Minimize,resetSize:RotateCcw,show:Eye,hide:EyeOff,nextCostume:Layers,costume:Image,wait:Clock3,repeat:Repeat2,forever:Infinity,if:GitBranch,ifElse:GitBranch,stop:Square,end:Square,speed:Gauge,scene:Image,message:Send,sound:Volume2,penDown:Pen,penUp:Pen,clear:Trash2,penColor:Paintbrush,penSize:Pen,stamp:Image,predict:BrainCircuit,sayPrediction:MessageCircle};
@@ -137,7 +137,9 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
   const [busy, setBusy] = useState(false);
   const [stageRevision,setStageRevision]=useState(0);
   const [previewDirty,setPreviewDirty]=useState(false);
-  const [notice, setNotice] = useState(()=>jt('startingEngine'));
+  // a status line keeps how to say it ({k: jt key, v: its values; a value may be a function, asked again in the language
+  // of the moment}) rather than the finished words, so it changes language with the switch; error texts of the engine stay as they are
+  const [notice, setNotice] = useState(()=>say('startingEngine'));
   const [error, setError] = useState('');
   const [painting,setPainting]=useState(null),[audioOpen,setAudioOpen]=useState(false),[mediaBusy,setMediaBusy]=useState(false),[historyVersion,setHistoryVersion]=useState(0);
   const imageInput=useRef(null),imageTarget=useRef('costume'),undoStack=useRef([]),redoStack=useRef([]),currentRef=useRef(current);
@@ -169,7 +171,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
     const block=makeJuniorBlock(type);if(type==='scene')block.choice=current.scenes[(current.scenes.indexOf(scene)+1)%current.scenes.length].id;
     const next=[...(targetScript?.blocks||visibleBlocks)];next.splice(Math.max(0,Math.min(next.length,gap)),0,block);
     if(targetScript){setEditingPath([]);replaceScriptBlocks(targetScript.id,next);}else changeVisibleBlocks(next);
-    announce(jt(parentBranch&&!targetScript?'addedInside':'added',{b:blockLabel(type)}));
+    announce(say(parentBranch&&!targetScript?'addedInside':'added',{b:()=>blockLabel(type)}));
   }
   function startDrag(event,payload){writeJuniorDrag(event.dataTransfer,payload);setDragging(true);setDropGap(null);}
   function endDrag(){setDragging(false);setDropGap(null);}
@@ -185,10 +187,10 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
       if(!moved)return;
       const next=[...list];next.splice(gap,0,moved);
       replaceScriptBlocks(destination.id,next,new Map([[source.id,source.blocks.filter(item=>item.id!==moved.id)]]));
-      announce(jt('movedInto'));return;
+      announce(say('movedInto'));return;
     }
     const next=moveJuniorBlockToGap(list,payload.id,gap);
-    if(next!==list){if(targetScript)replaceScriptBlocks(targetScript.id,next);else changeVisibleBlocks(next);announce(jt('movedBlock'));}
+    if(next!==list){if(targetScript)replaceScriptBlocks(targetScript.id,next);else changeVisibleBlocks(next);announce(say('movedBlock'));}
   }
   function canvasDrop(payload,position){
     endDrag();setEditingPath([]);
@@ -210,13 +212,13 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
       else{if(scripts.length>=20)return;next={...makeJuniorScript(source.trigger),message:source.message,key:source.key,canvas,blocks:[block]};scripts=[...scripts.map(item=>item.id===source.id?{...item,blocks:item.blocks.filter(b=>b.id!==block.id)}:item),next];}
     }else return;
     change({...current,selectedScriptId:next.id,scenes:current.scenes.map(item=>item.id===scene.id?{...item,sprites:item.sprites.map(character=>character.id===sprite.id?{...character,scripts}:character)}:item)});
-    announce(jt('scriptPlaced'));
+    announce(say('scriptPlaced'));
   }
-  async function expandStage(){try{if(document.fullscreenElement)await document.exitFullscreen();else await stagePanel.current?.requestFullscreen();}catch{announce(jt('noFullscreen'),true);}}
-  function copyScript(){const copied=copyJuniorScript(script);setEditingPath([]);change({...current,selectedScriptId:copied.id,scenes:current.scenes.map(item=>item.id===scene.id?{...item,sprites:item.sprites.map(character=>character.id===sprite.id?{...character,scripts:[...character.scripts,copied]}:character)}:item)});announce(jt('copiedScript'));}
+  async function expandStage(){try{if(document.fullscreenElement)await document.exitFullscreen();else await stagePanel.current?.requestFullscreen();}catch{announce(say('noFullscreen'),true);}}
+  function copyScript(){const copied=copyJuniorScript(script);setEditingPath([]);change({...current,selectedScriptId:copied.id,scenes:current.scenes.map(item=>item.id===scene.id?{...item,sprites:item.sprites.map(character=>character.id===sprite.id?{...character,scripts:[...character.scripts,copied]}:character)}:item)});announce(say('copiedScript'));}
 
   function announce(message, failure = false) {
-    setNotice(message); setError(failure ? message : ''); onStatusRef.current?.(message);
+    setNotice(message); setError(failure ? message : ''); onStatusRef.current?.(words(message));
   }
   function change(next,{history=true}={}) {
     if(history){undoStack.current.push(currentRef.current);if(undoStack.current.length>50)undoStack.current.shift();redoStack.current=[];setHistoryVersion(n=>n+1);}
@@ -259,14 +261,14 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
   function addMedia(asset,target='sound'){
     const latest=currentRef.current;const assets=[...(latest.assets||[]).filter(a=>a.id!==asset.id),asset];
     const targetScene=latest.scenes.find(item=>item.id===scene.id),targetSprite=targetScene?.sprites.find(item=>item.id===sprite.id);
-    if(target!=='sound'&&!targetScene){announce(jt('chooseScene'),true);return;}
-    if(target==='costume'&&(!targetSprite||((targetSprite.costumeAssetIds?.length||0)>=20&&!targetSprite.costumeAssetIds.includes(asset.id)))){announce(jt('max20Costumes'),true);return;}
-    if(target==='character'&&targetScene.sprites.length>=12){announce(jt('max12Chars'),true);return;}
-    if(assets.length>100){announce(jt('max100Media'),true);return;}
-    if(target==='sound'){change({...latest,assets});announce(jt('addedSound',{name:asset.name}));return;}
+    if(target!=='sound'&&!targetScene){announce(say('chooseScene'),true);return;}
+    if(target==='costume'&&(!targetSprite||((targetSprite.costumeAssetIds?.length||0)>=20&&!targetSprite.costumeAssetIds.includes(asset.id)))){announce(say('max20Costumes'),true);return;}
+    if(target==='character'&&targetScene.sprites.length>=12){announce(say('max12Chars'),true);return;}
+    if(assets.length>100){announce(say('max100Media'),true);return;}
+    if(target==='sound'){change({...latest,assets});announce(say('addedSound',{name:asset.name}));return;}
     let selectedSpriteId=latest.selectedSpriteId,selectedScriptId=latest.selectedScriptId;
     const scenes=latest.scenes.map(item=>{if(item.id!==scene.id)return item;if(target==='backdrop')return {...item,backdropAssetId:asset.id};if(target==='character'){const created=makeJuniorSprite();created.name=asset.name;created.costumeAssetIds=[asset.id];created.initialCostume=1;selectedSpriteId=created.id;selectedScriptId=created.scripts[0].id;return {...item,sprites:[...item.sprites,created]};}return {...item,sprites:item.sprites.map(p=>{if(p.id!==sprite.id)return p;const ids=[...(p.costumeAssetIds||[]).filter(id=>id!==asset.id),asset.id];return {...p,costumeAssetIds:ids,initialCostume:getBuiltinCostumes(p.kind).length+ids.length-1};})};});
-    change({...latest,assets,scenes,selectedSpriteId,selectedScriptId});setPainting(null);setAddingSprite(false);announce(jt('addedMedia',{name:asset.name}));
+    change({...latest,assets,scenes,selectedSpriteId,selectedScriptId});setPainting(null);setAddingSprite(false);announce(say('addedMedia',{name:asset.name}));
   }
   function chooseImage(target){imageTarget.current=target;imageInput.current?.click();}
   async function imageChosen(event){const file=event.target.files?.[0];event.target.value='';if(!file)return;setMediaBusy(true);try{addMedia(await importImage(file,imageTarget.current==='backdrop'),imageTarget.current);}catch(e){announce(e.message,true);}finally{setMediaBusy(false);}}
@@ -309,8 +311,8 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
         stageWindow.current=event.source;
         const compatible=supportsJuniorCompletion(payload);
         setStageOutdated(!compatible);setReady(compatible);
-        if(!compatible){celebrationRun.current=null;setError(jt('oldStage'));return;}
-        setError('');setNotice(jt('readyNotice'));return;
+        if(!compatible){celebrationRun.current=null;setError(say('oldStage'));return;}
+        setError('');setNotice(say('readyNotice'));return;
       }
       if (type === 'juniorComplete') {
         const run = celebrationRun.current;
@@ -331,14 +333,14 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
       if (type === 'status') {
         const nextRunning = typeof payload?.running === 'boolean' ? payload.running : payload?.isRunning;
         if (typeof nextRunning === 'boolean') {
-          if (nextRunning) setNotice(jt('running'));
-          if (runningRef.current && !nextRunning) setNotice(jt('finished'));
+          if (nextRunning) setNotice(say('running'));
+          if (runningRef.current && !nextRunning) setNotice(say('finished'));
           runningRef.current = nextRunning;
           setRunning(nextRunning);
         }
         return;
       }
-      if(type==='error'&&!requestId){celebrationRun.current=null;setBusy(false);announce(payload?.message||jt('cantStart'),true);return;}
+      if(type==='error'&&!requestId){celebrationRun.current=null;setBusy(false);announce(payload?.message||say('cantStart'),true);return;}
       const task = pending.current.get(requestId);
       if (!task) return;
       clearTimeout(task.timeout); pending.current.delete(requestId);
@@ -353,7 +355,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
 
   useEffect(() => {celebrationRun.current = null; setChallengeNotice(''); celebrations.clear(mascotScope);}, [current.id, current.selectedSceneId]);
 
-  useEffect(()=>{if(ready||stageOutdated)return;const timer=setTimeout(()=>setError(jt('slowStart')),20000);return()=>clearTimeout(timer);},[ready,stageOutdated,stageRevision]);
+  useEffect(()=>{if(ready||stageOutdated)return;const timer=setTimeout(()=>setError(say('slowStart')),20000);return()=>clearTimeout(timer);},[ready,stageOutdated,stageRevision]);
 
   // Edits during playback are saved without tearing down a running VM.
   // Idle previews coalesce; they never build an unbounded queue of full projects.
@@ -383,7 +385,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
       const runId=`junior-play-${++serial.current}-${Date.now()}`;
       celebrationRun.current={id:runId,scope:mascotScope,projectId:current.id,sceneId:scene.id,spriteId:sprite.id,challenge,
         targetIndex:current.scenes.slice(0,current.scenes.indexOf(scene)).reduce((count,item)=>count+item.sprites.length,0)+scene.sprites.indexOf(sprite)};
-      runningRef.current=true;setRunning(true);announce(jt('runningScene',{scene:scene.name}));
+      runningRef.current=true;setRunning(true);announce(say('runningScene',{scene:scene.name}));
       await command('greenFlag',{runId});
     } catch(failure) {
       if(epoch===actionEpoch.current&&mounted.current){celebrationRun.current=null;runningRef.current=false;setRunning(false);announce(failure.message,true);}
@@ -401,7 +403,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
       if(epoch!==actionEpoch.current||!mounted.current)return;
       runningRef.current=false;setRunning(false);
       if(reset&&!await loadScene(current))return;
-      if(epoch===actionEpoch.current)announce(reset?jt('backToStart'):jt('stopped'));
+      if(epoch===actionEpoch.current)announce(say(reset?'backToStart':'stopped'));
     } catch(failure) {
       if(epoch===actionEpoch.current&&mounted.current)restartStage(jt('didNotStop'));
     } finally {
@@ -411,7 +413,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
   function download() {
     const url = URL.createObjectURL(new Blob([serializeJuniorProject(current)], {type: 'application/json'}));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = `${current.title.replace(/[^a-z0-9 _-]/gi, '').trim() || 'My story'}.junior.json`;
-    anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); announce(jt('savedDevice'));
+    anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); announce(say('savedDevice'));
   }
   async function importFile(event) {
     const file = event.target.files?.[0]; event.target.value = '';
@@ -423,7 +425,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
       celebrationRun.current=null;celebrations.clear(mascotScope);setChallengeNotice('');
       if(ready)await stop();else{actionEpoch.current++;stageQueue.current?.cancel();}
       if(!mounted.current)return;
-      setEditingPath([]); change(next); announce(jt('opened',{title:next.title}));}
+      setEditingPath([]); change(next); announce(say('opened',{title:next.title}));}
     catch (failure) {announce(failure.message, true);}
   }
   function renderProgram(target,index=0,handle=null,nested=false) {
@@ -445,7 +447,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
           onEditBranch={branch=>{setEditingPath([...(nested?branchView.path:[]),{id:block.id,branch}]);change({...current,selectedScriptId:target.id},{history:false});}}
           onDragBlock={(event,id)=>startDrag(event,{kind:'block',id,scriptId:target.id})} onEndDrag={endDrag}
           onDragAt={(event,gap)=>dragAt(event,gap,target.id)} onDropAt={(event,gap)=>dropAt(event,gap,dropTarget)}
-          canCopy={totalBlocks+countJuniorBlocks([block])<=1000} onCopy={()=>{const next=[...list];next.splice(blockIndex+1,0,copyJuniorBlock(block));saveList(next);announce(jt('duplicated',{b:blockLabel(block.type)}));}}/>
+          canCopy={totalBlocks+countJuniorBlocks([block])<=1000} onCopy={()=>{const next=[...list];next.splice(blockIndex+1,0,copyJuniorBlock(block));saveList(next);announce(say('duplicated',{b:()=>blockLabel(block.type)}));}}/>
       </React.Fragment>)}
       <button className={`junior-drop-hint ${activeGap(list.length)?'junior-drop-active':''}`} data-junior-drop-index={list.length}
         onDragOver={event=>dragAt(event,list.length,target.id)} onDrop={event=>dropAt(event,list.length,dropTarget)}
@@ -456,7 +458,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
   return <section className="junior-editor" data-mobile-view={mobileView} aria-label={jt('editorLabel')} lang={lang==='hg'?'hi-Latn':lang}>
     <header className="junior-topbar">
       {onExit&&<button className="junior-home-button" onClick={onExit} aria-label={jt('workspace')} title={jt('backWorkspace')}><ArrowLeft size={21}/></button>}
-      <div className="junior-brand"><img src={appPath('favicon.svg')} alt=""/><strong>DUET<span> Jugnu</span></strong><span className="junior-mode-badge">{st('nav_junior')}</span></div>
+      <div className="junior-brand"><img src={appPath('favicon.svg')} alt=""/><strong>DUET<span> {st('wordJugnu')}</span></strong><span className="junior-mode-badge">{st('nav_junior')}</span></div>
       {onNavigate&&<details className="junior-explore"><summary>{jt('explore')} <ChevronDown size={14}/></summary><div>{['blocks','ml','boards','learn','offline'].map(id=><button key={id} onClick={()=>onNavigate(id)}>{st('nav_'+id)}</button>)}{onOpenWorkspace&&<button disabled={workspaceBusy} onClick={onOpenWorkspace}>{jt('openProject')}</button>}</div></details>}
       <div className="junior-project-heading"><input aria-label={jt('projectTitle')} value={current.title} maxLength={80} onChange={event=>change({...current,title:event.target.value})}/></div>
       <div className="junior-file-actions">{onOpenKG&&<button aria-label={jt('kgCourseAria')} title={jt('kgCourseTitle')} onClick={onOpenKG} data-junior-kg><Star size={18}/><span>{jt('kgCourse')}</span></button>}<button aria-label={jt('openStory')} title={jt('openStory')} onClick={()=>input.current?.click()}><FolderOpen size={18}/><span>{jt('openStory')}</span></button><button aria-label={jt('saveStory')} title={jt('saveStory')} onClick={download}><Save size={18}/><span>{jt('saveStory')}</span></button>{onSaveWorkspace&&<button disabled={workspaceBusy} onClick={onSaveWorkspace} aria-label={jt('saveProject')} title={jt('saveProjectTitle')}><Download size={18}/></button>}</div>
@@ -502,7 +504,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
           <div className="junior-palette-scroller">
           {paletteScroll.overflow&&<button className="junior-palette-page" aria-label={jt('prevBlocks')} title={jt('prevBlocks')} disabled={!paletteScroll.before} onClick={()=>paletteViewport.current?.scrollBy({left:-paletteViewport.current.clientWidth*.75})}><ChevronLeft size={22}/></button>}
           <div ref={paletteViewport} onScroll={updatePaletteScroll} className="junior-palette-content" role="tabpanel" aria-label={searching?jt('searchResults'):jt('catBlocks',{c:categoryLabel(category)})}>
-            {(searching||category==='all'||category==='events')&&paletteTriggers.map(([trigger,label])=><button key={trigger} className="junior-palette-block junior-palette-events" draggable onDragStart={event=>startDrag(event,{kind:'trigger',trigger})} onDragEnd={endDrag} disabled={sprite.scripts.length>=20} onClick={()=>{addScript(trigger);announce(jt('addedScript',{t:label}));}}><PieceShape/>{trigger==='key'?<Keyboard size={25}/>:<Flag size={25}/>}<strong>{label}</strong><span>{jt('startNewScript')}</span></button>)}
+            {(searching||category==='all'||category==='events')&&paletteTriggers.map(([trigger,label])=><button key={trigger} className="junior-palette-block junior-palette-events" draggable onDragStart={event=>startDrag(event,{kind:'trigger',trigger})} onDragEnd={endDrag} disabled={sprite.scripts.length>=20} onClick={()=>{addScript(trigger);announce(say('addedScript',{t:()=>triggerLabel(trigger)}));}}><PieceShape/>{trigger==='key'?<Keyboard size={25}/>:<Flag size={25}/>}<strong>{label}</strong><span>{jt('startNewScript')}</span></button>)}
             {paletteBlocks.map(([type, info]) => {
               const Icon = BLOCK_ICONS[type] || Cpu;
               return <button key={type} draggable onDragStart={event=>{if(totalBlocks>=1000||(info.container&&branchView.path.length>=8)){event.preventDefault();return;}startDrag(event,{kind:'palette',type});}} onDragEnd={endDrag} className={`junior-palette-block junior-palette-${info.category}`} disabled={totalBlocks>=1000||(info.container&&branchView.path.length>=8)} onClick={() => addBlock(type)}
@@ -529,7 +531,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
           <button className="junior-control-button" disabled={!ready} onClick={() => stop()} aria-label={jt('stopStory')} title={jt('stopStory')}><Square size={17} fill="currentColor"/></button>
           <button className="junior-control-button" disabled={!ready || busy} onClick={() => stop(true)} aria-label={jt('resetPositions')} title={jt('resetPositions')}><RotateCcw size={19}/></button>
           <button className="junior-control-button" aria-label={jt('showGrid')} title={jt('showGrid')} aria-pressed={showGrid} onClick={()=>setShowGrid(!showGrid)}><Grid3X3 size={22}/></button><button className="junior-control-button" aria-label={jt('expandStage')} title={jt('expandStage')} onClick={expandStage}><Expand size={22}/></button><span className="junior-run-caption">{running ? jt('playing') : jt('ready')}</span></div>
-        <div className="junior-status" role="status" aria-live="polite">{error || notice}{previewDirty&&<span className="junior-pending-edits">{jt('editsSaved')}</span>}</div><button className="junior-stage-restart" onClick={()=>restartStage()}><RotateCcw size={14}/>{jt('restartStage')}</button>
+        <div className="junior-status" role="status" aria-live="polite">{words(error) || words(notice)}{previewDirty&&<span className="junior-pending-edits">{jt('editsSaved')}</span>}</div><button className="junior-stage-restart" onClick={()=>restartStage()}><RotateCcw size={14}/>{jt('restartStage')}</button>
         {stageOutdated&&<a className="junior-stage-restart" href={appPath('update.html')} target="_blank" rel="noopener noreferrer">{jt('updateJugnu')}</a>}
         <MascotCompanion scope={mascotScope} suspended={running || busy}/>
         <details className="junior-challenge"><summary>{jt('tryChallenge')}</summary><div>

@@ -7,7 +7,7 @@ import {freePalette} from './lessons.js';
 import {initialView, applyFrame, frameTime, frameSound} from './view.js';
 import {play, unlockAudio} from './sound.js';
 import {speak} from './voice.js';
-import {t, kgBlockWord} from './i18n.js';
+import {t, kgBlockWord, countCardLabel} from './i18n.js';
 import {getLang, useLang} from '../i18n/lang.js';
 
 const CAT = {move: '#2f80ed', look: '#8b5cf6', sound: '#e64980', color: '#f08c00', control: '#f5a524', event: '#12b886'};
@@ -80,7 +80,7 @@ function GoalFilm({lesson, big, onClose, playing, onReplay, card}) {
       <Stage lesson={lesson} view={view} mini/>
       {!playing && <span className="kg-goal-replay" dangerouslySetInnerHTML={{__html: ICONS.flag}}/>}
     </button>
-    {card && <div className="kg-countcard" aria-label={`${card.n} ${card.kind}`}><img alt="" src={artURL(MARKS[card.kind] || ITEMS[card.kind])}/><span>{Array.from({length: card.n}, (_, i) => <i key={i}/>)}</span></div>}
+    {card && <div className="kg-countcard" aria-label={countCardLabel(getLang(), card.n, card.kind)}><img alt="" src={artURL(MARKS[card.kind] || ITEMS[card.kind])}/><span>{Array.from({length: card.n}, (_, i) => <i key={i}/>)}</span></div>}
     {big && <button className="kg-goal-ok" aria-label={t(getLang(), 'a_start')} {...press(onClose)}><span dangerouslySetInnerHTML={{__html: ICONS.flag}}/></button>}
   </div>;
 }

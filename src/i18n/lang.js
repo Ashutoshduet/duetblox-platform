@@ -74,6 +74,13 @@ export function createLangStore({storage, initial = 'en'} = {}) {
   };
 }
 
+/** Another tab changed a stored language: follow DUET Jugnu's own choice; follow the LMS's (duetlms.lang) only while
+    DUET Jugnu has no choice of its own on this device. Nothing is saved here (the other tab did that). */
+export function followStorage(store, storage, event) {
+  if (event.key === LANG_KEY || event.key === null) { const v = langFromCode(read(storage, LANG_KEY)); if (v) store.set(v, {save: false}); }
+  else if (event.key === LMS_LANG_KEY && !langFromCode(read(storage, LANG_KEY))) { const v = langFromCode(event.newValue); if (v) store.set(v, {save: false}); }
+}
+
 // ---- the one store of this page ----
 let storage;
 try { storage = globalThis.localStorage; } catch { /* storage blocked: English or ?lang= for this visit */ }
@@ -102,10 +109,8 @@ if (hasWindow) {
       window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
     } catch { /* the address keeps ?lang=; harmless */ }
   }
-  // another tab of DUET Jugnu (or the LMS) changed the language
-  window.addEventListener('storage', event => {
-    if (event.key === LANG_KEY || event.key === null) { const v = langFromCode(read(storage, LANG_KEY)); if (v) langStore.set(v, {save: false}); }
-  });
+  // another tab of DUET Jugnu, or the LMS while DUET Jugnu has no choice of its own, changed the language
+  window.addEventListener('storage', event => followStorage(langStore, storage, event));
 }
 
 export const getLang = () => langStore.get();

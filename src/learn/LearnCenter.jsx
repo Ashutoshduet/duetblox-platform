@@ -1,4 +1,4 @@
-import React, {useEffect, useId, useRef, useState, useSyncExternalStore} from 'react';
+import React, {useEffect, useId, useMemo, useRef, useState, useSyncExternalStore} from 'react';
 import {ArrowLeft, ArrowRight, ArrowUpRight, Blocks, BookOpen, Check, ChevronDown, Code2, Cpu, Download, Gamepad2, HelpCircle, Image, MessageCircle, Music, PenTool, Shapes, TrafficCone, X} from 'lucide-react';
 import {downloadBlob} from '../storage.js';
 import {LESSONS, lessonById, translate} from './lessons.js';
@@ -20,7 +20,8 @@ const pageLabel = (id, locale) => st('nav_' + id, {}, locale);
 // The language is the one DUET Jugnu language (src/i18n/lang.js): every page changes together.
 const useProgress = () => {
   const snap = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot), lang = useLang();
-  return snap.progress.locale === lang ? snap : {...snap, progress: {...snap.progress, locale: lang}};
+  // the lessons show the one DUET Jugnu language; the same object while neither changes (stable for memos and effects)
+  return useMemo(() => (snap.progress.locale === lang ? snap : {...snap, progress: {...snap.progress, locale: lang}}), [snap, lang]);
 };
 const send = action => {
   const before = store.snapshot().progress;
