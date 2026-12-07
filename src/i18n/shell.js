@@ -61,8 +61,7 @@ export const SHELL = {
   cardJuniorLink: ['Let’s play', 'चलो खेलें', 'Chalo khelein'],
   visWhen: ['when', 'जब', 'jab'],
   visClicked: ['clicked', 'क्लिक हो', 'click ho'],
-  visMoveA: ['move', '', ''],
-  visMoveB: ['steps', 'कदम चलो', 'kadam chalo'],
+  visMove: ['move {n} steps', '{n} कदम चलो', '{n} kadam chalo'],
   visSay: ['say', 'बोलो', 'bolo'],
   visHello: ['Hello, world!', 'नमस्ते, दुनिया!', 'Namaste, duniya!'],
   cardBlocksPill: ['CREATIVE CODERS', 'रचनात्मक कोडर', 'CREATIVE CODERS'],
@@ -190,6 +189,15 @@ export const SHELL = {
   zBody: ['Let’s make something together.', 'चलो, मिलकर कुछ बनाते हैं।', 'Chalo, milkar kuch banate hain.'],
   zBtn: ['Create with Zuni', 'ज़ूनी के साथ बनाओ', 'Zuni ke saath banao'],
   zNote: ['Your current work gets a recovery copy.', 'तुम्हारे अभी के काम की एक रिकवरी कॉपी बनती है।', 'Aapke abhi ke kaam ki ek recovery copy banti hai.'],
+  // Learn step by step (filter)
+  learnWorkspace: ['Lesson workspace', 'पाठ किस हिस्से का', 'Lesson kis hisse ka'],
+  learnAll: ['All activities', 'सारी गतिविधियाँ', 'Saari activities'],
+  learnCount: ['{n} activities · Choose one, try it, then change it.', '{n} गतिविधियाँ · एक चुनो, आज़माओ, फिर बदलो।', '{n} activities · Ek chuno, try karo, phir badlo.'],
+  // offline status (status bar)
+  offMode: ['Offline mode', 'ऑफ़लाइन चल रहा है', 'Offline chal raha hai'],
+  offNoNet: ['Connection unavailable', 'इंटरनेट नहीं है', 'Internet nahi hai'],
+  offReady: ['Offline ready', 'ऑफ़लाइन के लिए तैयार', 'Offline ke liye taiyaar'],
+  offSetup: ['Offline setup', 'ऑफ़लाइन तैयार करो', 'Offline taiyaar karo'],
   // My projects
   plEyebrow: ['YOUR IDEAS, ALL TOGETHER', 'तुम्हारे सारे आइडिया, एक जगह', 'AAPKE SAARE IDEAS, EK JAGAH'],
   plTitle: ['My projects', 'मेरे प्रोजेक्ट', 'Mere projects'],

@@ -3,10 +3,13 @@ import {Download,WifiOff,ShieldCheck,CheckCircle2,RefreshCw} from 'lucide-react'
 import {offlineCommand} from './client.js';
 import {appPath} from '../app-paths.js';
 import './offline.css';
+import {useLang} from '../i18n/lang.js';
+import {st} from '../i18n/shell.js';
 const mb=n=>`${Math.ceil((n||0)/1048576)} MB`;
 export function OfflineStatus({onOpen}){
  const [online,setOnline]=useState(navigator.onLine),[pack,setPack]=useState(null);useEffect(()=>{const update=e=>setPack(e.detail);window.addEventListener('duetblox:offline-status',update);offlineCommand('STATUS').catch(()=>{});return()=>window.removeEventListener('duetblox:offline-status',update);},[]);useEffect(()=>{const change=()=>setOnline(navigator.onLine);window.addEventListener('online',change);window.addEventListener('offline',change);return()=>{window.removeEventListener('online',change);window.removeEventListener('offline',change);};},[]);
- return <button className="offline-status" onClick={onOpen}><WifiOff size={14}/>{pack?.offline?'Offline mode':!online?'Connection unavailable':pack?.ready?'Offline ready':'Offline setup'}</button>;
+ useLang();
+ return <button className="offline-status" onClick={onOpen}><WifiOff size={14}/>{pack?.offline?st('offMode'):!online?st('offNoNet'):pack?.ready?st('offReady'):st('offSetup')}</button>;
 }
 export default function OfflineCenter(){
  const [status,setStatus]=useState(null),[progress,setProgress]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[install,setInstall]=useState(null);

@@ -55,6 +55,20 @@
       "url": "https://fonts.gstatic.com/s/manrope/v20/xn7_YHE41ni1AdIRqAuZuw1Bx9mbZk59E-_F.ttf",
       "sha256": "b8f802f05b322a7345805f5b89f8bb976604cc719a91530918d5ce3c47160950",
       "bytes": 95688
+    },
+    {
+      "name": "afc56ae914fef150c282.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/mukta@5.2.8/files/mukta-devanagari-400-normal.woff2",
+      "sha256": "afc56ae914fef150c28299cd40e295a61f41598615e8aa9a833cd7478167f5d5",
+      "bytes": 99352,
+      "license": "SIL Open Font License 1.1 (mukta-OFL.txt); npm package @fontsource/mukta 5.2.8"
+    },
+    {
+      "name": "872b98024fdb31249450.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/mukta@5.2.8/files/mukta-devanagari-600-normal.woff2",
+      "sha256": "872b98024fdb31249450d57cefeb65970602711c329f58afdc57e0a2f73cd320",
+      "bytes": 102628,
+      "license": "SIL Open Font License 1.1 (mukta-OFL.txt); npm package @fontsource/mukta 5.2.8"
     }
   ]
 }

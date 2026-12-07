@@ -15,6 +15,8 @@ Lucide icons: ISC. https://lucide.dev/license
 JSZip: Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso; MIT or GPL-3.0. DUET Jugnu uses the MIT grant. https://github.com/Stuk/jszip
 Vite: MIT. https://github.com/vitejs/vite
 DM Sans and Manrope fonts: SIL Open Font License, supplied through Google Fonts. System fonts are used if unavailable.
+Mukta (Devanagari letters only), copyright (c) 2014 Girish Dalvi, Ek Type: SIL Open Font License 1.1, from the npm package
+@fontsource/mukta 5.2.8. Used so हिन्दी shows on every device, also offline and on phones without Hindi fonts.
 
 Arduino, ESP32 and micro:bit names identify compatibility targets. A catalog entry does not establish tested support. See each board's status and hardware documentation.
 
@@ -33,6 +35,8 @@ Offline learning and media bundle (0.4.0):
 Original TensorFlow/Teachable Machine checkpoints are mirrored unmodified under /models/; exact upstream URLs, SHA-256, model configuration and license references are in /models/manifest.json and /models/NOTICE.txt.
 Scratch library media is mirrored unmodified under /scratch-media/. Its manifest records individual upstream URLs and checksums. See /scratch-media/NOTICE.txt for current Scratch support-material licensing guidance, attribution limitations and separate trademark restrictions. These assets are not DUET Jugnu branding.
 DM Sans and Manrope fonts are locally bundled under /fonts/, under SIL Open Font License 1.1. Original font license files and source URLs are included there.
+The Mukta Devanagari subset is bundled under /fonts/ (afc56ae914fef150c282.woff2 regular, 872b98024fdb31249450.woff2
+semibold) with its licence in /fonts/mukta-OFL.txt; /fonts/manifest.json records its source and SHA-256.
 
 Pyodide 314.0.7 / CPython 3.14.2
 The Python workspace bundles the unchanged official core distribution. Pyodide uses MPL-2.0; CPython and bundled runtime components retain their respective upstream licenses. See /python/NOTICE.txt, /python/LICENSE-PYODIDE.txt and the other LICENSE files in /python/. Exact release, source commit, upstream source URLs and SHA-256 identities are included in /python/upstream-release.json and /python/runtime-manifest.json. DUET Jugnu's separate integration is AGPL-3.0-only.

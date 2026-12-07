@@ -1,7 +1,7 @@
 // Interface text for Python Blocks in English, Hindi and Hinglish.
 // {name} placeholders are filled by t().
 
-const S = {
+export const PYB_TEXT = {
   pageEyebrow: ['PYTHON BLOCKS · DRAW WITH CODE', 'पायथन ब्लॉक्स · कोड से चित्र', 'PYTHON BLOCKS · CODE SE DRAWING'],
   activities: ['Activities', 'गतिविधियाँ', 'Activities'],
   activityList: ['Choose an activity', 'गतिविधि चुनो', 'Activity chuniye'],
@@ -115,7 +115,7 @@ const S = {
 };
 
 export function t(locale, key, values = {}) {
-  const entry = S[key];
+  const entry = PYB_TEXT[key];
   if (!entry) return key;
   const text = entry[locale === 'hi' ? 1 : locale === 'hg' ? 2 : 0] || entry[0];
   return text.replace(/\{(\w+)\}/g, (match, name) => name in values ? String(values[name]) : match);

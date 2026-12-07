@@ -1,0 +1,139 @@
+// Translation-completeness guard (Build 12): DUET Jugnu shows every word in English, हिन्दी and Hinglish.
+// It fails when a user-visible text exists in one language and not in the other two, when the Hindi is just the
+// English copied, when Hinglish is written in Devanagari, when {placeholders} differ between languages, and when a
+// screen that is already translated gets new hard-coded English. Run: node --test tools/i18n/i18n-guard.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {SHELL} from '../../src/i18n/shell.js';
+import {JT, BLOCK_TEXT, HELP_TEXT, UNIT_TEXT, TRIGGER_TEXT, CONDITION_TEXT, MODEL_TEXT, CATEGORY_TEXT, CHOICE_TEXT, CHALLENGE_TEXT} from '../../src/junior/i18n.js';
+import {BLOCK_TYPES, TRIGGERS, CONDITION_TYPES, JUNIOR_MODEL_TYPES, MESSAGE_COLORS, JUNIOR_KEYS, JUNIOR_BLOCK_HELP} from '../../src/junior/model.js';
+import {JUNIOR_CHALLENGES} from '../../src/celebrations/junior-milestones.js';
+import {KG_TEXT, ANIMAL_TEXT, KG_BLOCK_TEXT, UNIT_TEXT as KG_UNITS} from '../../src/kg/i18n.js';
+import {ANIMALS} from '../../src/kg/store.js';
+import {KG_BLOCKS} from '../../src/kg/engine.js';
+import {PYB_TEXT} from '../../src/pyblocks/i18n.js';
+import {langFromCode, langFromAddress, initialLang, openedFromLms, createLangStore, LANG_KEY} from '../../src/i18n/lang.js';
+
+const DEV = /[ऀ-ॿ]/;
+// English that may stay the same in Hindi: names, technical words and numbers used as-is in our LMS glossary.
+const SAME_OK = /^(?:[\s\d{}()[\].,:;·%°…–—\-/+×#?!'"“”’]|\{\w+\}|if|else|input|print|Python|Blocks|AI|LKG|UKG|KG|SPICE|ML|DUET|STEM|Jugnu|PWM|X|Y|Hinglish|English|हिन्दी|EN|Hing|Space)*$/;
+const holes = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
+
+function checkRow(where, en, hi, hg, problems) {
+  if (typeof en !== 'string' || !en.trim()) problems.push(`${where}: English is missing`);
+  if (typeof hi !== 'string' || !hi.trim()) { problems.push(`${where}: हिन्दी is missing`); return; }
+  if (typeof hg !== 'string' || !hg.trim()) { problems.push(`${where}: Hinglish is missing`); return; }
+  if (!SAME_OK.test(en) && (hi === en || !DEV.test(hi))) problems.push(`${where}: the Hindi is the English copied ("${hi}")`);
+  if (DEV.test(hg) && !DEV.test(en)) problems.push(`${where}: Hinglish must be in Latin letters ("${hg}")`);
+  if (holes(en) !== holes(hi) || holes(en) !== holes(hg)) problems.push(`${where}: {placeholders} differ between the languages`);
+}
+function checkTable(name, table, problems) {
+  for (const [key, row] of Object.entries(table)) {
+    assert.ok(Array.isArray(row), `${name}.${key} is not a [English, हिन्दी, Hinglish] row`);
+    if (row.length !== 3) problems.push(`${name}.${key}: needs exactly 3 languages, has ${row.length}`);
+    checkRow(`${name}.${key}`, row[0], row[1], row[2], problems);
+  }
+}
+function checkPairs(name, table, english, problems) {  // rows [हिन्दी, Hinglish] beside an English source
+  for (const [key, en] of Object.entries(english)) {
+    const row = table[key];
+    if (!row) { problems.push(`${name}.${key}: no Hindi / Hinglish for "${en}"`); continue; }
+    checkRow(`${name}.${key}`, en, row[0], row[1], problems);
+  }
+  for (const key of Object.keys(table)) if (!(key in english)) problems.push(`${name}.${key}: no English source (left over?)`);
+}
+
+test('every shell, Titli Blocks, KG and Python Blocks text has English, हिन्दी and Hinglish', () => {
+  const problems = [];
+  checkTable('shell', SHELL, problems);
+  checkTable('titli', JT, problems);
+  checkTable('titli.category', CATEGORY_TEXT, problems);
+  checkTable('kg', KG_TEXT, problems);
+  checkTable('kg.animal', ANIMAL_TEXT, problems);
+  checkTable('kg.block', KG_BLOCK_TEXT, problems);
+  checkTable('pyblocks', PYB_TEXT, problems);
+  for (const [id, [title, about]] of Object.entries(KG_UNITS)) { checkRow(`kg.unit.${id}.title`, ...title, problems); checkRow(`kg.unit.${id}.about`, ...about, problems); }
+  assert.deepEqual(problems, []);
+});
+
+test('Titli Blocks: every block, help text, start event, condition, model and unit is translated', () => {
+  const problems = [];
+  checkPairs('titli.block', BLOCK_TEXT, Object.fromEntries(Object.entries(BLOCK_TYPES).map(([k, v]) => [k, v.label])), problems);
+  checkPairs('titli.help', HELP_TEXT, JUNIOR_BLOCK_HELP, problems);
+  for (const k of Object.keys(BLOCK_TYPES)) if (!JUNIOR_BLOCK_HELP[k]) problems.push(`titli.help.${k}: no English help`);
+  checkPairs('titli.trigger', TRIGGER_TEXT, TRIGGERS, problems);
+  checkPairs('titli.condition', CONDITION_TEXT, CONDITION_TYPES, problems);
+  checkPairs('titli.model', MODEL_TEXT, JUNIOR_MODEL_TYPES, problems);
+  const units = Object.fromEntries([...new Set(Object.values(BLOCK_TYPES).map(b => b.unit).filter(Boolean))].map(u => [u, u]));
+  checkPairs('titli.unit', UNIT_TEXT, units, problems);
+  for (const word of [...MESSAGE_COLORS, 'space', 'any', 'up arrow', 'down arrow', 'left arrow', 'right arrow', 'Chime', 'Slow', 'Normal', 'Fast', 'All scripts', 'This script', 'Other scripts here', 'Flip left / right', 'Turn all around', 'Stay upright', 'fox', 'robot', 'star', 'zuni', 'meadow', 'studio', 'space-backdrop']) {
+    if (!CHOICE_TEXT[word]) problems.push(`titli.choice.${word}: no Hindi / Hinglish`); else checkRow(`titli.choice.${word}`, word, CHOICE_TEXT[word][0], CHOICE_TEXT[word][1], problems);
+  }
+  assert.ok(JUNIOR_KEYS.includes('space'));
+  for (const id of Object.keys(JUNIOR_CHALLENGES)) for (const part of ['title', 'hint', 'success']) {
+    const row = CHALLENGE_TEXT[id]?.[part];
+    if (!row) problems.push(`titli.challenge.${id}.${part}: no Hindi / Hinglish`); else checkRow(`titli.challenge.${id}.${part}`, JUNIOR_CHALLENGES[id][part], row[0], row[1], problems);
+  }
+  for (const id of ANIMALS) if (!ANIMAL_TEXT[id]) problems.push(`kg.animal.${id}: missing`);
+  for (const id of Object.keys(KG_BLOCKS)) if (!KG_BLOCK_TEXT[id]) problems.push(`kg.block.${id}: missing`);
+  assert.deepEqual(problems, []);
+});
+
+// Texts written inline as t3('English', 'हिन्दी', 'Hinglish') (Challenge) or copy(locale, 'English', 'हिन्दी', 'Hinglish') (lessons).
+const STR = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|\x60(?:[^\x60\\]|\\.)*\x60`;
+function inlineTriples(file, fn) {
+  const src = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+  const re = new RegExp(`\\b${fn}\\(\\s*(?:locale\\s*,\\s*)?(${STR})\\s*,\\s*(${STR})\\s*(?:,\\s*(${STR}))?\\s*\\)`, 'g');
+  const unq = s => s && s.slice(1, -1).replace(/\$\{[^}]*\}/g, '{x}');
+  return [...src.matchAll(re)].map(m => [unq(m[1]), unq(m[2]), m[3] ? unq(m[3]) : null]);
+}
+test('inline three-language texts (Challenge t3, lesson copy) are complete', () => {
+  const problems = [];
+  const t3 = inlineTriples('src/challenge/ChallengeStudio.jsx', 't3');
+  assert.ok(t3.length > 40, `found only ${t3.length} t3() texts`);
+  t3.forEach(([en, hi, hg], i) => checkRow(`challenge t3 #${i + 1} "${en}"`, en, hi, hg ?? '', problems));
+  const copies = inlineTriples('src/learn/LearnCenter.jsx', 'copy');
+  assert.ok(copies.length > 10, `found only ${copies.length} copy() texts`);
+  copies.forEach(([en, hi, hg], i) => { if (hg !== null) checkRow(`learn copy #${i + 1} "${en}"`, en, hi, hg, problems); else if (!SAME_OK.test(en) && !DEV.test(hi)) problems.push(`learn copy #${i + 1} "${en}": Hindi missing`); });
+  assert.deepEqual(problems, []);
+});
+
+// The screens translated in Build 12 must not get new hard-coded English: JSX text and aria-label / title / alt /
+// placeholder written as plain English fail here. Add the words to src/i18n/shell.js or src/junior/i18n.js instead.
+const TRANSLATED = ['src/App.jsx', 'src/components/StudentStart.jsx', 'src/components/ZuniWelcome.jsx', 'src/ProjectLibrary.jsx', 'src/junior/JuniorEditor.jsx', 'src/kg/KGCourse.jsx', 'src/kg/LessonPlayer.jsx', 'src/kg/Stage.jsx', 'src/i18n/LangSwitch.jsx'];
+const ALLOWED_LITERALS = new Set(['DUET', ' Jugnu', 'Jugnu', 'Language · भाषा · Bhasha']);
+test('translated screens have no new hard-coded English', () => {
+  const problems = [];
+  for (const file of TRANSLATED) {
+    const src = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+    for (const m of src.matchAll(/(?:aria-label|title|placeholder|alt)="([^"]*[A-Za-z]{2}[^"]*)"/g)) if (!ALLOWED_LITERALS.has(m[1])) problems.push(`${file}: ${m[0]}`);
+    for (const m of src.matchAll(/>([^<>{}\n]*[A-Za-z]{3,}[^<>{}\n]*)</g)) {
+      const t = m[1];
+      if (ALLOWED_LITERALS.has(t) || /[=;&|?'"+]|=>|\(|\)|\w\.\w/.test(t)) continue; // code between tags (comparisons, SVG strings), not text
+      problems.push(`${file}: >${t.trim()}<`);
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('language choice: ?lang=, the LMS, the saved choice and older choices, in that order', () => {
+  assert.equal(langFromCode('hng'), 'hg'); assert.equal(langFromCode('HI'), 'hi'); assert.equal(langFromCode('en'), 'en'); assert.equal(langFromCode('fr'), null);
+  assert.equal(langFromAddress('?lang=hng', ''), 'hg');
+  assert.equal(langFromAddress('', '#/kg?lang=hi'), 'hi');
+  assert.equal(langFromAddress('?x=1', '#/junior'), null);
+  assert.ok(openedFromLms('https://duetpower.in/lms/#/course/x', 'https://duetpower.in'));
+  assert.ok(!openedFromLms('https://example.com/lms/', 'https://duetpower.in'));
+  const mem = values => ({getItem: k => (k in values ? values[k] : null), setItem: (k, v) => { values[k] = String(v); }});
+  assert.deepEqual(initialLang({search: '?lang=hi', storage: mem({[LANG_KEY]: 'en'})}), {lang: 'hi', source: 'address'});
+  assert.deepEqual(initialLang({referrer: 'https://duetpower.in/lms/', origin: 'https://duetpower.in', storage: mem({[LANG_KEY]: 'en', 'duetlms.lang': 'hng'})}), {lang: 'hg', source: 'lms'});
+  assert.deepEqual(initialLang({storage: mem({[LANG_KEY]: 'hi', 'duetlms.lang': 'en'})}), {lang: 'hi', source: 'saved'});
+  assert.deepEqual(initialLang({storage: mem({'duetlms.lang': 'hi'})}), {lang: 'hi', source: 'lms'});
+  assert.deepEqual(initialLang({storage: mem({'duetblox-learning-v1': JSON.stringify({version: 1, locale: 'hg'})})}), {lang: 'hg', source: 'older'});
+  assert.deepEqual(initialLang({storage: mem({'duetblox:kg:v1': JSON.stringify({settings: {lang: 'hi'}})})}), {lang: 'hi', source: 'older'});
+  assert.deepEqual(initialLang({storage: mem({})}), {lang: 'en', source: 'default'});
+  const values = {}, store = createLangStore({storage: mem(values), initial: 'en'});
+  let calls = 0; store.subscribe(() => calls++);
+  store.set('hng'); assert.equal(store.get(), 'hg'); assert.equal(values[LANG_KEY], 'hg'); assert.equal(calls, 1);
+  store.set('xx'); assert.equal(store.get(), 'hg');
+});

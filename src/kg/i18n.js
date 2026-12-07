@@ -1,6 +1,6 @@
 // Text for adults only (teacher / parent area, print sheets). Children's screens use pictures, not words.
 // English, Hindi (spoken classroom Hindi) and Hinglish. {name} placeholders are filled by t().
-const S = {
+export const KG_TEXT = {
   course: ['DUET KG Coding – picture course', 'DUET KG कोडिंग – चित्रों वाला कोर्स', 'DUET KG Coding – pictures wala course'],
   courseShort: ['KG picture coding', 'KG चित्र कोडिंग', 'KG picture coding'],
   intro: ['43 picture lessons for Nursery, LKG and UKG (age 3–6). Children need no reading: every task is shown by an animated picture and a moving hand. Progress stays on this device.', 'नर्सरी, LKG और UKG (3–6 साल) के लिए 43 चित्र वाले पाठ। बच्चों को पढ़ना नहीं आना चाहिए: हर काम चलते चित्र और हिलते हाथ से दिखता है। प्रगति इसी डिवाइस पर रहती है।', 'Nursery, LKG aur UKG (3–6 saal) ke liye 43 picture lessons. Bachchon ko padhna nahi aana chahiye: har kaam chalte picture aur hilte haath se dikhta hai. Progress isi device par rehti hai.'],
@@ -113,7 +113,7 @@ export const UNIT_TEXT = {
 };
 const IDX = {en: 0, hi: 1, hg: 2};
 export function t(lang, key, vars = {}) {
-  const row = S[key]; let s = row ? row[IDX[lang] ?? 0] : key;
+  const row = KG_TEXT[key]; let s = row ? row[IDX[lang] ?? 0] : key;
   for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
 }

@@ -8,13 +8,15 @@ import {ACTIVITY_STARTERS} from './activity-starters.js';
 import './learn.css';
 import MascotCompanion from '../celebrations/MascotCompanion.jsx';
 import {setLang, useLang} from '../i18n/lang.js';
+import {st} from '../i18n/shell.js';
 import {celebrations} from '../celebrations/store.js';
 
 let storage;
 try { storage = globalThis.localStorage; } catch { /* A restricted browser still gets in-memory guidance. */ }
 const store = createProgressStore(storage);
 const icons = {Shapes, Blocks, Image, MessageCircle, Cpu, Gamepad2, HelpCircle, PenTool, Music, TrafficCone, Code2};
-const pageLabels = {junior: 'Titli Blocks', blocks: 'Blocks', ml: 'ML Studio', boards: 'Boards & robots', python: 'Python'};
+const PAGES = ['junior', 'blocks', 'ml', 'boards', 'python'];
+const pageLabel = (id, locale) => st('nav_' + id, {}, locale);
 // The language is the one DUET Jugnu language (src/i18n/lang.js): every page changes together.
 const useProgress = () => {
   const snap = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot), lang = useLang();
@@ -76,7 +78,7 @@ function LessonStep({lesson, progress, locale, onNavigate, compact = false}) {
       {status.index < status.total - 1 ? <button className="button secondary" onClick={() => move(status.index + 1)}>{copy(locale, 'Next step', 'अगला चरण', 'Agla step')}<ArrowRight size={16}/></button> : <span className="learn-final-step">{status.finished ? copy(locale, 'All steps checked', 'सभी चरण जाँचे गए', 'Saare steps check ho gaye') : copy(locale, 'Last step · check your work', 'आखिरी चरण · अपना काम जाँचें', 'Aakhri step · apna kaam check kariye')}</span>}
     </div>
     <MascotCompanion scope={`lesson:${lesson.id}`} showSettings={!compact}/>
-    {!compact && <button className="button primary learn-open" onClick={open}>{copy(locale, `Open ${pageLabels[lesson.target]}`, `${pageLabels[lesson.target]} खोलें`, `${pageLabels[lesson.target]} kholiye`)}<ArrowRight size={17}/></button>}
+    {!compact && <button className="button primary learn-open" onClick={open}>{copy(locale, `Open ${pageLabel(lesson.target, locale)}`, `${pageLabel(lesson.target, locale)} खोलें`, `${pageLabel(lesson.target, locale)} kholiye`)}<ArrowRight size={17}/></button>}
     {notice && <p className="learn-notice" role="status">{notice}</p>}
   </section>;
 }
@@ -101,7 +103,7 @@ export default function LearnCenter({onNavigate, onStartStarter, busy = false}) 
     <header className="learn-header"><div><div className="eyebrow">{copy(locale, 'SMALL STEPS. REAL CREATIONS.', 'छोटे कदम। अपनी रचनाएँ।', 'CHHOTE STEPS. APNI CREATIONS.')}</div><h1>{copy(locale, 'Learn by making', 'बनाते हुए सीखें', 'Banate hue seekhiye')}</h1><p>{copy(locale, 'Choose one small project. Try it, change it, and tell us what you noticed.', 'एक छोटा project चुनें। बनाएँ, बदलें और देखें कि क्या हुआ।', 'Ek chhota project chuniye. Banaiye, badliye aur dekhiye kya hua.')}</p></div><LanguagePicker locale={locale}/></header>
     <p className="learn-local-note"><BookOpen size={18}/>{copy(locale, 'Lessons and starter files are built in. Checkboxes are your own progress, not an automatic assessment. Progress stays in this browser.', 'Lessons और starter files app में ही हैं। Checkboxes आपकी अपनी प्रगति हैं, automatic assessment नहीं। प्रगति इसी browser में रहती है।', 'Lessons aur starter files app mein hi hain. Checkboxes aapki apni progress hain, automatic test nahi. Progress isi browser mein rehti hai.')}</p>
     {storageError && <p className="learn-notice" role="status">{copy(locale, 'Progress is available for this visit, but this browser could not save it. Projects are managed separately.', 'इस बार की प्रगति दिख रही है, लेकिन browser उसे save नहीं कर सका। Projects अलग से सँभाले जाते हैं।', 'Is baar ki progress dikh rahi hai, par browser use save nahi kar saka. Projects alag se sambhale jaate hain.')}</p>}
-    <div className="learn-filter"><label>Lesson workspace<select aria-label="Lesson workspace" value={filter} onChange={event=>filterLessons(event.target.value)}><option value="all">All activities</option>{Object.entries(pageLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><span>{filteredLessons.length} activities · Choose one, try it, then change it.</span></div>
+    <div className="learn-filter"><label>{st('learnWorkspace', {}, locale)}<select aria-label={st('learnWorkspace', {}, locale)} value={filter} onChange={event=>filterLessons(event.target.value)}><option value="all">{st('learnAll', {}, locale)}</option>{PAGES.map(value=><option key={value} value={value}>{pageLabel(value, locale)}</option>)}</select></label><span>{st('learnCount', {n: filteredLessons.length}, locale)}</span></div>
     <div className="learn-layout">
       <nav className="learn-lessons" aria-label={copy(locale, 'Choose a lesson', 'Lesson चुनें', 'Lesson chuniye')}>{filteredLessons.map(item => {
         const Icon = icons[item.icon], itemStatus = lessonProgress(progress, item.id);
@@ -131,10 +133,10 @@ export function LessonCompanion({page, onNavigate, onOpenLearn}) {
   const [expanded, setExpanded] = useState(true), id = useId();
   useEffect(() => setExpanded(true), [progress.active]);
   if (!lesson || page === 'learn') return null;
-  return <aside className={`lesson-companion ${expanded ? 'expanded' : ''}`} lang={locale === 'hg' ? 'hi-Latn' : locale} aria-label={copy(locale, 'Lesson guide', 'Lesson guide', 'Lesson guide')}>
+  return <aside className={`lesson-companion ${expanded ? 'expanded' : ''}`} lang={locale === 'hg' ? 'hi-Latn' : locale} aria-label={copy(locale, 'Lesson guide', 'पाठ की गाइड', 'Lesson guide')}>
     <div className="lesson-companion-bar"><button className="lesson-companion-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(value => !value)}><BookOpen size={18}/><span>{translate(lesson.title, locale)}</span><ChevronDown size={16}/></button><button className="lesson-companion-close" aria-label={copy(locale, 'Pause lesson guide', 'Lesson guide रोकें', 'Lesson guide rokiye')} title={copy(locale, 'Pause guide; keep progress', 'Guide रोकें; प्रगति रखें', 'Guide rokiye; progress rakhiye')} onClick={() => send({type: 'pause'})}><X size={17}/></button></div>
     <div id={id} hidden={!expanded} className="lesson-companion-body"><LessonStep lesson={lesson} progress={progress} locale={locale} onNavigate={onNavigate} compact/>
-      <div className="lesson-companion-links"><button className="text-button" onClick={onOpenLearn}>{copy(locale, 'All lessons', 'सभी lessons', 'Saare lessons')}</button>{page !== lesson.target && <button className="text-button" onClick={() => onNavigate(lesson.target)}>{pageLabels[lesson.target]}<ArrowRight size={14}/></button>}</div>
+      <div className="lesson-companion-links"><button className="text-button" onClick={onOpenLearn}>{copy(locale, 'All lessons', 'सभी lessons', 'Saare lessons')}</button>{page !== lesson.target && <button className="text-button" onClick={() => onNavigate(lesson.target)}>{pageLabel(lesson.target, locale)}<ArrowRight size={14}/></button>}</div>
     </div>
   </aside>;
 }
