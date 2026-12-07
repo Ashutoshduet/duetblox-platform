@@ -41,14 +41,17 @@ export const BANNED = [
   [/\bbebras\b|\bcs\s*unplugged\b|\bkodable\b|\bcodingal\b/i, 'another computational-thinking programme’s name – Puzzle Galaxy, DUET Compass and Class Spotlight are our own'],
   // Build 14 (DUET Lumen, then called DUET Prabhav): our impact dashboard and checks are our own – never another school platform's product name
   // (the playground "see-saw" / "seesaw" in a question is fine: only the capitalised product name is caught)
-  [/\bTeachmint\b|\bSeesaw\b|\bteachmint\b/, 'another school platform’s name – DUET Lumen, the Baseline test and the Endline test are our own'],
+  // (Build 15: a lesson's "Seesaw (lever)" is the playground too – the product only before app / dashboard … or after like / on …)
+  [/\bTeachmint\b|\bteachmint\b|\bSeesaw(?=\s+(?:app|dashboard|portfolio|journal|platform|reports?|class\s+app)\b)|(?<=\b(?:like|from|on|in|with|via)\s)Seesaw\b/,
+    'another school platform’s name – DUET Lumen, the Baseline test and the Endline test are our own'],
   // Build 15 (owner's decision): English display names – the old ones must not come back in what people see (ids, routes,
   // file names and short addresses such as #/sopaan, /lms/paheli/, prabhav.html, jaanch/ stay and are not text)
-  [/\bDUET\s+Prabhav\b|DUET\s+प्रभाव|\bShuruaati\s+Jaanch\b|\bAakhri\s+Jaanch\b|शुरुआती\s+जाँच|आख़िरी\s+जाँच|\b(?:Start|End)\s+checks?\b/i,
+  // (शुरुआती / आख़िरी जाँच alone is everyday Hindi – "the final check before a flight" – so only the old pair is caught)
+  [/\bDUET\s+Prabhav\b|DUET\s+प्रभाव|\bShuruaati\s+Jaanch\b|\bAakhri\s+Jaanch\b|शुरुआती\s+जाँच\s*[\/,]\s*आख़िरी\s+जाँच|\b(?:Start|End)\s+checks?\b/i,
     'Build 15 names – say DUET Lumen (DUET ल्यूमेन), Baseline test / Endline test (बेसलाइन / एंडलाइन टेस्ट)'],
   [/\bDUET\s+Sopaan\b|DUET\s+सोपान|\bKaksha\s+Diary\b|कक्षा\s+डायरी|\bPaheli\s+Pitara\b|पहेली\s+पिटारा/i,
     'Build 15 names – say DUET Compass (DUET कम्पास), Class Spotlight (क्लास स्पॉटलाइट), Puzzle Galaxy (पज़ल गैलेक्सी)'],
-  [/[·•]\s*(?:Ankur|Paudha|Bargad)\b|★[★☆]{2}\s*(?:Ankur|Paudha|Bargad)\b|\b(?:Ankur|Paudha|Bargad)\s*(?:\((?:Class|sprout|sapling|banyan)|[–-]\s*(?:the\s+(?:first|second|third)|pehla|doosra|teesra))|[·•]\s*(?:अंकुर|पौधा|बरगद)(?=$|[\s(,.।])|(?:अंकुर|पौधा|बरगद)\s*[–-]\s*(?:पहला|दूसरा|तीसरा)\s+स्तर/,
+  [/[·•]\s*(?:Ankur|Paudha|Bargad)\b|★[★☆]{2}\s*(?:Ankur|Paudha|Bargad)\b|\b(?:Ankur|Paudha|Bargad)\s*(?:\(Class|[–-]\s*(?:the\s+(?:first|second|third)|pehla|doosra|teesra))|[·•]\s*(?:अंकुर|पौधा|बरगद)(?=$|[\s(,.।])|(?:अंकुर|पौधा|बरगद)\s*[–-]\s*(?:पहला|दूसरा|तीसरा)\s+स्तर/,
     'Build 15 level names – say Spark / Rise / Summit (स्पार्क / राइज़ / समिट)'],
 ];
 // only in the competition's own files (configured as "challenge"): category words STEMROBO's league uses
