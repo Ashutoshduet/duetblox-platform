@@ -6,7 +6,7 @@
 #   b18-run.sh build base|new        vite build (dist in /tmp) + live-pack: base = hand-in-2 (Build 17) must give Build 17's
 #                                    pack byte for byte; new = kg-2 against Build 17's pack -> bx/out (changed and new files)
 #   b18-run.sh unit | guard          DUET Jugnu's unit tests (npm test) | originality + i18n guards
-#   b18-run.sh voice <count|voices|run [--limit N]|check>   the KG voice pack (tools/kg-voice/gen_kg_voice.py)
+#   b18-run.sh voice <count|voices|run [--limit N]|check>   the KG voice pack (tools/kg-voice/gen_kg_voice.py)  (key: $DUET_GCLOUD_KEY_FILE, default ~/.duet/gcloud-tts.key)
 #   b18-run.sh site                  Build 17's site copy ($HOME/b17/site, hard links) with bx/out laid over it
 #   b18-run.sh kg <part>             the KG browser test (tests/kg/kg-e2e.cjs), e.g. flow, units:u1,u2, voice, story …
 #   b18-run.sh e2e <spec words>      DUET Jugnu's own Playwright specs (tests/e2e) on the site copy
@@ -55,7 +55,7 @@ case "$1" in
   kgunit) cd $D/src/kg && timeout 170 node --test ${2:-*.test.js} 2>&1 | grep -E "^# (tests|pass|fail|voice)|^not ok|AssertionError|^\s+(actual|expected|message|\+|-) " | head -${N:-40} ;;
   guard) (cd $D && node --test tools/originality/originality-guard.test.mjs 2>&1 | grep -E "^# (pass|fail)|^not ok"; node tools/originality/originality-guard.mjs | tail -2; timeout 90 node --test tools/i18n/i18n-guard.test.mjs 2>&1 | grep -E "^# (tests|pass|fail)|^not ok|^\s+[+-] |problems" | head -40) ;;
   voice)
-    shift; cd $D && node tools/kg-voice/jobs.mjs > /dev/null && DUET_GCLOUD_KEY_FILE=$HOME/mnt/sumit/.duet/gcloud-tts.key DUET_KG_LEDGER=$B/kg-voice-billed.json timeout 175 python3 -I tools/kg-voice/gen_kg_voice.py "$@" 2>&1 | tail -40 ;;
+    shift; cd $D && node tools/kg-voice/jobs.mjs > /dev/null && DUET_GCLOUD_KEY_FILE=${DUET_GCLOUD_KEY_FILE:-$HOME/.duet/gcloud-tts.key} DUET_KG_LEDGER=$B/kg-voice-billed.json timeout 175 python3 -I tools/kg-voice/gen_kg_voice.py "$@" 2>&1 | tail -40 ;;
   site)
     rm -rf "${B:?}/site" && mkdir -p $B/site && cp -al $HOME/b17/site/duetblox $B/site/duetblox && cp -r --remove-destination $B/bx/out/. $B/site/duetblox/
     echo "site: DUET Jugnu = Build 17's copy (pack $(packver $HOME/b17/site/duetblox/offline-manifest.json)) + this build: pack $(packver $B/site/duetblox/offline-manifest.json), $(ls $B/site/duetblox/kg-voice/*/ 2>/dev/null | grep -c mp3) clips · disk $(df -h $HOME | tail -1 | awk '{print $4}') free" ;;
