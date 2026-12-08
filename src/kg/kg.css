@@ -350,6 +350,9 @@
 /* a picture another child already has on this device */
 .kg-root .kg-taken{opacity:.28;filter:grayscale(.8);cursor:default;box-shadow:none}
 /* ---------- Build 18 (KG 2.0) ---------- */
+/* the stage's effects (a bump star, a colour splash, an envelope, a tap ring, a speech bubble…) never catch a tap: a friend
+   standing under the star left by a bump can still be tapped (found with the story maker) */
+.kg-stage .kg-burst,.kg-stage .kg-splash,.kg-stage .kg-envelope,.kg-stage .kg-tapfx,.kg-stage .kg-bubble,.kg-stage .kg-note,.kg-stage .kg-wait,.kg-stage .kg-puff,.kg-stage .kg-bonk{pointer-events:none}
 /* the start picture of a line in the story maker can be tapped (green button ↔ tap on the friend) */
 .kg-start-pick{cursor:pointer;outline:3px dashed #ffffffaa;outline-offset:-8px}
 /* two friends, one board: the picker's pair button, numbered picks, the turn bar and the coloured frame */

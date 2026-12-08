@@ -18,7 +18,7 @@ import {useLang} from '../i18n/lang.js';
 const TICK = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 34l12 12 24-26"/></svg>';
 const PLUS = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M32 12v40M12 32h40"/></svg>';
 const LOCK = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><rect x="14" y="28" width="36" height="28" rx="6" fill="#fff" fill-opacity=".25"/><path d="M22 28v-8a10 10 0 0 1 20 0v8"/></svg>';
-export const THEATRE = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M6 10h52v44H6z" fill="#fff" fill-opacity=".15"/><path d="M6 10c4 14 10 20 16 22-6 4-12 12-16 22M58 10c-4 14-10 20-16 22 6 4 12 12 16 22" fill="#fff" fill-opacity=".85"/><path d="M6 10h52" stroke-width="6"/><circle cx="32" cy="40" r="6" fill="#ffd43b" stroke="none"/></svg>';
+export const THEATRE = '<svg viewBox="0 0 64 64" fill="none" stroke-linejoin="round"><rect x="6" y="8" width="52" height="48" rx="5" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="4"/><path d="M8 26q9 4 10 28H8Z" fill="#ffd8a8"/><path d="M56 26q-9 4-10 28h10Z" fill="#ffd8a8"/><path d="M8 10h48v10q-4 6-8 0-4 6-8 0-4 6-8 0-4 6-8 0-4 6-8 0-4 6-8 0Z" fill="#ffd43b" stroke="#fff" stroke-width="2"/><path d="m32 33 3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1Z" fill="#fff"/></svg>';
 const SCENE = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="40" rx="6"/><path d="M8 42l14-12 12 10 8-6 14 12"/><circle cx="44" cy="24" r="5" fill="#fff"/></svg>';
 
 function Placeholder({place}) {
@@ -34,7 +34,8 @@ export default function StoryMaker({profileId, profile, store, settings, onExit}
   const [draft, setDraft] = useState(null);   // {id?, place, cast, triggers, program}
   const [k, setK] = useState(0);
   const say = (key) => { if (settings?.voiceOn !== false) speak(key, voiceLang(settings, lang)); };
-  useEffect(() => { if (step === 'shelf') say('st.shelf'); if (step === 'place') say('st.place'); if (step === 'cast') say('st.cast'); }, [step]);
+  const justSaved = useRef(false); // back from a story: the child hears "your story is saved", not the shelf's line
+  useEffect(() => { if (step === 'shelf' && !justSaved.current) say('st.shelf'); justSaved.current = false; if (step === 'place') say('st.place'); if (step === 'cast') say('st.cast'); }, [step]);
   const save = (s) => { const id = store.save(profileId, s); if (id && !s.id) setDraft((d) => (d ? {...d, id} : d)); return id; };
   const lesson = useMemo(() => (draft ? storyLesson(draft) : null), [draft?.place, draft?.cast?.join(), draft?.triggers?.join()]);
   const latest = useRef(draft); latest.current = draft;
@@ -54,7 +55,7 @@ export default function StoryMaker({profileId, profile, store, settings, onExit}
         topExtra={extra}
         onProgramChange={(program) => { const next = {...latest.current, program}; latest.current = next; setDraft(next); save(next); }}
         onToggleTrigger={(si) => { const cur = latest.current; const triggers = cur.triggers.map((x, i) => (i === si ? (x === 'tap' ? 'flag' : 'tap') : x)); const next = {...cur, triggers}; latest.current = next; setDraft(next); save(next); play('snap'); }}
-        onExit={() => { save(latest.current); say('st.saved'); setDraft(null); setStep('shelf'); }}/>
+        onExit={() => { save(latest.current); say('st.saved'); justSaved.current = true; setDraft(null); setStep('shelf'); }}/>
     </div>;
   }
 

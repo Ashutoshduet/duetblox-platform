@@ -101,7 +101,7 @@ function Plans({lang, onTeacherLesson, onOpenJunior, onMat}) {
       </dl>
       <div className="kg-plan-actions">
         <button className="kg-btn" onClick={() => onTeacherLesson(l.id)}>{t(lang, 'openLesson')}</button>
-        {onOpenJunior && l.kind !== 'tap' && <button className="kg-btn kg-btn-light" title={t(lang, 'openJuniorNote')} onClick={() => onOpenJunior(kgToJunior(l, solutionProgram(l), `KG ${l.id} · ${p.title}`))}>{t(lang, 'openJunior')}</button>}
+        {onOpenJunior && l.kind !== 'tap' && <button className="kg-btn kg-btn-light" data-kg-openjunior title={t(lang, 'openJuniorNote')} onClick={() => onOpenJunior(kgToJunior(l, solutionProgram(l), `KG ${l.id} · ${p.title}`))}>{t(lang, 'openJunior')}</button>}
         {fitsMat(l) && <button className="kg-btn kg-btn-light" data-kg-matlink={l.id} onClick={onMat}>{t(lang, 'matLink')}</button>}
       </div>
     </article>; })}
@@ -184,7 +184,7 @@ function ChildrenTab({lang, data, store, stories}) {
         <div><b>{t(lang, 'starsDone', {stars: totalStars(p), done, total: LESSONS.length})}</b>
           <div className="kg-child-units">{UNITS.map((u) => { const ls = LESSONS.filter((l) => l.unit === u.id); const got = ls.reduce((n, l) => n + (p.stars[l.id] || 0), 0); return <span key={u.id} style={{'--uc': u.color}} title={unitTitle(lang, u.id)}>{got}/{ls.length * 3}</span>; })}</div></div>
         <button className="kg-btn" data-kg-cardbtn={id} onClick={() => setCard(id)}>{t(lang, 'parentCard')}</button>
-        <button className="kg-btn kg-btn-light" onClick={() => ask('r' + id, () => store.resetProgress(id))}>{confirm === 'r' + id ? t(lang, 'confirmReset') : t(lang, 'resetChild')}</button>
+        <button className="kg-btn kg-btn-light" data-kg-reset-child={id} onClick={() => ask('r' + id, () => store.resetProgress(id))}>{confirm === 'r' + id ? t(lang, 'confirmReset') : t(lang, 'resetChild')}</button>
         <button className="kg-btn kg-btn-light" onClick={() => ask('d' + id, () => { stories.removeAll(id); store.removeProfile(id); })}>{confirm === 'd' + id ? t(lang, 'confirmReset') : t(lang, 'removeChild')}</button>
         {(sdata.profiles[id] || []).length > 0 && <div className="kg-child-stories" data-kg-child-stories={id}><b>{t(lang, 'stories')}</b>
           {(sdata.profiles[id] || []).map((s) => { const L = storyLesson(s); return <span key={s.id} className="kg-child-story" data-kg-child-story={s.id}>
