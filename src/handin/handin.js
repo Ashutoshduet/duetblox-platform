@@ -6,7 +6,7 @@
 import {getLang, lmsCode} from '../i18n/lang.js';
 
 export const LMS_PATH = '/lms/';
-export const PANEL_V = 'h1';   // lms-build/school/duet-handin.js version (chemlab/integrate/patch.py HANDIN_V)
+export const PANEL_V = 'h2';   // lms-build/school/duet-handin.js version (chemlab/integrate/patch.py HANDIN_V; h2: Build 17 review round 1)
 
 /** The LMS on this website, or '' when DUET Jugnu is not served beside it (only http(s) on a real host or a local test copy). */
 export function lmsRoot(loc = globalThis.location) {
