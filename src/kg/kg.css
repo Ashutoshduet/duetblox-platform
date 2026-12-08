@@ -456,6 +456,14 @@
   .kg-mat-page{width:auto!important;padding:0!important}
   .kg-pcard{min-height:0}
 }
+/* portrait (phones, tablets held upright): a big palette (story maker, free play) gets its own full-width rows under
+   Play, instead of a narrow column that hides most blocks and Play itself */
+@media (orientation:portrait){
+  .kg-controls.kg-wide{max-width:none;overflow:visible;min-height:auto}
+  .kg-mode-story .kg-palette,.kg-mode-free .kg-palette{flex-basis:100%}
+  .kg-mode-story .kg-stage-wrap,.kg-mode-free .kg-stage-wrap{min-height:auto}
+  .kg-mode-story .kg-stage-main{max-height:32vh}
+}
 @media (max-width:640px){
   .kg-turns{box-shadow:inset 0 0 0 8px var(--turn)}
   .kg-turns .kg-player{margin:8px}

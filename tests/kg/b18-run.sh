@@ -70,8 +70,8 @@ export default { ...base, testDir: '$D/tests/e2e', outputDir: '$T/bxe2e-out', re
   use: { ...base.use, channel: undefined, baseURL: 'http://127.0.0.1:$P/duetblox/', trace: 'off', screenshot: 'off',
     proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1,localhost' } } };
 EOC
-    serve $B/site $P $T/serve-e2e.log; SECONDS=0
-    cd $D && timeout ${TMO:-170} node node_modules/@playwright/test/cli.js test --config $T/bxe2e.config.mjs ${2:-} 2>&1 | grep -E "passed|failed|skipped|flaky|did not run|✘|Error" | head -30 | cut -c1-250; echo "[e2e ${2:-}] ${SECONDS}s" ;;
+    serve ${SITE:-$B/site} $P $T/serve-e2e.log; SECONDS=0
+    cd $D && timeout ${TMO:-170} node node_modules/@playwright/test/cli.js test --config $T/bxe2e.config.mjs ${2:-} 2>&1 | grep -E "^ +[0-9]+ (passed|failed|skipped|flaky|did not run|interrupted)|✘|^ +[0-9]+\) |Error:" | head -30 | cut -c1-250; echo "[e2e ${2:-}] ${SECONDS}s" ;;
   old|update|offline)
     PH=$1; ROOT=$B/site; PROF=$T/bxprofile
     [ $PH = old ] && { ROOT=$HOME/b17/site; rm -rf "${PROF:?}" $T/serve-live.log; }
@@ -81,8 +81,8 @@ EOC
     [ $PH != offline ] && serve $ROOT $BP $T/serve-live.log
     SECONDS=0; NEWFILES=$(ls $B/bx/out/assets | grep '^index-' | tr '\n' ',') PACK=$B/bx/pack.json OLD=$OLD NEW=$NEW SHOTS=$B/bx/shots BASE=http://127.0.0.1:$BP/duetblox/ \
       LOG=$T/serve-live.log PROFILE=$PROF PHASE=$PH timeout 172 node $D/tools/deployment/live-update-check.cjs 2>&1 | cut -c1-500; echo "[$PH] ${SECONDS}s" ;;
-  kgoffline)   # after "offline": the KG course and its voice from the offline pack, no server, no network
-    PROFILE=$T/bxprofile BASE=http://127.0.0.1:$BP/duetblox/ PART=offline-voice SHOTS=$SHOTS SRC=$D timeout 120 node $D/tests/kg/kg-e2e.cjs 2>&1 | grep -E "^FAIL|^PASS|crash" | cut -c1-330 ;;
+  kgoffline)   # after "offline": the KG course (Build 10's part: a child, two lessons) and its voice from the offline pack, no server, no network
+    for part in offline offline-voice; do NEW=$(packver $B/bx/pack.json) PROFILE=$T/bxprofile BASE=http://127.0.0.1:$BP/duetblox/ PART=$part SHOTS=$SHOTS SRC=$D timeout 80 node $D/tests/kg/kg-e2e.cjs 2>&1 | grep -E "^FAIL|^PASS|crash|passed" | cut -c1-330; done ;;
   shots) mkdir -p $OUT && cp $SHOTS/b18-*.png $SHOTS/b18-*.pdf $OUT/ 2>/dev/null; echo "shots: $(ls $OUT | wc -l) files in Downloads/DUET-Quest/b18-shots" ;;
   samples) shift; mkdir -p $VS && cd $D && node tools/kg-voice/jobs.mjs > /dev/null && python3 -I tools/kg-voice/gen_kg_voice.py samples $VS "$@" ;;
   pull-voice) N=$DL/b18-voice-clips-$(date +%H%M).tgz; (cd $D && tar -czf $N public/kg-voice) && echo "voice clips: $N $(du -h $N | cut -f1) $(sha256sum $N | cut -c1-16)" ;;
