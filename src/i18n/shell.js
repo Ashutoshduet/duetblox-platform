@@ -4,6 +4,14 @@
 import {text} from './lang.js';
 
 export const SHELL = {
+  // Build 17 (Hand-in 2.0): "Hand in to my LMS" (the LMS's own panel, in the LMS's words, does the rest)
+  handIn: ['Hand in to my LMS', 'मेरे LMS में जमा करो', 'Mere LMS mein jama karo'],
+  handInTitle: ['Send this project and a picture of it to a lesson in your DUET STEM LMS – you check it there first', 'यह प्रोजेक्ट और उसकी तस्वीर अपने DUET STEM LMS के किसी पाठ में भेजो – पहले वहाँ देखकर पक्का करो', 'Yeh project aur uski photo apne DUET STEM LMS ke kisi lesson mein bhejo – pehle wahan dekh kar pakka karo'],
+  handInBusy: ['Getting your work ready…', 'तुम्हारा काम तैयार हो रहा है…', 'Tumhara kaam tayyar ho raha hai…'],
+  handInNothing: ['There is nothing to hand in yet.', 'अभी जमा करने को कुछ नहीं है।', 'Abhi jama karne ko kuch nahi hai.'],
+  handInFailed: ['Could not get the work ready: {e}', 'काम तैयार नहीं हो सका: {e}', 'Kaam tayyar nahi ho saka: {e}'],
+  noLms: ['Hand in works when DUET Jugnu is opened from duetpower.in, beside your LMS.', 'जमा करना तभी चलता है जब DUET जुगनू duetpower.in से, तुम्हारे LMS के साथ खुला हो।', 'Jama karna tabhi chalta hai jab DUET Jugnu duetpower.in se, tumhare LMS ke saath khula ho.'],
+  handInOffline: ['You need the internet to hand in.', 'जमा करने के लिए इंटरनेट चाहिए।', 'Jama karne ke liye internet chahiye.'],
   language: ['Language', 'भाषा', 'Bhasha'],
   // navigation
   nav_home: ['Workspace', 'वर्कस्पेस', 'Workspace'],

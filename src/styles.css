@@ -43,3 +43,4 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 @media(max-width:800px){.pyblocks-banner>.button{margin-left:0}}
 /* Build 11: the DUET Jugnu name and its line stay on one line in the sidebar */
 .brand{font-size:21px;letter-spacing:-.8px}.brand>span{white-space:nowrap}.brand small{letter-spacing:.55px}
+/* Build 17: Hand in to my LMS */.handin-bar{display:flex;justify-content:flex-end;padding:10px 38px 0}.studio-handin{display:inline-flex;align-items:center;gap:6px;border:1px solid #e88450!important;background:#fff4ec!important;color:#9a4a1c!important;border-radius:7px;padding:7px 11px;font-weight:700;white-space:nowrap}.studio-handin:hover:not(:disabled){background:#ffe8d6!important}.handin-button:disabled{opacity:.5}

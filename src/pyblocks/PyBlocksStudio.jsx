@@ -12,6 +12,7 @@ import {errorHelp} from './errors.js';
 import {TurtleRunner} from './runner.js';
 import {t, ideaName} from './i18n.js';
 import './pyblocks.css';
+import HandInButton from '../handin/HandInButton.jsx'; // Build 17: Hand in to my LMS (the .py and the drawing)
 
 let storage;
 try {storage = globalThis.localStorage;} catch { /* private mode still works for this visit */ }
@@ -360,6 +361,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
             {mode === 'blocks' ? <button className="pyb-small-button" onClick={switchToText}><Type size={15}/> {L('toText')}</button> : <button className="pyb-small-button" onClick={switchToBlocks}><Blocks size={15}/> {L('toBlocks')}</button>}
             <button className="pyb-icon-button" onClick={copyCode} aria-label={L('copy')} title={copied ? L('copied') : L('copy')}>{copied ? <Check size={17}/> : <Copy size={17}/>}</button>
             <button className="pyb-icon-button" onClick={() => downloadBlob(new Blob([code], {type: 'text/x-python;charset=utf-8'}), `${activity.id}.py`)} aria-label={L('downloadPy')} title={L('downloadPy')}><Download size={17}/></button>
+            <HandInButton className="pyb-small-button" onStatus={onStatus} getWork={async () => ({title: activity.id, files: [{name: `${activity.id}.py`, blob: new Blob([code], {type: 'text/plain'})}], shot: await stage.current?.exportPng().catch(() => null) || null})}/>
           </span>
         </div>
         <p className="pyb-code-note">{mode === 'blocks' ? L('liveNote') : <span id={ids.editorHelp}>{L('editorHelp')}</span>}</p>
