@@ -15,7 +15,7 @@ export function lmsRoot(loc = globalThis.location) {
 }
 /** A safe file name for the LMS (it keeps letters, numbers, spaces and . _ ( ) -). */
 export function fileName(name, ext, fallback = 'DUET Jugnu project') {
-  const base = String(name || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} ._()-]/gu, '').replace(/\s+/g, ' ').trim().replace(/\.+$/, '').slice(0, 60) || fallback;
+  const base = String(name || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} ._()-]/gu, '').replace(/\s+/g, ' ').trim().replace(/^[.\s]+|\.+$/g, '').slice(0, 60) || fallback;   // (no leading dots, as the LMS)
   return base.toLowerCase().endsWith('.' + ext) ? base : `${base}.${ext}`;
 }
 let loading = null;
