@@ -1,59 +1,75 @@
 import React, {useEffect, useMemo, useState, useSyncExternalStore} from 'react';
 import './kg.css';
 import LessonPlayer from './LessonPlayer.jsx';
+import StoryMaker, {THEATRE} from './StoryMaker.jsx';
+import TurnPlay from './Turns.jsx';
+import {createStoryStore, STORY_KEY} from './stories.js';
 import {press} from './press.js';
 import AdultArea, {AdultGate} from './AdultArea.jsx';
 import {LESSONS, UNITS, lessonById} from './lessons.js';
 import {createKGStore, ANIMALS, MAX_PROFILES, unlockedLessons, totalStars} from './store.js';
 import {AVATARS, AVATAR_COLORS, ICONS, MARKS, ITEMS, ACTORS, ROCKS, artURL, zuniPose} from './art.js';
-import {setSoundEnabled, unlockAudio, play} from './sound.js';
-import {stopSpeaking} from './voice.js';
+import {setSoundEnabled, setVoiceWanted, unlockAudio, play} from './sound.js';
+import {speak, stopSpeaking, voiceLang} from './voice.js';
 import {planFor} from './plans.js';
 import {t, htmlLang, animalName} from './i18n.js';
 import {useLang} from '../i18n/lang.js';
 
 export const kgStore = createKGStore();
+export const storyStore = createStoryStore();
+const PAIR = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5"><circle cx="22" cy="24" r="10" fill="#fff" fill-opacity=".3"/><circle cx="44" cy="24" r="10" fill="#fff" fill-opacity=".3"/><path d="M6 54q2-16 16-16t16 16M28 54q2-16 16-16t16 16" stroke-linecap="round"/></svg>';
 const LOCK = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><rect x="14" y="28" width="36" height="28" rx="6" fill="#fff" fill-opacity=".25"/><path d="M22 28v-8a10 10 0 0 1 20 0v8"/></svg>';
 const PLUS = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M32 12v40M12 32h40"/></svg>';
 const SWITCH = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22h36l-8-8M52 42H16l8 8"/></svg>';
 
 export function lessonArt(icon) {
-  const custom = {dance: zuniPose('cheer'), stairs: MARKS.kite, diya: ITEMS.diyaLit, rangoli: MARKS.flower, path: MARKS.house, square: null, rectangle: null, basket: ITEMS.mango, friends: ACTORS.parrot, rock: ROCKS.rock, bin: null, paint: null, bell: null};
+  const custom = {dance: zuniPose('cheer'), stairs: MARKS.kite, diya: ITEMS.diyaLit, rangoli: MARKS.flower, path: MARKS.house, square: null, rectangle: null, basket: ITEMS.mango, friends: ACTORS.parrot, rock: ROCKS.rock, bin: null, paint: null, bell: null, clap: null};
   if (icon in custom && custom[icon]) return {src: artURL(custom[icon])};
   if (MARKS[icon] || ITEMS[icon] || ACTORS[icon]) return {src: artURL(MARKS[icon] || ITEMS[icon] || ACTORS[icon])};
-  const icons = {square: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6"><rect x="14" y="14" width="36" height="36" rx="3"/></svg>', rectangle: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6"><rect x="8" y="18" width="48" height="28" rx="3"/></svg>', bin: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M12 18h40M16 18l3 36h26l3-36M26 18v-6h12v6"/></svg>', paint: ICONS.paint, bell: ICONS.bell};
+  const icons = {square: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6"><rect x="14" y="14" width="36" height="36" rx="3"/></svg>', rectangle: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6"><rect x="8" y="18" width="48" height="28" rx="3"/></svg>', bin: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M12 18h40M16 18l3 36h26l3-36M26 18v-6h12v6"/></svg>', paint: ICONS.paint, bell: ICONS.bell, clap: ICONS.clap};
   return {html: icons[icon] || ICONS.star};
 }
-const unitIcon = {hand: ICONS.tap, arrows: ICONS.right, story: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M10 14h12v12H10zM26 26h12v12H26zM42 38h12v12H42z" fill="#fff" fill-opacity=".3"/><path d="M22 20h6v6M38 32h6v6"/></svg>', loop: ICONS.repeat, music: ICONS.drum, count: '<svg viewBox="0 0 64 64"><g fill="#fff"><circle cx="16" cy="32" r="7"/><circle cx="32" cy="32" r="7"/><circle cx="48" cy="32" r="7"/></g></svg>', tap: ICONS.tap, magic: ICONS.star};
+const unitIcon = {hand: ICONS.tap, arrows: ICONS.right, story: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M10 14h12v12H10zM26 26h12v12H26zM42 38h12v12H42z" fill="#fff" fill-opacity=".3"/><path d="M22 20h6v6M38 32h6v6"/></svg>', loop: ICONS.repeat, music: ICONS.drum, count: '<svg viewBox="0 0 64 64"><g fill="#fff"><circle cx="16" cy="32" r="7"/><circle cx="32" cy="32" r="7"/><circle cx="48" cy="32" r="7"/></g></svg>', tap: ICONS.tap, magic: ICONS.star,
+  fix: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><circle cx="26" cy="26" r="15" fill="#fff" fill-opacity=".25"/><path d="M37 37l17 17"/><path d="M19 26l5 5 9-10"/></svg>'};
 
 function Avatar({profile, size = 'm'}) {
   return <span className={`kg-avatar kg-avatar-${size}`} style={{background: AVATAR_COLORS[profile.color]}}><img alt="" src={artURL(AVATARS[profile.animal])}/></span>;
 }
 
-function ProfilePicker({data, onPick, onAdult}) {
+function ProfilePicker({data, onPick, onAdult, onPair, say}) {
   const lang = useLang();
   const [adding, setAdding] = useState(Object.keys(data.profiles).length === 0);
   const [animal, setAnimal] = useState(null);
+  const [pair, setPair] = useState(null); // Build 18: two friends, one board – the pictures tapped so far
   const profiles = Object.entries(data.profiles).sort((a, b) => a[1].created - b[1].created);
   // every child has their own picture: an animal + colour already taken on this device cannot be picked again
   const taken = (a, i) => Boolean(data.profiles[`${a}-${i}`]);
   const full = profiles.length >= MAX_PROFILES;
-  const create = (a, i) => { let id = null; try { id = kgStore.addProfile(a, i); } catch { /* full or unknown: stay here */ } if (id) { play('cheer'); onPick(id); } else { play('hmm'); setAdding(false); } };
+  const create = (a, i) => { let id = null; try { id = kgStore.addProfile(a, i); } catch { /* full or unknown: stay here */ } if (id) { play('cheer'); say('m.hello'); onPick(id); } else { play('hmm'); setAdding(false); } };
+  const tapChild = (id) => {
+    unlockAudio(); play('pop');
+    if (!pair) { onPick(id); return; }
+    if (pair.includes(id)) { setPair(pair.filter((x) => x !== id)); return; }
+    const next = [...pair, id];
+    if (next.length === 2) { setPair(null); onPair(next); } else setPair(next);
+  };
   return <div className="kg-screen kg-picker" data-kg-screen="picker">
     <div className="kg-screen-top">
       <img className="kg-logo-zuni" alt="" src={artURL(zuniPose('hello'))}/>
       <span className="kg-grow"/>
+      {!adding && profiles.length >= 2 && <button className={`kg-round kg-pair-btn ${pair ? 'kg-on' : ''}`} aria-label={t(lang, 'a_pair')} aria-pressed={Boolean(pair)} data-kg-pair {...press(() => { unlockAudio(); if (pair) setPair(null); else { setPair([]); say('p.choose'); } })}><span dangerouslySetInnerHTML={{__html: PAIR}}/></button>}
       <button className="kg-adult-btn" aria-label={t(lang, 'a_grownups')} {...press(onAdult)}><span dangerouslySetInnerHTML={{__html: LOCK}}/></button>
     </div>
-    {!adding && <div className="kg-avatar-grid" aria-label={t(lang, 'a_who')}>
-      {profiles.map(([id, p]) => <button key={id} className="kg-avatar-btn" aria-label={t(lang, 'a_child', {animal: animalName(lang, p.animal), color: p.color})} data-kg-profile={id} {...press(() => { unlockAudio(); play('pop'); onPick(id); })}>
+    {!adding && <div className={`kg-avatar-grid ${pair ? 'kg-pairing' : ''}`} aria-label={t(lang, 'a_who')}>
+      {profiles.map(([id, p]) => { const n = pair ? pair.indexOf(id) : -1; return <button key={id} className={`kg-avatar-btn ${n >= 0 ? 'kg-picked' : ''}`} aria-label={n >= 0 ? `${t(lang, 'a_pickN', {n: n + 1})}: ${t(lang, 'a_child', {animal: animalName(lang, p.animal), color: p.color})}` : t(lang, 'a_child', {animal: animalName(lang, p.animal), color: p.color})} data-kg-profile={id} {...press(() => tapChild(id))}>
         <Avatar profile={p} size="l"/><span className="kg-avatar-stars"><i dangerouslySetInnerHTML={{__html: ICONS.star}}/>{totalStars(p)}</span>
-      </button>)}
-      {!full && <button className="kg-avatar-btn kg-avatar-add" aria-label={t(lang, 'a_newChild')} data-kg-add {...press(() => { unlockAudio(); setAdding(true); setAnimal(null); })}><span className="kg-avatar kg-avatar-l kg-plus" dangerouslySetInnerHTML={{__html: PLUS}}/></button>}
+        {n >= 0 && <span className="kg-pick-n" aria-hidden="true">{Array.from({length: n + 1}, (_, i) => <i key={i}/>)}</span>}
+      </button>; })}
+      {!full && !pair && <button className="kg-avatar-btn kg-avatar-add" aria-label={t(lang, 'a_newChild')} data-kg-add {...press(() => { unlockAudio(); setAdding(true); setAnimal(null); say('m.animal'); })}><span className="kg-avatar kg-avatar-l kg-plus" dangerouslySetInnerHTML={{__html: PLUS}}/></button>}
     </div>}
     {adding && <div className="kg-new">
       {!animal && <div className="kg-animal-grid" aria-label={t(lang, 'a_choosePicture')}>
-        {ANIMALS.map((a) => { const none = AVATAR_COLORS.every((_, i) => taken(a, i)); return <button key={a} className={`kg-animal ${none ? 'kg-taken' : ''}`} disabled={none} aria-label={t(lang, 'a_picture', {animal: animalName(lang, a)})} data-kg-animal={a} {...press(() => { if (none) return; play('pop'); setAnimal(a); })}><img alt="" src={artURL(AVATARS[a])}/></button>; })}
+        {ANIMALS.map((a) => { const none = AVATAR_COLORS.every((_, i) => taken(a, i)); return <button key={a} className={`kg-animal ${none ? 'kg-taken' : ''}`} disabled={none} aria-label={t(lang, 'a_picture', {animal: animalName(lang, a)})} data-kg-animal={a} {...press(() => { if (none) return; unlockAudio(); play('pop'); setAnimal(a); say('m.colour'); })}><img alt="" src={artURL(AVATARS[a])}/></button>; })}
       </div>}
       {animal && <div className="kg-color-row" aria-label={t(lang, 'a_chooseColour')}>
         {AVATAR_COLORS.map((c, i) => <button key={c} className={`kg-color-pick ${taken(animal, i) ? 'kg-taken' : ''}`} disabled={taken(animal, i)} aria-label={t(lang, 'a_colour', {n: i})} data-kg-color={i} style={{background: c}} {...press(() => { if (!taken(animal, i)) create(animal, i); })}><img alt="" src={artURL(AVATARS[animal])}/></button>)}
@@ -73,9 +89,11 @@ function LessonStone({lesson, stars, open, current, onOpen}) {
   </button>;
 }
 
-function UnitMap({data, profileId, onOpen, onSwitch, onAdult}) {
+function UnitMap({data, profileId, onOpen, onSwitch, onAdult, onStories, say}) {
   const lang = useLang();
   const profile = data.profiles[profileId];
+  // (a moment later, and only when nothing else is being said: a new child first hears "hello")
+  useEffect(() => { const id = setTimeout(() => say('m.map', true), 2200); return () => clearTimeout(id); }, []);
   const open = unlockedLessons(LESSONS, profile, data.settings.openAll);
   const firstOpenNotDone = LESSONS.find((l) => open.has(l.id) && !profile.stars[l.id])?.id;
   useEffect(() => { document.querySelector(`[data-kg-stone="${firstOpenNotDone}"]`)?.scrollIntoView?.({block: 'center', behavior: 'instant'}); }, []);
@@ -84,6 +102,7 @@ function UnitMap({data, profileId, onOpen, onSwitch, onAdult}) {
       <button className="kg-avatar-switch" aria-label={t(lang, 'a_changeChild')} {...press(onSwitch)}><Avatar profile={profile}/><span dangerouslySetInnerHTML={{__html: SWITCH}}/></button>
       <span className="kg-total" aria-label={t(lang, 'a_stars', {n: totalStars(profile)})}><i dangerouslySetInnerHTML={{__html: ICONS.star}}/><b data-kg-total>{totalStars(profile)}</b></span>
       <span className="kg-grow"/>
+      <button className="kg-round kg-story-btn" aria-label={t(lang, 'a_story')} data-kg-stories {...press(() => { unlockAudio(); play('pop'); onStories(); })}><span dangerouslySetInnerHTML={{__html: THEATRE}}/></button>
       <button className="kg-adult-btn" aria-label={t(lang, 'a_grownups')} {...press(onAdult)}><span dangerouslySetInnerHTML={{__html: LOCK}}/></button>
     </div>
     <div className="kg-units">
@@ -109,18 +128,23 @@ export default function KGCourse({onExit, onOpenJunior}) {
   const [classAt, setClassAt] = useState(null);
   const [cmd, setCmd] = useState(null);
   const [runKey, setRunKey] = useState(0);
+  const [pair, setPair] = useState(null);
   const settings = data.settings, lang = useLang(); // one language for DUET Jugnu (the KG settings follow it)
   useEffect(() => { setSoundEnabled(settings.sound); }, [settings.sound]);
+  useEffect(() => { setVoiceWanted(settings.voiceOn !== false); if (settings.voiceOn === false) stopSpeaking(); }, [settings.voiceOn]);
   useEffect(() => () => stopSpeaking(), []);
-  useEffect(() => { const sync = (e) => { if (e.key === null || e.key === 'duetblox:kg:v1') kgStore.reload(); }; window.addEventListener('storage', sync); return () => window.removeEventListener('storage', sync); }, []);
+  useEffect(() => { const sync = (e) => { if (e.key === null || e.key === 'duetblox:kg:v1') kgStore.reload(); if (e.key === null || e.key === STORY_KEY) storyStore.reload(); }; window.addEventListener('storage', sync); return () => window.removeEventListener('storage', sync); }, []);
+  // the recorded voice for the menus (the lessons say their own lines)
+  const say = (key, polite = false) => { if (settings.voiceOn !== false) speak(key, voiceLang(settings, lang), {polite}); };
   const profileId = data.current && data.profiles[data.current] ? data.current : null;
-  useEffect(() => { if (!profileId && ['map', 'lesson', 'free'].includes(screen)) setScreen('picker'); }, [profileId, screen]);
+  useEffect(() => { if (!profileId && ['map', 'lesson', 'free', 'stories'].includes(screen)) setScreen('picker'); }, [profileId, screen]);
+  useEffect(() => { if (screen === 'turns' && !(pair && data.profiles[pair[0]] && data.profiles[pair[1]])) setScreen('picker'); }, [screen, pair, data]);
   const lesson = lessonId ? lessonById(lessonId) : null;
   const nextOf = (id) => LESSONS[LESSONS.findIndex((l) => l.id === id) + 1] || null;
   const goClass = (id) => { setCmd(null); setClassAt(id); };
   const openLesson = (id) => { setLessonId(id); setFreeProgram(null); setRunKey((k) => k + 1); setScreen('lesson'); if (profileId) kgStore.setLast(profileId, id); };
 
-  if (adult) return <div className="kg-root" lang={htmlLang(lang)}><AdultArea store={kgStore} data={data} onClose={() => setAdult(false)} onExit={onExit}
+  if (adult) return <div className="kg-root" lang={htmlLang(lang)}><AdultArea store={kgStore} stories={storyStore} data={data} onClose={() => setAdult(false)} onExit={onExit}
     onClass={(id) => { setAdult(false); goClass(id); setScreen('class'); }}
     onTeacherLesson={(id) => { setAdult(false); goClass(id); setScreen('class'); }}
     onOpenJunior={onOpenJunior}/></div>;
@@ -146,12 +170,17 @@ export default function KGCourse({onExit, onOpenJunior}) {
   } else if (screen === 'free' && lesson && profileId) {
     body = <LessonPlayer key={`free-${lesson.id}-${runKey}`} lesson={lesson} mode="free" settings={settings} avatar={data.profiles[profileId]} initialProgram={freeProgram}
       onExit={() => setScreen('map')} onBackToLesson={() => openLesson(lesson.id)}/>;
+  } else if (screen === 'stories' && profileId) {
+    body = <StoryMaker profileId={profileId} profile={data.profiles[profileId]} store={storyStore} settings={settings} onExit={() => setScreen('map')}/>;
+  } else if (screen === 'turns' && pair && data.profiles[pair[0]] && data.profiles[pair[1]]) {
+    body = <TurnPlay pair={pair} data={data} store={kgStore} settings={settings} onExit={() => { setPair(null); setScreen('picker'); }}/>;
   } else if (screen === 'map' && profileId) {
-    body = <UnitMap data={data} profileId={profileId} onOpen={openLesson} onSwitch={() => { kgStore.select(null); setScreen('picker'); }} onAdult={() => setGate(true)}/>;
+    body = <UnitMap data={data} profileId={profileId} onOpen={openLesson} onSwitch={() => { kgStore.select(null); setScreen('picker'); say('m.pick'); }} onAdult={() => setGate(true)} onStories={() => setScreen('stories')} say={say}/>;
   } else {
-    body = <ProfilePicker data={data} onPick={(id) => { kgStore.select(id); setScreen('map'); }} onAdult={() => setGate(true)}/>;
+    body = <ProfilePicker data={data} onPick={(id) => { kgStore.select(id); setScreen('map'); }} onAdult={() => setGate(true)} say={say}
+      onPair={(ids) => { setPair(ids); setScreen('turns'); }}/>;
   }
-  return <div className={`kg-root ${screen === 'class' ? 'kg-class' : ''}`} lang={htmlLang(lang)} data-kg-root>
+  return <div className={`kg-root ${screen === 'class' ? 'kg-class' : ''} ${screen === 'turns' ? 'kg-class kg-turnmode' : ''}`} lang={htmlLang(lang)} data-kg-root>
     {body}
     {gate && <AdultGate lang={lang} onPass={() => { setGate(false); setAdult(true); }} onCancel={() => setGate(false)}/>}
   </div>;

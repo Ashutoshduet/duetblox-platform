@@ -1,4 +1,5 @@
-// DUETBlox KG picture course – 43 lessons: a warm-up and seven picture units for Nursery, LKG and UKG.
+// DUETBlox KG picture course – 75 lessons: a warm-up and eight picture units for Nursery, LKG and UKG (Build 18 added
+// 32 lessons: more practice at the end of Units 1–7 and Unit 8, "find and fix").
 // Our own lessons, scenes and stories (Indian everyday themes). Every lesson has a picture goal (played from our
 // own solution), a small palette, a real task checked by engine.js, and test programs (partly right and wrong) that
 // src/kg/engine.test.js runs for every lesson.
@@ -12,6 +13,7 @@ const flag = [{actor: 'hero', trigger: 'flag'}];
 const P = {
   rl: [R(), L()], rlud: [R(), L(), U(), D()], ud: [U(), D()],
 };
+const mangoes = (xs) => xs.map((x) => ({kind: 'mango', x, y: 0}));
 
 export const UNITS = [
   {id: 'w', n: 0, icon: 'hand', color: '#8b5cf6', level: 'nursery'},
@@ -22,6 +24,7 @@ export const UNITS = [
   {id: 'u5', n: 5, icon: 'count', color: '#22c55e', level: 'ukg'},
   {id: 'u6', n: 6, icon: 'tap', color: '#ef6c35', level: 'ukg'},
   {id: 'u7', n: 7, icon: 'magic', color: '#a855f7', level: 'ukg'},
+  {id: 'u8', n: 8, icon: 'fix', color: '#0891b2', level: 'ukg'},
 ];
 
 export const LESSONS = [
@@ -65,6 +68,23 @@ export const LESSONS = [
     scene: {cols: 4, rows: 3, bg: 'school', actors: [zuni(0, 2)], marks: [{kind: 'school', x: 2, y: 0}]},
     strips: flag, palette: P.rlud, solution: [[R(), R(), U(), U()]], goal: [{reach: [2, 0]}],
     check: {partial: [[R(), R()]], wrong: [[U(), U(), U()]], also: [[U(), U(), R(), R()]]}},
+  // Build 18: four more – the other directions, around a rock, steps, two places in one walk
+  {id: 'u1-7', unit: 'u1', icon: 'ball',
+    scene: {cols: 4, rows: 2, bg: 'meadow', actors: [zuni(3, 0)], marks: [{kind: 'ball', x: 1, y: 1}]},
+    strips: flag, palette: P.rlud, solution: [[L(), L(), D()]], goal: [{reach: [1, 1]}],
+    check: {partial: [[L(), L()]], wrong: [[R()]], also: [[D(), L(), L()]]}},
+  {id: 'u1-8', unit: 'u1', icon: 'rock',
+    scene: {cols: 3, rows: 2, bg: 'meadow', actors: [zuni(0, 0)], marks: [{kind: 'tree', x: 2, y: 0}], rocks: [{kind: 'rock', x: 1, y: 0}]},
+    strips: flag, palette: P.rlud, solution: [[D(), R(), R(), U()]], goal: [{reach: [2, 0]}],
+    check: {partial: [[D(), R(), R()]], wrong: [[R(), R()]]}},
+  {id: 'u1-9', unit: 'u1', icon: 'kite',
+    scene: {cols: 3, rows: 3, bg: 'sky', actors: [zuni(0, 2)], marks: [{kind: 'kite', x: 2, y: 0}], rocks: [{kind: 'bush', x: 1, y: 2}, {kind: 'bush', x: 0, y: 0}]},
+    strips: flag, palette: P.rlud, solution: [[U(), R(), U(), R()]], goal: [{reach: [2, 0]}],
+    check: {partial: [[U(), R()]], wrong: [[R(), R(), U(), U()]], also: [[U(), R(), R(), U()]]}},
+  {id: 'u1-10', unit: 'u1', icon: 'well',
+    scene: {cols: 4, rows: 3, bg: 'village', actors: [zuni(3, 0)], marks: [{kind: 'well', x: 0, y: 0}, {kind: 'house', x: 0, y: 2}]},
+    strips: flag, palette: P.rlud, solution: [[L(), L(), L(), D(), D()]], goal: [{visit: [[0, 0]]}, {reach: [0, 2]}],
+    check: {partial: [[L(), L(), L()]], wrong: [[D(), D(), L(), L(), L()]]}},
 
   // ---------- Unit 2: sequence and story order ----------
   {id: 'u2-1', unit: 'u2', icon: 'brush',
@@ -91,6 +111,23 @@ export const LESSONS = [
     scene: {cols: 4, rows: 2, bg: 'road', actors: [{id: 'hero', art: 'bus', x: 0, y: 0}], marks: [{kind: 'busstop', x: 2, y: 0}, {kind: 'school', x: 3, y: 1}]},
     strips: flag, palette: P.rlud, solution: [[R(), R(), D(), R()]], goal: [{visit: [[2, 0], [3, 1]]}, {reach: [3, 1]}],
     check: {partial: [[R(), R()]], wrong: [[D(), R(), R(), R()]]}},
+  // Build 18: four more stories where the order matters
+  {id: 'u2-7', unit: 'u2', icon: 'mango',
+    scene: {cols: 4, rows: 2, bg: 'orchard', actors: [zuni(0, 0)], items: mangoes([2]), marks: [{kind: 'person', x: 3, y: 1}]},
+    strips: flag, palette: P.rlud, solution: [[R(), R(), R(), D()]], goal: [{collect: {kind: 'mango', count: 1}}, {reach: [3, 1]}],
+    check: {partial: [[R(), R()]], wrong: [[D(), R(), R(), R()]], also: [[R(), R(), D(), R()]]}},
+  {id: 'u2-8', unit: 'u2', icon: 'bag',
+    scene: {cols: 4, rows: 2, bg: 'village', actors: [zuni(0, 1)], marks: [{kind: 'bag', x: 1, y: 0}, {kind: 'school', x: 3, y: 0}]},
+    strips: flag, palette: P.rlud, solution: [[U(), R(), R(), R()]], goal: [{visit: [[1, 0], [3, 0]]}, {reach: [3, 0]}],
+    check: {partial: [[U(), R()]], wrong: [[R(), R(), R(), U()]], also: [[R(), U(), R(), R()]]}},
+  {id: 'u2-9', unit: 'u2', icon: 'person',
+    scene: {cols: 4, rows: 3, bg: 'road', actors: [{id: 'hero', art: 'auto', x: 0, y: 0}], marks: [{kind: 'person', x: 2, y: 0}, {kind: 'busstop', x: 3, y: 2}]},
+    strips: flag, palette: P.rlud, solution: [[R(), R(), R(), D(), D()]], goal: [{visit: [[2, 0], [3, 2]]}, {reach: [3, 2]}],
+    check: {partial: [[R(), R()]], wrong: [[D(), D(), R(), R(), R()]], also: [[R(), R(), D(), D(), R()]]}},
+  {id: 'u2-10', unit: 'u2', icon: 'diya',
+    scene: {cols: 3, rows: 1, bg: 'night', actors: [zuni(0, 0)], items: [{kind: 'diya', x: 1, y: 0}]},
+    strips: flag, palette: [R(), L(), B('light'), B('hop')], solution: [[R(), B('light'), B('hop')]], goal: [{lit: 1}, {actions: ['move:right', 'light', 'hop']}],
+    check: {partial: [[R(), B('light')]], wrong: [[B('light'), R(), B('hop')]]}},
 
   // ---------- Unit 3: repeat (loops) ----------
   {id: 'u3-1', unit: 'u3', icon: 'frog', mustUse: ['repeat'],
@@ -118,6 +155,29 @@ export const LESSONS = [
     scene: {cols: 3, rows: 1, bg: 'stage', actors: [zuni(1, 0)]},
     strips: flag, palette: [B('hop'), B('spin'), rep(3)], solution: [[rep(3, B('hop'), B('spin'))]], goal: [{actions: ['hop', 'spin', 'hop', 'spin', 'hop', 'spin']}],
     check: {partial: [[rep(2, B('hop'), B('spin'))]], wrong: [[B('hop'), B('hop'), B('hop')]]}},
+  // Build 18: five more loops – change the number, collect, go down, two steps then light, three moves inside
+  {id: 'u3-7', unit: 'u3', icon: 'bell', mustUse: ['repeat'],
+    scene: {cols: 3, rows: 1, bg: 'stage', actors: [zuni(1, 0)]},
+    strips: flag, palette: [S('bell'), S('drum'), rep(2)], solution: [[rep(4, S('bell'))]], goal: [{sounds: ['bell', 'bell', 'bell', 'bell']}],
+    check: {partial: [[rep(2, S('bell'))]], wrong: [[S('drum')]], also: [[S('bell'), S('bell'), S('bell'), S('bell')]]}},
+  {id: 'u3-8', unit: 'u3', icon: 'basket', mustUse: ['repeat'],
+    scene: {cols: 6, rows: 1, bg: 'orchard', actors: [zuni(0, 0)], items: mangoes([1, 2, 3, 4, 5])},
+    strips: flag, palette: [R(), L(), rep(2)], solution: [[rep(5, R())]], goal: [{collect: {kind: 'mango', count: 5}}],
+    check: {partial: [[rep(3, R())]], wrong: [[L()]], also: [[R(), R(), R(), R(), R()]]}},
+  {id: 'u3-9', unit: 'u3', icon: 'flower', mustUse: ['repeat'],
+    scene: {cols: 4, rows: 4, bg: 'garden', actors: [zuni(0, 0)], marks: [{kind: 'flower', x: 3, y: 3}],
+      rocks: [{kind: 'bush', x: 0, y: 1}, {kind: 'bush', x: 2, y: 0}, {kind: 'bush', x: 3, y: 1}, {kind: 'bush', x: 1, y: 2}, {kind: 'bush', x: 2, y: 3}]},
+    strips: flag, palette: [R(), D(), rep(3)], solution: [[rep(3, R(), D())]], goal: [{reach: [3, 3]}],
+    check: {partial: [[rep(2, R(), D())]], wrong: [[rep(3, D(), R())]]}},
+  {id: 'u3-10', unit: 'u3', icon: 'diya', mustUse: ['repeat'],
+    scene: {cols: 5, rows: 1, bg: 'night', actors: [zuni(0, 0)], items: [{kind: 'diya', x: 2, y: 0}, {kind: 'diya', x: 4, y: 0}]},
+    strips: flag, palette: [R(), B('light'), rep(2)], solution: [[rep(2, R(), R(), B('light'))]], goal: [{lit: 2}],
+    check: {partial: [[R(), R(), B('light')]], wrong: [[rep(2, R(), B('light'))]]}},
+  {id: 'u3-11', unit: 'u3', icon: 'peacock', mustUse: ['repeat'],
+    scene: {cols: 3, rows: 1, bg: 'garden', actors: [{id: 'hero', art: 'peacock', x: 1, y: 0}]},
+    strips: flag, palette: [B('grow'), B('shrink'), B('spin'), B('hop'), rep(2)], solution: [[rep(2, B('grow'), B('spin'), B('shrink'))]],
+    goal: [{actions: ['grow', 'spin', 'shrink', 'grow', 'spin', 'shrink']}],
+    check: {partial: [[rep(2, B('grow'), B('spin'))]], wrong: [[B('spin')]], also: [[B('grow'), B('spin'), B('shrink'), B('grow'), B('spin'), B('shrink')]]}},
 
   // ---------- Unit 4: sounds and colours ----------
   {id: 'u4-1', unit: 'u4', icon: 'bell',
@@ -146,6 +206,25 @@ export const LESSONS = [
     strips: flag, palette: [S('bell'), S('drum'), B('hop'), B('spin')], solution: [[S('bell'), S('drum'), S('bell'), B('hop')]],
     goal: [{actions: ['sound:bell', 'sound:drum', 'sound:bell', 'hop']}],
     check: {partial: [[S('bell'), S('drum'), S('bell')]], wrong: [[B('hop'), S('bell'), S('drum'), S('bell')]]}},
+  // Build 18: four more – a dholak beat, the village waking up, a rangoli row with a loop, a stream that turns
+  {id: 'u4-7', unit: 'u4', icon: 'drum',
+    scene: {cols: 3, rows: 1, bg: 'stage', actors: [zuni(1, 0)]},
+    strips: flag, palette: [S('drum'), S('clap'), S('bell')], solution: [[S('drum'), S('clap'), S('clap'), S('drum')]], goal: [{sounds: ['drum', 'clap', 'clap', 'drum']}],
+    check: {partial: [[S('drum'), S('clap')]], wrong: [[S('clap'), S('drum'), S('drum'), S('clap')]]}},
+  {id: 'u4-8', unit: 'u4', icon: 'rooster',
+    scene: {cols: 3, rows: 1, bg: 'farm', actors: [zuni(1, 0)]},
+    strips: flag, palette: [S('crow'), S('moo'), S('quack'), S('meow')], solution: [[S('crow'), S('moo'), S('quack')]], goal: [{sounds: ['crow', 'moo', 'quack']}],
+    check: {partial: [[S('crow'), S('moo')]], wrong: [[S('moo'), S('crow'), S('quack')]]}},
+  {id: 'u4-9', unit: 'u4', icon: 'rangoli',
+    scene: {cols: 4, rows: 1, bg: 'courtyard', actors: [zuni(0, 0)], marks: [1, 2, 3].map((x) => ({kind: 'dots', x, y: 0, color: 'yellow'}))},
+    strips: flag, palette: [R(), C('yellow'), C('red'), B('paint'), rep(3)], solution: [[C('yellow'), rep(3, R(), B('paint'))]],
+    goal: [{paint: [[1, 0, 'yellow'], [2, 0, 'yellow'], [3, 0, 'yellow']]}],
+    check: {partial: [[C('yellow'), R(), B('paint')]], wrong: [[C('red'), rep(3, R(), B('paint'))]], also: [[C('yellow'), R(), B('paint'), R(), B('paint'), R(), B('paint')]]}},
+  {id: 'u4-10', unit: 'u4', icon: 'duckpond',
+    scene: {cols: 3, rows: 2, bg: 'garden', trail: true, actors: [zuni(0, 0)], marks: [{kind: 'duckpond', x: 2, y: 1}]},
+    strips: flag, palette: [R(), D(), C('blue'), C('green')], solution: [[C('blue'), R(), R(), D()]],
+    goal: [{paint: [[0, 0, 'blue'], [1, 0, 'blue'], [2, 0, 'blue'], [2, 1, 'blue']]}, {reach: [2, 1]}],
+    check: {partial: [[C('blue'), R()]], wrong: [[R(), R(), D()]]}},
 
   // ---------- Unit 5: counting and shapes (numbers on the blocks) ----------
   {id: 'u5-1', unit: 'u5', icon: 'ball', numbers: true,
@@ -174,6 +253,28 @@ export const LESSONS = [
     strips: flag, palette: P.rlud, solution: [[R(3), D(2), L(3), U(2)]],
     goal: [{paint: [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [2, 2], [1, 2], [0, 2], [0, 1]].map(([x, y]) => [x, y, 'orange'])}, {reach: [0, 0]}],
     check: {partial: [[R(3), D(2)]], wrong: [[R(2), D(2), L(2), U(2)]]}},
+  // Build 18: five more – count down, collect going left, two numbers, a tall rectangle, a loop with a number inside
+  {id: 'u5-7', unit: 'u5', icon: 'well', numbers: true,
+    scene: {cols: 3, rows: 5, bg: 'village', actors: [zuni(1, 0)], marks: [{kind: 'well', x: 1, y: 4}]},
+    strips: flag, palette: P.rlud, solution: [[D(4)]], goal: [{reach: [1, 4]}],
+    check: {partial: [[D(2)]], wrong: [[U(1)]], also: [[D(), D(), D(), D()]]}},
+  {id: 'u5-8', unit: 'u5', icon: 'basket', numbers: true,
+    scene: {cols: 6, rows: 1, bg: 'orchard', actors: [zuni(5, 0)], items: mangoes([0, 1, 2, 3, 4]), card: {kind: 'mango', n: 3}},
+    strips: flag, palette: [R(), L()], solution: [[L(3)]], goal: [{collect: {kind: 'mango', count: 3, exact: true}}],
+    check: {partial: [[L(1)]], wrong: [[R(1)]], over: [[L(4)]]}},
+  {id: 'u5-9', unit: 'u5', icon: 'kite', numbers: true,
+    scene: {cols: 5, rows: 4, bg: 'sky', actors: [zuni(0, 3)], marks: [{kind: 'kite', x: 4, y: 0}], rocks: [{kind: 'bush', x: 1, y: 3}]},
+    strips: flag, palette: P.rlud, solution: [[U(3), R(4)]], goal: [{reach: [4, 0]}],
+    check: {partial: [[U(3)]], wrong: [[R(4), U(3)]]}},
+  {id: 'u5-10', unit: 'u5', icon: 'rectangle', numbers: true,
+    scene: {cols: 3, rows: 4, bg: 'courtyard', trail: true, startColor: 'green', actors: [zuni(0, 0)], marks: [{kind: 'outline', x: 0, y: 0, w: 2, h: 4}]},
+    strips: flag, palette: P.rlud, solution: [[R(1), D(3), L(1), U(3)]],
+    goal: [{paint: [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3], [0, 3], [0, 2], [0, 1]].map(([x, y]) => [x, y, 'green'])}, {reach: [0, 0]}],
+    check: {partial: [[R(1), D(3)]], wrong: [[R(2), D(3), L(2), U(3)]], also: [[D(3), R(1), U(3), L(1)]]}},
+  {id: 'u5-11', unit: 'u5', icon: 'flower', numbers: true, mustUse: ['repeat'],
+    scene: {cols: 5, rows: 1, bg: 'courtyard', startColor: 'pink', actors: [zuni(0, 0)], card: {kind: 'flower', n: 2}},
+    strips: flag, palette: [R(), B('paint'), rep(2)], solution: [[rep(2, R(2), B('paint'))]], goal: [{paint: [[2, 0, 'pink'], [4, 0, 'pink']]}],
+    check: {partial: [[R(2), B('paint')]], wrong: [[rep(2, R(1), B('paint'))]], also: [[R(2), B('paint'), R(2), B('paint')]]}},
 
   // ---------- Unit 6: cause and effect (events) ----------
   {id: 'u6-1', unit: 'u6', icon: 'drum', numbers: true,
@@ -208,6 +309,30 @@ export const LESSONS = [
     strips: [{actor: 'rabbit', trigger: 'tap'}], palette: [B('hide'), B('show'), B('wait'), B('hop')], solution: [[B('hide'), B('wait'), B('show')]],
     trial: ['tap:rabbit'], goal: [{onEvent: 'tap', actor: 'rabbit', kinds: ['hide', 'show'], actions: ['hide', 'show']}],
     check: {partial: [[B('hide')]], wrong: [[B('show')]]}},
+  // Build 18: four more – a loop on a tap, a bump that speaks, two friends to tap, a chain of two messages
+  {id: 'u6-7', unit: 'u6', icon: 'drum', numbers: true, mustUse: ['repeat'],
+    scene: {cols: 3, rows: 1, bg: 'stage', actors: [{id: 'drum', art: 'drum', x: 1, y: 0}]},
+    strips: [{actor: 'drum', trigger: 'tap'}], palette: [S('drum'), S('clap'), rep(2)], solution: [[rep(3, S('drum'))]],
+    trial: ['tap:drum'], goal: [{onEvent: 'tap', actor: 'drum', actions: ['sound:drum', 'sound:drum', 'sound:drum']}],
+    check: {partial: [[S('drum')]], wrong: [[S('clap')]], also: [[S('drum'), S('drum'), S('drum')]]}},
+  {id: 'u6-8', unit: 'u6', icon: 'parrot', numbers: true,
+    scene: {cols: 4, rows: 1, bg: 'garden', actors: [{id: 'hero', art: 'frog', x: 0, y: 0}, {id: 'parrot', art: 'parrot', x: 2, y: 0}]},
+    strips: [{actor: 'hero', trigger: 'flag'}, {actor: 'parrot', trigger: 'bump'}], palette: [R(), L(), SAY('hello'), SAY('heart'), B('hop')],
+    solution: [[R(2)], [SAY('hello')]], goal: [{reach: [2, 0]}, {onEvent: 'bump', actor: 'parrot', actions: ['say:hello']}],
+    check: {partial: [[R(2)], []], wrong: [[R(1)], [SAY('hello')]]}},
+  {id: 'u6-9', unit: 'u6', icon: 'rabbit', numbers: true,
+    scene: {cols: 4, rows: 1, bg: 'garden', actors: [{id: 'cat', art: 'cat', x: 0, y: 0}, {id: 'rabbit', art: 'rabbit', x: 3, y: 0}]},
+    strips: [{actor: 'cat', trigger: 'tap'}, {actor: 'rabbit', trigger: 'tap'}], palette: [S('meow'), B('hide'), B('show'), B('wait'), B('hop')],
+    solution: [[S('meow')], [B('hide'), B('wait'), B('show')]], trial: ['tap:cat', 'tap:rabbit'],
+    goal: [{onEvent: 'tap', actor: 'cat', actions: ['sound:meow']}, {onEvent: 'tap', actor: 'rabbit', kinds: ['hide', 'show'], actions: ['hide', 'show']}],
+    check: {partial: [[S('meow')], []], wrong: [[], [B('show')]]}},
+  {id: 'u6-10', unit: 'u6', icon: 'sun', numbers: true,
+    scene: {cols: 4, rows: 3, bg: 'dawn', actors: [{id: 'hero', art: 'rooster', x: 0, y: 2}, {id: 'sun', art: 'sun', x: 2, y: 2}, {id: 'kid', art: 'kid', x: 3, y: 2}]},
+    strips: [{actor: 'hero', trigger: 'flag'}, {actor: 'sun', trigger: 'message', message: 'orange'}, {actor: 'kid', trigger: 'message', message: 'blue'}],
+    palette: [S('crow'), MSG('orange'), MSG('blue'), U(), B('hop')],
+    solution: [[S('crow'), MSG('orange')], [U(2), MSG('blue')], [B('hop')]],
+    goal: [{reach: [2, 0], actor: 'sun'}, {order: [['hero', 'sound:crow'], ['sun', 'move'], ['kid', 'hop']]}],
+    check: {partial: [[S('crow'), MSG('orange')], [U(2)], []], wrong: [[S('crow')], [U(2), MSG('blue')], [B('hop')]]}},
 
   // ---------- Unit 7: make your own story (more than one right answer) ----------
   {id: 'u7-1', unit: 'u7', icon: 'market', numbers: true,
@@ -232,9 +357,43 @@ export const LESSONS = [
     trial: ['flag', 'tap:parrot', 'tap:cow'],
     goal: [{moved: 1, trigger: 'flag'}, {onEvent: 'tap', actor: 'parrot', atLeast: 2}, {onEvent: 'tap', actor: 'cow', atLeast: 2}],
     check: {partial: [[R(2), S('bell')], [], []], wrong: [[], [], []]}},
+  // Build 18: two more open tasks
+  {id: 'u7-5', unit: 'u7', icon: 'diya', numbers: true,
+    scene: {cols: 4, rows: 2, bg: 'night', actors: [zuni(0, 0)], items: [{kind: 'diya', x: 1, y: 0}, {kind: 'diya', x: 3, y: 1}]},
+    strips: flag, palette: [...P.rlud, B('light'), S('bell'), S('chime'), B('hop')], solution: [[R(1), B('light'), R(2), D(1), B('light'), S('bell')]],
+    goal: [{lit: 2}, {anySound: 1}],
+    check: {partial: [[R(1), B('light')]], wrong: [[S('bell')]], also: [[D(1), R(3), B('light'), U(1), L(2), B('light'), S('chime')]]}},
+  {id: 'u7-6', unit: 'u7', icon: 'clap', numbers: true,
+    scene: {cols: 3, rows: 1, bg: 'stage', actors: [zuni(1, 0)]},
+    strips: flag, palette: [S('drum'), S('clap'), S('bell'), S('horn'), B('hop'), B('spin'), rep(2)], solution: [[rep(2, S('drum'), S('clap'), B('hop'))]],
+    goal: [{anySound: 4}, {dance: 2}, {usesRepeat: true}],
+    check: {partial: [[S('drum'), B('hop')]], wrong: [[]], also: [[rep(4, S('bell'), B('spin'))]]}},
+
+  // ---------- Unit 8 (Build 18): find and fix – the blocks are already there, one thing is wrong ----------
+  {id: 'u8-1', unit: 'u8', icon: 'tree',
+    scene: {cols: 5, rows: 1, bg: 'meadow', actors: [zuni(0, 0)], marks: [{kind: 'tree', x: 3, y: 0}]},
+    strips: flag, palette: P.rl, starter: [[R(), R(), L(), R()]], solution: [[R(), R(), R()]], goal: [{reach: [3, 0]}],
+    check: {partial: [[R()]], wrong: [[L()]]}},
+  {id: 'u8-2', unit: 'u8', icon: 'dance', mustUse: ['repeat'],
+    scene: {cols: 3, rows: 1, bg: 'stage', actors: [zuni(1, 0)]},
+    strips: flag, palette: [B('hop'), B('spin'), rep(2)], starter: [[rep(2, B('hop'))]], solution: [[rep(4, B('hop'))]], goal: [{actions: ['hop', 'hop', 'hop', 'hop']}],
+    check: {partial: [[rep(3, B('hop'))]], wrong: [[rep(4, B('spin'))]]}},
+  {id: 'u8-3', unit: 'u8', icon: 'plate',
+    scene: {cols: 3, rows: 2, bg: 'village', actors: [zuni(0, 1)], marks: [{kind: 'plate', x: 2, y: 1}, {kind: 'bag', x: 1, y: 0}]},
+    strips: flag, palette: P.rlud, starter: [[U(), R(), R(), L()]], solution: [[R(), R(), U(), L()]], goal: [{visit: [[2, 1], [1, 0]]}, {reach: [1, 0]}],
+    check: {partial: [[R(), R()]], wrong: [[U(), R()]]}},
+  {id: 'u8-4', unit: 'u8', icon: 'rangoli',
+    scene: {cols: 3, rows: 1, bg: 'courtyard', actors: [zuni(0, 0)], marks: [{kind: 'dots', x: 1, y: 0, color: 'yellow'}, {kind: 'dots', x: 2, y: 0, color: 'pink'}]},
+    strips: flag, palette: [R(), C('yellow'), C('pink'), B('paint')],
+    starter: [[R(), C('pink'), B('paint'), R(), C('yellow'), B('paint')]], solution: [[R(), C('yellow'), B('paint'), R(), C('pink'), B('paint')]],
+    goal: [{paint: [[1, 0, 'yellow'], [2, 0, 'pink']]}],
+    check: {partial: [[R(), C('yellow'), B('paint')]], wrong: [[R(), C('pink'), B('paint'), R(), C('yellow'), B('paint')]]}},
 ];
 
 export const lessonById = (id) => LESSONS.find((l) => l.id === id) || null;
+// Build 18: a lesson whose answer is only arrows (and loops of arrows) can also be played on the printed floor mat
+const MOVES = new Set(['right', 'left', 'up', 'down']);
+export const fitsMat = (l) => l.kind !== 'tap' && l.strips.length === 1 && l.strips[0].trigger === 'flag' && l.solution[0].every((b) => MOVES.has(b.type) || (b.type === 'repeat' && b.children.every((c) => MOVES.has(c.type))));
 export const unitLessons = (unitId) => LESSONS.filter((l) => l.unit === unitId);
 /** Free play after a lesson: the same picture place, every block of the unit (and the ones before), no checking. */
 export function freePalette(lesson) {

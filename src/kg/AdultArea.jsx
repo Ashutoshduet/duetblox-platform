@@ -1,15 +1,20 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react';
 import Stage from './Stage.jsx';
 import {BlockFace, triggerIcon, actorArt} from './LessonPlayer.jsx';
-import {LESSONS, UNITS} from './lessons.js';
+import {LESSONS, UNITS, fitsMat} from './lessons.js';
 import {planFor} from './plans.js';
 import {t, unitTitle, unitAbout, htmlLang} from './i18n.js';
 import {initialView} from './view.js';
 import {solutionProgram, bestBlocks} from './engine.js';
 import {AVATARS, AVATAR_COLORS, ICONS, ITEMS, MARKS, artURL} from './art.js';
 import {totalStars} from './store.js';
-import {localVoice} from './voice.js';
+import {speak, voiceLang} from './voice.js';
+import {unlockAudio} from './sound.js';
 import {kgToJunior} from './junior-export.js';
+import {goalsOf, tagsOf, goalShort, goalText, competencyText} from './ncf.js';
+import {storyLesson} from './stories.js';
+import ParentCard from './ParentCard.jsx';
+import FloorMat from './FloorMat.jsx';
 import {setLang, useLang} from '../i18n/lang.js';
 
 const WORDS = {
@@ -68,9 +73,17 @@ function Answer({lesson}) {
     <Blocks blocks={s.blocks} numbers={lesson.numbers}/></span>)}</span>;
 }
 const levelOf = (lesson) => UNITS.find((u) => u.id === lesson.unit).level;
+
 const lessonNo = (lesson) => lesson.id.split('-').pop().replace(/^w/, '');
 
-function Plans({lang, onTeacherLesson, onOpenJunior}) {
+function Ncf({lang, lessonId}) {
+  return <span className="kg-ncf" data-kg-ncf={lessonId}>
+    <span className="kg-ncf-goals">{goalsOf(lessonId).map((g) => <span key={g} className="kg-ncf-goal" title={goalText(lang, g)}><b>{g}</b> {goalShort(lang, g)}</span>)}</span>
+    <small className="kg-ncf-c">{tagsOf(lessonId).map((c) => <span key={c}><b>{c}</b> {competencyText(lang, c)}</span>)}</small>
+  </span>;
+}
+
+function Plans({lang, onTeacherLesson, onOpenJunior, onMat}) {
   const [unit, setUnit] = useState('u1');
   return <div className="kg-adult-section">
     <div className="kg-chips">{UNITS.map((u) => <button key={u.id} className={`kg-chip ${unit === u.id ? 'on' : ''}`} style={{'--uc': u.color}} onClick={() => setUnit(u.id)}>{u.id === 'w' ? t(lang, 'warmup') : t(lang, 'unit', {n: u.n})}</button>)}</div>
@@ -84,10 +97,12 @@ function Plans({lang, onTeacherLesson, onOpenJunior}) {
         <dt>{t(lang, 'say')}</dt><dd>{p.say}</dd>
         {l.palette.length > 0 && <><dt>{t(lang, 'blocksUsed')}</dt><dd><Blocks blocks={l.palette} numbers={l.numbers}/></dd></>}
         <dt>{t(lang, 'ourSolution')}</dt><dd><Answer lesson={l}/></dd>
+        <dt title={t(lang, 'ncfNote')}>{t(lang, 'ncf')}</dt><dd><Ncf lang={lang} lessonId={l.id}/></dd>
       </dl>
       <div className="kg-plan-actions">
         <button className="kg-btn" onClick={() => onTeacherLesson(l.id)}>{t(lang, 'openLesson')}</button>
-        {onOpenJunior && l.kind !== 'tap' && <button className="kg-btn kg-btn-light" title={t(lang, 'openJuniorNote')} onClick={() => onOpenJunior(kgToJunior(l, solutionProgram(l), `KG ${l.id} · ${planFor(l.id, 'en').title}`))}>{t(lang, 'openJunior')}</button>}
+        {onOpenJunior && l.kind !== 'tap' && <button className="kg-btn kg-btn-light" title={t(lang, 'openJuniorNote')} onClick={() => onOpenJunior(kgToJunior(l, solutionProgram(l), `KG ${l.id} · ${p.title}`))}>{t(lang, 'openJunior')}</button>}
+        {fitsMat(l) && <button className="kg-btn kg-btn-light" data-kg-matlink={l.id} onClick={onMat}>{t(lang, 'matLink')}</button>}
       </div>
     </article>; })}
   </div>;
@@ -142,6 +157,7 @@ function ClassTab({lang, onClass}) {
   const [at, setAt] = useState('u1-1');
   return <div className="kg-adult-section">
     <p className="kg-muted">{t(lang, 'classIntro')}</p>
+    <p className="kg-muted" data-kg-turnsnote>{t(lang, 'turnsNote')}</p>
     <label className="kg-field">{t(lang, 'startAt')}<select value={at} onChange={(e) => setAt(e.target.value)} data-kg-classpick>
       {UNITS.map((u) => <optgroup key={u.id} label={`${u.id === 'w' ? t(lang, 'warmup') : t(lang, 'unit', {n: u.n})} – ${unitTitle(lang, u.id)}`}>
         {LESSONS.filter((l) => l.unit === u.id).map((l) => <option key={l.id} value={l.id}>{lessonNo(l)}. {planFor(l.id, lang).title}</option>)}
@@ -151,12 +167,15 @@ function ClassTab({lang, onClass}) {
   </div>;
 }
 
-function ChildrenTab({lang, data, store}) {
-  const [confirm, setConfirm] = useState(null), [msg, setMsg] = useState('');
+function ChildrenTab({lang, data, store, stories}) {
+  const [confirm, setConfirm] = useState(null), [msg, setMsg] = useState(''), [card, setCard] = useState(null);
+  const sdata = useSyncExternalStore(stories.subscribe, stories.snapshot, stories.snapshot);
   const ask = (key, fn) => { if (confirm === key) { fn(); setConfirm(null); setMsg(t(lang, 'done')); } else { setConfirm(key); setMsg(''); } };
   const entries = Object.entries(data.profiles);
+  if (card && data.profiles[card]) return <ParentCard lang={lang} profileId={card} profile={data.profiles[card]} storyCount={(sdata.profiles[card] || []).length} onBack={() => setCard(null)}/>;
   return <div className="kg-adult-section">
     <p className="kg-muted">{t(lang, 'childrenIntro')}</p>
+    <p className="kg-muted">{t(lang, 'storiesNote')}</p>
     {!entries.length && <p>{t(lang, 'noChildren')}</p>}
     <div className="kg-children">{entries.map(([id, p]) => {
       const done = LESSONS.filter((l) => p.stars[l.id]).length;
@@ -164,8 +183,13 @@ function ChildrenTab({lang, data, store}) {
         <span className="kg-avatar kg-avatar-m" style={{background: AVATAR_COLORS[p.color]}}><img alt="" src={artURL(AVATARS[p.animal])}/></span>
         <div><b>{t(lang, 'starsDone', {stars: totalStars(p), done, total: LESSONS.length})}</b>
           <div className="kg-child-units">{UNITS.map((u) => { const ls = LESSONS.filter((l) => l.unit === u.id); const got = ls.reduce((n, l) => n + (p.stars[l.id] || 0), 0); return <span key={u.id} style={{'--uc': u.color}} title={unitTitle(lang, u.id)}>{got}/{ls.length * 3}</span>; })}</div></div>
+        <button className="kg-btn" data-kg-cardbtn={id} onClick={() => setCard(id)}>{t(lang, 'parentCard')}</button>
         <button className="kg-btn kg-btn-light" onClick={() => ask('r' + id, () => store.resetProgress(id))}>{confirm === 'r' + id ? t(lang, 'confirmReset') : t(lang, 'resetChild')}</button>
-        <button className="kg-btn kg-btn-light" onClick={() => ask('d' + id, () => store.removeProfile(id))}>{confirm === 'd' + id ? t(lang, 'confirmReset') : t(lang, 'removeChild')}</button>
+        <button className="kg-btn kg-btn-light" onClick={() => ask('d' + id, () => { stories.removeAll(id); store.removeProfile(id); })}>{confirm === 'd' + id ? t(lang, 'confirmReset') : t(lang, 'removeChild')}</button>
+        {(sdata.profiles[id] || []).length > 0 && <div className="kg-child-stories" data-kg-child-stories={id}><b>{t(lang, 'stories')}</b>
+          {(sdata.profiles[id] || []).map((s) => { const L = storyLesson(s); return <span key={s.id} className="kg-child-story" data-kg-child-story={s.id}>
+            <span className="kg-child-story-pic"><Stage lesson={L} view={initialView(L)} mini/></span>
+            <button className="kg-btn kg-btn-light" data-kg-delstory={s.id} onClick={() => ask('s' + s.id, () => stories.remove(id, s.id))}>{confirm === 's' + s.id ? t(lang, 'confirmReset') : t(lang, 'deleteStory')}</button></span>; })}</div>}
       </div>;
     })}</div>
     {entries.length > 0 && <button className="kg-btn kg-btn-warn" data-kg-resetall onClick={() => ask('all', () => store.resetProgress(null))}>{confirm === 'all' ? t(lang, 'confirmReset') : t(lang, 'resetAll')}</button>}
@@ -175,16 +199,14 @@ function ChildrenTab({lang, data, store}) {
 
 function SettingsTab({lang, data, store, onExit}) {
   const s = data.settings;
-  const [voiceOk, setVoiceOk] = useState(() => Boolean(localVoice(lang === 'en' ? 'en' : 'hi')));
-  useEffect(() => {
-    const check = () => setVoiceOk(Boolean(localVoice(lang === 'en' ? 'en' : 'hi')));
-    check(); const synth = globalThis.speechSynthesis; synth?.addEventListener?.('voiceschanged', check);
-    return () => synth?.removeEventListener?.('voiceschanged', check);
-  }, [lang]);
   return <div className="kg-adult-section">
-    <label className="kg-check"><input type="checkbox" checked={s.voice} disabled={!voiceOk && !s.voice} onChange={(e) => store.setSettings({voice: e.target.checked})}/>{t(lang, 'voiceOn')}</label>
-    <p className="kg-muted">{voiceOk ? t(lang, 'voiceOk') : t(lang, 'voiceNone')}</p>
-    <p className="kg-muted" data-kg-voicelangs>{t(lang, 'voiceLangs')}</p>
+    <h3>{t(lang, 'voice')}</h3>
+    <label className="kg-check"><input type="checkbox" checked={s.voiceOn !== false} data-kg-voiceon onChange={(e) => store.setSettings({voiceOn: e.target.checked})}/>{t(lang, 'voiceOn')}</label>
+    <div className="kg-chips" role="radiogroup" aria-label={t(lang, 'voiceLang')}>{[['app', t(lang, 'voiceApp')], ['en', 'English'], ['hi', 'हिन्दी'], ['hg', 'Hinglish']].map(([id, label]) =>
+      <button key={id} role="radio" aria-checked={s.voiceLang === id} className={`kg-chip ${s.voiceLang === id ? 'on' : ''}`} data-kg-voicelang={id} disabled={s.voiceOn === false} onClick={() => store.setSettings({voiceLang: id})}>{label}</button>)}
+      <button className="kg-btn kg-btn-light" data-kg-voicetry disabled={s.voiceOn === false} onClick={() => { unlockAudio(); speak('m.hello', voiceLang(s, lang)); }}>{t(lang, 'voiceTry')}</button></div>
+    <p className="kg-muted" data-kg-voicenote>{t(lang, 'voiceNote')}</p>
+    <h3>{t(lang, 'sounds')}</h3>
     <label className="kg-check"><input type="checkbox" checked={s.sound} onChange={(e) => store.setSettings({sound: e.target.checked})}/>{t(lang, 'soundsOn')}</label>
     <label className="kg-check"><input type="checkbox" checked={s.openAll} data-kg-openall onChange={(e) => store.setSettings({openAll: e.target.checked})}/>{t(lang, 'openAll')}</label>
     <p className="kg-muted">{t(lang, 'privacy')}</p>
@@ -194,23 +216,24 @@ function SettingsTab({lang, data, store, onExit}) {
 }
 
 /** The teacher / parent area (behind the gate). */
-export default function AdultArea({store, data, onClose, onExit, onClass, onTeacherLesson, onOpenJunior}) {
+export default function AdultArea({store, stories, data, onClose, onExit, onClass, onTeacherLesson, onOpenJunior}) {
   const lang = useLang(); // the one DUET Jugnu language
   const [tab, setTab] = useState('plans');
   const top = useRef(null);
   useEffect(() => { top.current?.focus?.(); }, []);
-  const tabs = [['plans', 'tabPlans'], ['print', 'tabPrint'], ['class', 'tabClass'], ['children', 'tabChildren'], ['settings', 'tabSettings']];
+  const tabs = [['plans', 'tabPlans'], ['print', 'tabPrint'], ['mat', 'tabMat'], ['class', 'tabClass'], ['children', 'tabChildren'], ['settings', 'tabSettings']];
   return <div className="kg-adult" data-kg-screen="adult" data-kg-tab={tab}>
     <header className="kg-adult-head" ref={top} tabIndex={-1}>
-      <div><h1>{t(lang, 'course')}</h1><p className="kg-muted">{t(lang, 'intro')}</p></div>
+      <div><h1>{t(lang, 'course')}</h1><p className="kg-muted">{t(lang, 'intro', {n: LESSONS.length})}</p></div>
       <div className="kg-langs" role="group" aria-label={t(lang, 'language')}>{[['en', 'English'], ['hi', 'हिन्दी'], ['hg', 'Hinglish']].map(([id, label]) => <button key={id} className={`kg-chip ${lang === id ? 'on' : ''}`} aria-pressed={lang === id} data-kg-lang={id} onClick={() => { setLang(id); store.setSettings({lang: id}); }}>{label}</button>)}</div>
       <button className="kg-btn" data-kg-close onClick={onClose}>{t(lang, 'close')}</button>
     </header>
     <nav className="kg-tabs" role="tablist">{tabs.map(([id, key]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} data-kg-tabbtn={id} onClick={() => setTab(id)}>{t(lang, key)}</button>)}</nav>
-    {tab === 'plans' && <Plans lang={lang} onTeacherLesson={onTeacherLesson} onOpenJunior={onOpenJunior}/>}
+    {tab === 'plans' && <Plans lang={lang} onTeacherLesson={onTeacherLesson} onOpenJunior={onOpenJunior} onMat={() => { setTab('mat'); top.current?.focus?.(); }}/>}
     {tab === 'print' && <PrintTab lang={lang}/>}
+    {tab === 'mat' && <FloorMat lang={lang}/>}
     {tab === 'class' && <ClassTab lang={lang} onClass={onClass}/>}
-    {tab === 'children' && <ChildrenTab lang={lang} data={data} store={store}/>}
+    {tab === 'children' && <ChildrenTab lang={lang} data={data} store={store} stories={stories}/>}
     {tab === 'settings' && <SettingsTab lang={lang} data={data} store={store} onExit={onExit}/>}
   </div>;
 }

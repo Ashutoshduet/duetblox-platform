@@ -14,8 +14,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function open({viewport = {width: 1280, height: 800}, touch = false, persistent = true, scale = 1} = {}) {
   // (the offline worker is tested in the live-update check and the "offline" part; elsewhere it is blocked so every
   // part runs the files just deployed, not an older copy kept by the worker)
-  const opts = {headless: true, viewport, hasTouch: touch, isMobile: touch && viewport.width < 900, deviceScaleFactor: scale, serviceWorkers: PART === 'offline' ? 'allow' : 'block', proxy: {server: 'http://127.0.0.1:9', bypass: '127.0.0.1'}, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']};
+  const opts = {headless: true, viewport, hasTouch: touch, isMobile: touch && viewport.width < 900, deviceScaleFactor: scale, serviceWorkers: PART.startsWith('offline') ? 'allow' : 'block', proxy: {server: 'http://127.0.0.1:9', bypass: '127.0.0.1'}, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']};
   const ctx = persistent ? await chromium.launchPersistentContext(PROFILE, opts) : await (await chromium.launch(opts)).newContext(opts);
+  // Build 18: every line the recorded voice says (voice.js marks it on <html data-kg-voice>), kept in window.__kgv
+  await ctx.addInitScript(() => { window.__kgv = []; new MutationObserver(() => window.__kgv.push(document.documentElement.getAttribute('data-kg-voice'))).observe(document.documentElement, {attributes: true, attributeFilter: ['data-kg-voice']}); });
   const blocked = [];
   await ctx.route('**/*', (route) => { const u = new URL(route.request().url()); if (u.hostname === '127.0.0.1') return route.continue(); blocked.push(u.href); return route.abort(); });
   const page = ctx.pages()[0] || await ctx.newPage();
@@ -127,8 +129,29 @@ async function passGate(page) {
   await page.waitForSelector('[data-kg-screen="adult"]', {timeout: 10000});
 }
 
+
+// ---------- Build 18 (KG 2.0) helpers ----------
+const said = (page) => page.evaluate(() => window.__kgv || []);
+async function heard(page, want, ms = 9000, from = 0) {   // a line the recorded voice said (e.g. 'clip:m.colour:en'), within ms (after the first `from` lines)
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { if ((await said(page)).slice(from).includes(want)) return true; await sleep(150); }
+  return false;
+}
+const saidCount = async (page) => (await said(page)).length;
+async function seed(page, kg, stories) {   // a classroom tablet with these children (and stories) already on it
+  await page.goto(BASE + `?run=${RUN}`); await page.waitForLoadState('domcontentloaded');
+  await page.evaluate(([a, b]) => { localStorage.setItem('duetblox:kg:v1', JSON.stringify(a)); if (b) localStorage.setItem('duetblox:kg:stories:v1', JSON.stringify(b)); else localStorage.removeItem('duetblox:kg:stories:v1'); localStorage.setItem('duetjugnu.lang', 'en'); }, [kg, stories || null]);
+  await gotoKG(page);
+}
+const kids = (extra = {}) => ({version: 1, current: 'lion-0', profiles: {'lion-0': {animal: 'lion', color: 0, stars: {}, created: 1}, 'cat-3': {animal: 'cat', color: 3, stars: {}, created: 2}}, settings: {lang: 'en', openAll: true, voiceOn: true, voiceLang: 'app'}, ...extra});
+async function setLang(page, lang) { await page.locator(`[data-kg-lang="${lang}"]`).click(); await sleep(250); }
+/** every button-like thing on the screen has a name a screen reader can say (aria-label, text, or a label) */
+const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg-root button, .kg-root [role="button"], .kg-root [role="radio"], .kg-root input')]
+  .filter((e) => e.offsetParent !== null && !e.closest('[aria-hidden="true"]'))
+  .filter((e) => !(e.getAttribute('aria-label') || '').trim() && !(e.innerText || '').trim() && !(e.labels && [...e.labels].some((l) => l.innerText.trim())))
+  .map((e) => e.outerHTML.slice(0, 120)));
 (async () => {
-  const {LESSONS} = await import(pathToFileURL(path.join(SRC, 'src/kg/lessons.js')).href);
+  const {LESSONS, UNITS} = await import(pathToFileURL(path.join(SRC, 'src/kg/lessons.js')).href);
   const byId = (id) => LESSONS.find((l) => l.id === id);
   let h;
   try {
@@ -144,7 +167,7 @@ async function passGate(page) {
       await page.locator('[data-kg-animal="lion"]').click();
       await page.locator('[data-kg-color="0"]').click();
       await page.waitForSelector('[data-kg-screen="map"]');
-      ok('f3 lion avatar made; the unit map shows 8 picture units and 43 lessons, 0 stars', await page.locator('[data-kg-unit]').count() === 8 && await page.locator('[data-kg-stone]').count() === 43 && await mapTotal(page) === 0);
+      ok(`f3 lion avatar made; the unit map shows ${UNITS.length} picture units and ${LESSONS.length} lessons, 0 stars`, await page.locator('[data-kg-unit]').count() === UNITS.length && await page.locator('[data-kg-stone]').count() === LESSONS.length && await mapTotal(page) === 0 && LESSONS.length >= 75);
       ok('f4 only the first lesson is open', !(await page.locator('[data-kg-stone="w1"]').isDisabled()) && await page.locator('[data-kg-stone="w2"]').isDisabled());
       await shot(page, 'b10-02-tablet-map');
       await openStone(page, 'w1');
@@ -237,7 +260,7 @@ async function passGate(page) {
       await sleep(10500);
       await passGate(page);
       ok('g3 two right answers open the teacher and parent area', await page.locator('.kg-plan').count() > 0);
-      ok('g4 lesson plans in English (goal, class activity, unplugged, what to say)', /Walk to the mango tree/.test(await page.locator('[data-kg-plan="u1-1"]').innerText()) && /Without a screen/.test(await page.locator('[data-kg-plan="u1-1"]').innerText()));
+      ok('g4 lesson plans in English (goal, class activity, unplugged, what to say, Build 18: NCF-FS goals)', /Walk to the mango tree/.test(await page.locator('[data-kg-plan="u1-1"]').innerText()) && /Without a screen/.test(await page.locator('[data-kg-plan="u1-1"]').innerText()) && /CG-8/.test(await page.locator('[data-kg-plan="u1-1"] [data-kg-ncf]').innerText()));
       await page.locator('[data-kg-lang="hi"]').click();
       const hi = await page.locator('[data-kg-plan="u1-1"]').innerText();
       ok('g5 हिन्दी: the same plan in Hindi', /आम के पेड़ तक चलो/.test(hi) && /बिना स्क्रीन के/.test(hi), hi.slice(0, 120));
@@ -254,7 +277,7 @@ async function passGate(page) {
       await page.locator('[data-kg-openall]').check();
       ok('g9 settings: open all lessons for children', await page.locator('[data-kg-openall]').isChecked());
       const voiceNote = await page.locator('.kg-adult-section').innerText();
-      ok('g9b spoken prompts are offered only with a voice that works offline on the device (none in this test browser: switch off, pictures carry every step)', /No voice that works offline/.test(voiceNote) && await page.locator('.kg-check input').first().isDisabled());
+      ok('g9b Build 18: the recorded voice is on by default (works offline), with a voice language and a way to turn it off', /recorded voice/i.test(voiceNote) && await page.locator('[data-kg-voiceon]').isChecked() && await page.locator('[data-kg-voicelang]').count() === 4);
       await page.locator('[data-kg-tabbtn="print"]').click();
       await page.waitForSelector('[data-kg-print="u1"] .kg-sheet');
       const sheets = await page.locator('.kg-sheet').count();
@@ -464,6 +487,359 @@ async function passGate(page) {
       ok(`s ${set}: no sideways page scroll`, !wide);
       ok(`s ${set}: no request left this computer, no page errors`, h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
     }
+
+    // ======================= Build 18: KG 2.0 =======================
+    if (PART === 'voice') {
+      fs.rmSync(PROFILE, {recursive: true, force: true});
+      h = await open();
+      const {page} = h;
+      const got = [];
+      page.on('response', (r) => { if (r.url().includes('/kg-voice/')) got.push([new URL(r.url()).pathname, r.status()]); });
+      await gotoKG(page);
+      await page.waitForSelector('[data-kg-animal]');
+      ok('v0 nothing is said before a child touches the screen (no autoplay)', (await said(page)).length === 0);
+      await tap(page, '[data-kg-animal="lion"]');
+      ok('v1 a new child taps an animal and hears "Now choose a colour" – our recorded English clip', await heard(page, 'clip:m.colour:en'));
+      await tap(page, '[data-kg-color="0"]');
+      await page.waitForSelector('[data-kg-screen="map"]');
+      ok('v2 …"Hello, friend! Let\'s play." when the picture is made', await heard(page, 'clip:m.hello:en'));
+      await openStone(page, 'w1');
+      ok('v3 a lesson says what to do (w1: pop the balloons)', await heard(page, 'clip:L.w1:en'));
+      const s1 = await solve(page, byId('w1'));
+      ok('v4 …and "Wonderful! Three stars!" after 3 stars', s1 === 3 && await heard(page, 'clip:w.3:en'));
+      await toMap(page);
+      await openStone(page, 'w2'); await closeGoal(page);
+      await tap(page, '[data-kg-play]');
+      await page.waitForSelector('[data-kg-running="0"][data-kg-result="try"]', {timeout: 30000});
+      ok('v5 a try that is not right yet (w2 as given): "Almost! Try again." (never "wrong")', await heard(page, 'clip:t.again:en'));
+      await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      ok('v6 every clip came from this website\'s own kg-voice folder, all found (200)', got.length >= 5 && got.every(([u, st]) => /^\/duetblox\/kg-voice\/(en|hi)\/[0-9a-f]{16}\.mp3$/.test(u) && st === 200), JSON.stringify(got.slice(0, 4)));
+      // हिन्दी and Hinglish (the Hindi voice; Hinglish has its own words)
+      await passGate(page); await setLang(page, 'hi'); await page.locator('[data-kg-close]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      let mark = await saidCount(page);
+      await openStone(page, 'w2');
+      ok('v7 हिन्दी: the lesson line in Hindi (hi-IN voice)', await heard(page, 'clip:L.w2:hi', 9000, mark));
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await passGate(page); await setLang(page, 'hg'); await page.locator('[data-kg-close]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      const before = got.length;
+      mark = await saidCount(page);
+      await openStone(page, 'w2');
+      ok('v8 Hinglish: its own line, said by the Hindi voice (file in kg-voice/hi/)', await heard(page, 'clip:L.w2:hg', 9000, mark) && got.slice(before).some(([u]) => u.includes('/kg-voice/hi/')));
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      // the adult picks English for the voice while the app stays in Hinglish, then turns the voice off
+      await passGate(page);
+      await page.locator('[data-kg-tabbtn="settings"]').click();
+      await page.locator('[data-kg-voicelang="en"]').click();
+      await page.locator('[data-kg-openall]').check();
+      await page.locator('[data-kg-close]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      mark = await saidCount(page);
+      await openStone(page, 'u1-4');
+      ok('v9 the voice language set by the adult (English) is used, though the app is in Hinglish', await heard(page, 'clip:L.u1-4:en', 9000, mark));
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await passGate(page);
+      await page.locator('[data-kg-tabbtn="settings"]').click();
+      await page.locator('[data-kg-voiceon]').uncheck();
+      const off = JSON.parse(await page.evaluate(() => localStorage.getItem('duetblox:kg:v1'))).settings;
+      await page.locator('[data-kg-close]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      const n0 = (await said(page)).length;
+      await openStone(page, 'u1-1'); await sleep(2500);
+      ok('v10 voice off: nothing is said (the setting is kept on this device)', off.voiceOn === false && (await said(page)).length === n0, JSON.stringify(off));
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await passGate(page);
+      await page.locator('[data-kg-tabbtn="settings"]').click();
+      await page.locator('[data-kg-voiceon]').check(); await page.locator('[data-kg-voicelang="app"]').click(); await setLang(page, 'en');
+      await page.locator('[data-kg-close]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      // a missing clip: the device's own OFFLINE voice says it (a fake one here); without one, nothing (pictures carry on)
+      await page.route('**/kg-voice/**', (r) => r.fulfill({status: 404, body: 'not here'}));
+      await page.evaluate(() => {
+        window.__tts = [];
+        const voices = [{lang: 'en-IN', localService: true, name: 'Device English'}];
+        Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: {speaking: false, getVoices: () => voices, cancel() {}, speak(u) { window.__tts.push(u.text); }, addEventListener() {}, removeEventListener() {}}});
+        window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };   // (a real one only takes a real voice)
+      });
+      await openStone(page, 'u1-2');
+      ok('v11 a missing clip: the device\'s own offline voice says the line instead', await heard(page, 'tts:L.u1-2:en') && (await page.evaluate(() => window.__tts)).includes('The ball is far away. Count the squares and walk to the ball.'));
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await page.evaluate(() => { Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: {getVoices: () => [{lang: 'en-US', localService: false}], cancel() {}, speak() { window.__tts.push('SENT'); }}}); });
+      await openStone(page, 'u1-3');
+      ok('v12 …and a voice that would send the text away is never used (nothing is said, pictures carry on)', await heard(page, 'none:L.u1-3:en') && !(await page.evaluate(() => window.__tts)).includes('SENT'));
+      await page.unroute('**/kg-voice/**');
+      ok('v13 no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
+    }
+    if (PART === 'story') {
+      fs.rmSync(PROFILE, {recursive: true, force: true});
+      h = await open({viewport: {width: 1280, height: 800}, touch: true});
+      const {page} = h;
+      await seed(page, kids());
+      await page.waitForSelector('[data-kg-screen="map"]');
+      await tap(page, '[data-kg-stories]', true);
+      await page.waitForSelector('[data-kg-screen="stories"]');
+      ok('s1 the theatre button on the map opens this child\'s story shelf (empty: just a big plus); "Your stories!" is said', await page.locator('[data-kg-story-open]').count() === 0 && await page.locator('[data-kg-story-new]').count() === 1 && await heard(page, 'clip:st.shelf:en'));
+      await shot(page, 'b18-story-shelf-empty');
+      await tap(page, '[data-kg-story-new]', true);
+      await page.waitForSelector('[data-kg-screen="story-place"]');
+      ok(`s2 choose a place: ${await page.locator('[data-kg-place]').count()} round picture windows, no words`, await page.locator('[data-kg-place]').count() === 10 && /^\s*$/.test(await page.locator('.kg-place-grid').innerText()));
+      await shot(page, 'b18-story-place');
+      await tap(page, '[data-kg-place="farm"]', true);
+      await page.waitForSelector('[data-kg-screen="story-cast"]');
+      for (const a of ['cow', 'parrot']) await tap(page, `[data-kg-cast="${a}"]`, true);
+      for (const a of ['frog', 'tiger']) await tap(page, `[data-kg-cast="${a}"]`, true);
+      ok('s3 choose friends: at most three (a fourth is not taken)', await page.locator('.kg-cast.kg-on').count() === 3);
+      await tap(page, '[data-kg-cast="frog"]', true);
+      await shot(page, 'b18-story-cast');
+      await tap(page, '[data-kg-cast-ok]', true);
+      await page.waitForSelector('[data-kg-screen="story-make"]');
+      ok('s4 the story opens with one line per friend (cow, parrot) and the story blocks', await page.locator('[data-kg-strip]').count() === 2 && await page.locator('.kg-pal').count() >= 14);
+      await touchDrag(page, '[data-kg-pal="right:"]', '[data-kg-slot="0"]');
+      await touchDrag(page, '[data-kg-pal="right:"]', '[data-kg-slot="0"]');
+      await touchDrag(page, '[data-kg-pal="hop:"]', '[data-kg-slot="0"]');
+      await touchDrag(page, '[data-kg-pal="sound:drum"]', '[data-kg-slot="1"]');
+      await touchDrag(page, '[data-kg-pal="spin:"]', '[data-kg-slot="1"]');
+      await tap(page, '[data-kg-start="1"]', true);
+      ok('s5 a tap on the parrot\'s start picture switches it to "tap on the friend"', await page.locator('[data-kg-start="1"]').getAttribute('data-kg-trigger') === 'tap');
+      await shot(page, 'b18-story-make');
+      await tap(page, '[data-kg-play]', true);
+      const ran = await page.waitForSelector('[data-kg-running="1"]', {timeout: 5000}).catch(() => null);
+      await sleep(250);
+      await tap(page, '[data-kg-play]', true);
+      const stopped = await page.waitForSelector('[data-kg-running="0"]', {timeout: 3000}).catch(() => null);
+      ok('s6 play and stop: the green button plays the story, the same button (now red) stops it', Boolean(ran) && Boolean(stopped));
+      await tap(page, '[data-kg-play]', true);
+      await page.waitForSelector('[data-kg-running="0"]', {timeout: 30000}); await sleep(200);
+      ok('s7 the story played to the end: "The end! Clap, clap!"', await heard(page, 'clip:st.end:en'));
+      await tap(page, '[data-kg-stage="main"] [data-kg-actor="a1"]', true);
+      const tapRun = await page.waitForSelector('[data-kg-running="1"]', {timeout: 4000}).catch(() => null);
+      ok('s8 tapping the parrot runs its own line', Boolean(tapRun));
+      await page.waitForSelector('[data-kg-running="0"]', {timeout: 30000});
+      await tap(page, '.kg-topbar .kg-map-btn', true);
+      await page.waitForSelector('[data-kg-screen="stories"]');
+      ok('s9 back on the shelf: the story is there; "Your story is saved." was said', await page.locator('[data-kg-story-open]').count() === 1 && await heard(page, 'clip:st.saved:en'));
+      await shot(page, 'b18-story-shelf');
+      await page.reload(); await page.waitForSelector('[data-kg-screen="map"]');
+      const raw = JSON.parse(await page.evaluate(() => localStorage.getItem('duetblox:kg:stories:v1')));
+      const mine = raw.profiles['lion-0'] || [];
+      ok('s10 saved on this device for the lion only: farm, cow + parrot, their blocks and the tap start – no names', mine.length === 1 && !raw.profiles['cat-3'] && mine[0].place === 'farm' && mine[0].cast.join() === 'cow,parrot' && mine[0].triggers.join() === 'flag,tap' && mine[0].program.scripts[0].blocks.length === 3 && mine[0].program.scripts[1].blocks.length === 2 && !/name|email|phone/i.test(JSON.stringify(raw)), JSON.stringify(mine).slice(0, 300));
+      await tap(page, '[aria-label="Change child"]', true); await tap(page, '[data-kg-profile="cat-3"]', true);
+      await page.waitForSelector('[data-kg-screen="map"]'); await tap(page, '[data-kg-stories]', true); await page.waitForSelector('[data-kg-screen="stories"]');
+      ok('s11 the cat\'s shelf is empty (stories are per child); no delete button anywhere on the children\'s screens', await page.locator('[data-kg-story-open]').count() === 0 && await page.locator('[data-kg-delstory]').count() === 0);
+      await tap(page, '.kg-screen-top .kg-map-btn', true); await page.waitForSelector('[data-kg-screen="map"]');
+      // delete is behind the grown-up gate
+      await passGate(page);
+      await page.locator('[data-kg-tabbtn="children"]').click();
+      const del = page.locator('[data-kg-child="lion-0"] [data-kg-delstory]');
+      ok('s12 behind the gate, the lion\'s story is listed with a delete button', await del.count() === 1);
+      await shot(page, 'b18-adult-children-stories');
+      await del.click(); await del.click();
+      const left = JSON.parse(await page.evaluate(() => localStorage.getItem('duetblox:kg:stories:v1')));
+      ok('s13 delete (press twice to confirm): the story is gone from this device', !(left.profiles['lion-0'] || []).length);
+      await page.locator('[data-kg-close]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      // a full shelf: no plus, a lock; the child is told to ask a grown-up
+      const full = {version: 1, profiles: {'cat-3': Array.from({length: 6}, (_, i) => ({id: `sfull${i}`, place: 'pond', cast: ['frog'], triggers: ['flag'], program: {scripts: [{blocks: [{type: 'hop'}]}]}, updated: i}))}};
+      await page.evaluate((x) => localStorage.setItem('duetblox:kg:stories:v1', JSON.stringify(x)), full);
+      await page.reload(); await page.waitForSelector('[data-kg-screen="map"]');
+      await tap(page, '[data-kg-stories]', true); await page.waitForSelector('[data-kg-screen="stories"]');
+      await tap(page, '[data-kg-story-full]', true);
+      ok('s14 six stories: the shelf is full (a lock instead of the plus; "ask a grown-up" is said)', await page.locator('[data-kg-story-open]').count() === 6 && await page.locator('[data-kg-story-new]').count() === 0 && await heard(page, 'clip:st.full:en'));
+      await tap(page, '[data-kg-story-open="sfull2"]', true); await page.waitForSelector('[data-kg-screen="story-make"]');
+      ok('s15 an old story opens with its blocks', await page.locator('[data-kg-strip="0"] [data-kg-blk]').count() === 1);
+      ok('s16 no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
+    }
+    if (PART === 'turns') {
+      fs.rmSync(PROFILE, {recursive: true, force: true});
+      h = await open({viewport: {width: 1920, height: 1080}, touch: true});
+      const {page} = h;
+      await seed(page, kids({current: null, settings: {lang: 'en', openAll: false, voiceOn: true, voiceLang: 'app'}}));
+      await page.waitForSelector('[data-kg-screen="picker"]');
+      await tap(page, '[data-kg-pair]', true);
+      await tap(page, '[data-kg-profile="lion-0"]', true);
+      ok('t1 "two friends": tap the first picture (it gets a mark)…', await page.locator('[data-kg-profile="lion-0"].kg-picked').count() === 1 && await heard(page, 'clip:p.choose:en'));
+      await shot(page, 'b18-panel-pair-pick');
+      await tap(page, '[data-kg-profile="cat-3"]', true);
+      await page.waitForSelector('[data-kg-screen="turns"]');
+      ok('t2 …then the second: one board, the lion starts at the first lesson; the frame is the lion\'s colour', await page.locator('[data-kg-turn="lion-0"][data-kg-turn-lesson="w1"]').count() === 1 && await page.locator('.kg-turn-kid.kg-on[data-kg-turnkid="lion-0"]').count() === 1 && await heard(page, 'clip:p.start:en'));
+      await sleep(1700); await shot(page, 'b18-panel-turn-lion');
+      const s1 = await solve(page, byId('w1'), {touch: true});
+      await page.locator('.kg-reward [aria-label="Next lesson"]').click();
+      await page.waitForSelector('[data-kg-turn="cat-3"][data-kg-turn-lesson="w1"]');
+      ok('t3 the lion pops the balloons (3★); then it is the cat\'s turn on the same lesson ("Cat\'s turn!")', s1 === 3 && await heard(page, 'clip:p.turn.cat:en'));
+      await sleep(1700); await shot(page, 'b18-panel-turn-cat');
+      const s2 = await solve(page, byId('w1'), {touch: true});
+      await page.locator('.kg-reward [aria-label="Next lesson"]').click();
+      await page.waitForSelector('[data-kg-turn="cat-3"][data-kg-turn-lesson="w2"]');
+      ok('t4 the cat plays too (3★); the next lesson starts with the cat (the other child)', s2 === 3);
+      await tap(page, '[data-kg-swap]', true);
+      await page.waitForSelector('[data-kg-turn="lion-0"][data-kg-turn-lesson="w2"]');
+      ok('t5 the swap button gives the turn to the friend', true);
+      const st = JSON.parse(await page.evaluate(() => localStorage.getItem('duetblox:kg:v1')));
+      ok('t6 each child keeps their own stars (lion w1 3★, cat w1 3★, nobody has w2 yet)', st.profiles['lion-0'].stars.w1 === 3 && st.profiles['cat-3'].stars.w1 === 3 && !st.profiles['lion-0'].stars.w2 && !st.profiles['cat-3'].stars.w2);
+      const frame = await page.locator('.kg-turns').evaluate((e) => getComputedStyle(e).boxShadow);
+      ok('t7 the panel frame shows whose turn it is in that child\'s colour', /rgb/.test(frame), frame);
+      await tap(page, '.kg-topbar .kg-map-btn', true);
+      await page.waitForSelector('[data-kg-screen="picker"]');
+      ok('t8 the home button ends the turns (back to the pictures)', true);
+      ok('t9 no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
+    }
+    if (PART === 'ncf') {
+      fs.rmSync(PROFILE, {recursive: true, force: true});
+      h = await open();
+      const {page} = h;
+      await seed(page, kids({profiles: {'lion-0': {animal: 'lion', color: 0, stars: {w1: 3, w2: 3, w3: 2, 'u1-1': 3, 'u1-2': 2, 'u1-3': 3}, last: 'u1-3', created: 1}}}), {version: 1, profiles: {'lion-0': [{id: 'sone', place: 'farm', cast: ['cow'], triggers: ['flag'], program: {scripts: [{blocks: [{type: 'hop'}]}]}}]}});
+      await page.waitForSelector('[data-kg-screen="map"]');
+      await passGate(page);
+      let all = 0, tagged = 0;
+      for (const u of UNITS) {
+        await page.locator('.kg-chips .kg-chip').nth(UNITS.indexOf(u)).click();
+        all += await page.locator('.kg-plan').count(); tagged += await page.locator('.kg-plan [data-kg-ncf] .kg-ncf-goal').evaluateAll((els) => new Set(els.map((e) => e.closest('[data-kg-plan]').dataset.kgPlan)).size);
+      }
+      ok(`n1 every lesson plan shows its NCF-FS goals (${tagged} of ${all})`, all === LESSONS.length && tagged === all);
+      await page.locator('.kg-chips .kg-chip').nth(1).click();
+      const en = await page.locator('[data-kg-plan="u1-1"] [data-kg-ncf]').innerText();
+      await setLang(page, 'hi'); const hi = await page.locator('[data-kg-plan="u1-1"] [data-kg-ncf]').innerText();
+      await setLang(page, 'hg'); const hg = await page.locator('[data-kg-plan="u1-1"] [data-kg-ncf]').innerText();
+      ok('n2 the goals in English, हिन्दी and Hinglish (CG-8 numbers, shapes and space · C-8.12 …)', /CG-8/.test(en) && /Numbers, shapes and space/.test(en) && /C-8\.12/.test(en) && /संख्या, आकार और जगह/.test(hi) && /Number, shape aur jagah/.test(hg), [en, hi, hg].map((x) => x.slice(0, 60)).join(' | '));
+      await shot(page, 'b18-hinglish-plan-ncf');
+      await setLang(page, 'en');
+      await page.locator('[data-kg-matlink="u1-1"]').click();
+      ok('n3 an arrows-only lesson plan links to the floor mat and arrow cards', await page.locator('[data-kg-mat-tab]').count() === 1);
+      await page.locator('[data-kg-tabbtn="children"]').click();
+      await page.locator('[data-kg-cardbtn="lion-0"]').click();
+      await page.waitForSelector('[data-kg-card="lion-0"]');
+      await page.locator('[data-kg-cardname]').fill('Asha');
+      const card = await page.locator('[data-kg-card]').innerText();
+      ok('n4 the parent card: what the child did (6 lessons, 16 stars, 1 story), NCF-FS skills, things to try at home', /6 lessons · 16 stars · stories made: 1/.test(card) && /CG-13/.test(card) && /Try at home/.test(card) && /Asha/.test(card), card.slice(0, 200));
+      const stored = await page.evaluate(() => JSON.stringify({...localStorage}));
+      ok('n5 the first name is only on the print: not saved anywhere on the device', !/Asha/.test(stored));
+      for (const [lang, word] of [['en', 'My KG coding card'], ['hi', 'मेरा KG कोडिंग कार्ड'], ['hg', 'Mera KG coding card']]) {
+        await setLang(page, lang);
+        await page.waitForSelector('[data-kg-card]');
+        await page.emulateMedia({media: 'print'});
+        const pdf = await page.pdf({path: path.join(SHOTS, `b18-parent-card-${lang}.pdf`), preferCSSPageSize: true, printBackground: true}).catch((e) => { console.log('  (pdf: ' + e.message + ')'); return null; });
+        await page.emulateMedia({media: 'screen'});
+        const pages = pdf ? (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length : 0;
+        ok(`n6 ${lang}: the parent card prints on ONE A4 page ("${word}")`, pages === 1 && (await page.locator('[data-kg-card]').innerText()).includes(word), pages);
+        await shot(page, `b18-parent-card-${lang}`);
+      }
+      await setLang(page, 'en');
+      ok('n7 no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
+    }
+    if (PART === 'mat') {
+      h = await open();
+      const {page} = h;
+      await seed(page, kids());
+      await page.waitForSelector('[data-kg-screen="map"]');
+      await passGate(page);
+      await page.locator('[data-kg-tabbtn="mat"]').click();
+      await page.waitForSelector('[data-kg-mat="A4"]');
+      const media = (pdf) => { const m = pdf.toString('latin1').match(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/); return m ? [Math.round(m[1]), Math.round(m[2])] : null; };
+      for (const [paper, wantPages, box] of [['A4', 6, [595, 842]], ['A3', 4, [842, 1191]]]) {
+        await page.locator(`[data-kg-paper="${paper}"]`).click(); await page.waitForSelector(`[data-kg-mat="${paper}"]`);
+        await page.emulateMedia({media: 'print'});
+        const pdf = await page.pdf({path: path.join(SHOTS, `b18-floor-mat-${paper}.pdf`), preferCSSPageSize: true, printBackground: true}).catch((e) => { console.log('  (pdf: ' + e.message + ')'); return null; });
+        await page.emulateMedia({media: 'screen'});
+        const pages = pdf ? (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length : 0;
+        const mb = pdf && media(pdf);
+        ok(`m${paper} ${paper}: guide, mat sheet, start/goal tiles and cards print on ${pages} ${paper} pages (${JSON.stringify(mb)} pt)`, pages === wantPages && mb && Math.abs(mb[0] - box[0]) <= 3 && Math.abs(mb[1] - box[1]) <= 3, pages);
+      }
+      const cell = await page.locator('.kg-mat-cell').first().boundingBox(), card = await page.locator('.kg-mat-cut .kg-mcard').first().boundingBox();
+      ok(`m1 real sizes: a mat square is 9 cm (${Math.round(cell.width)} px) and a card 6 cm (${Math.round(card.width)} px) at 96 px per inch`, Math.abs(cell.width - 340) < 3 && Math.abs(card.width - 227) < 3);
+      ok('m2 cards: arrows, steps, turns, repeat (2, 3, 4 dots) and end, hop, spin, clap, wait', await page.locator('.kg-mat-cut [data-kg-mcard]').count() === 24 && await page.locator('.kg-mat-cut [data-kg-mcard="repeat"] .kg-mcard-dots i').count() === 9);
+      await shot(page, 'b18-floor-mat-a3');
+      for (const [lang, word] of [['hi', 'रोबोट बनो'], ['hg', 'Robot bano'], ['en', 'Be the robot']]) {
+        await setLang(page, lang);
+        ok(`m3 ${lang}: the adult guide ("${word}")`, (await page.locator('.kg-mat-guide').innerText()).toLowerCase().includes(word.toLowerCase()));
+        if (lang !== 'en') await shot(page, `b18-floor-mat-guide-${lang}`);
+      }
+      ok('m4 no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
+    }
+    if (PART === 'a11y') {
+      h = await open();
+      const {page} = h;
+      await seed(page, kids({current: null}), {version: 1, profiles: {'lion-0': [{id: 'sacc', place: 'pond', cast: ['frog', 'cow'], triggers: ['flag', 'tap'], program: {scripts: [{blocks: [{type: 'hop'}]}, {blocks: []}]}}]}});
+      const check = async (name) => { const u = await unnamed(page); ok(`a ${name}: every button has a name a screen reader says`, u.length === 0, u.join(' | ')); };
+      await page.waitForSelector('[data-kg-screen="picker"]'); await check('pictures (with the two-friends button)');
+      await page.locator('[data-kg-profile="lion-0"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      // keyboard: Tab to the theatre button and press Enter
+      await page.locator('[data-kg-stories]').focus(); await page.keyboard.press('Enter');
+      await page.waitForSelector('[data-kg-screen="stories"]');
+      ok('a keyboard: the story button works with Enter', true);
+      await check('story shelf');
+      await page.locator('[data-kg-story-new]').click(); await page.waitForSelector('[data-kg-screen="story-place"]'); await check('story places');
+      await page.keyboard.press('Tab');
+      const ring = await page.evaluate(() => { const e = document.activeElement; return e && e.tagName === 'BUTTON' ? getComputedStyle(e).outlineStyle : 'none'; });
+      ok('a keyboard focus is visible (outline)', ring !== 'none', ring);
+      await page.locator('[data-kg-place="pond"]').click(); await page.waitForSelector('[data-kg-screen="story-cast"]'); await check('story friends');
+      await page.locator('[data-kg-cast="frog"]').click(); await page.locator('[data-kg-cast-ok]').click(); await page.waitForSelector('[data-kg-screen="story-make"]'); await check('story maker');
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="stories"]');
+      await page.locator('.kg-screen-top .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await page.locator('[aria-label="Change child"]').click(); await page.locator('[data-kg-pair]').click(); await page.locator('[data-kg-profile="lion-0"]').click(); await page.locator('[data-kg-profile="cat-3"]').click();
+      await page.waitForSelector('[data-kg-screen="turns"]'); await closeGoal(page); await check('two-child turns');
+      const turnName = await page.locator('[data-kg-turnbar]').getAttribute('aria-label');
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="picker"]');
+      await page.evaluate(() => { localStorage.setItem('duetjugnu.lang', 'hi'); window.dispatchEvent(new StorageEvent('storage', {key: 'duetjugnu.lang'})); }); await sleep(300);
+      const hiPair = await page.locator('[data-kg-pair]').getAttribute('aria-label');
+      await page.locator('[data-kg-profile="lion-0"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      const hiStory = await page.locator('[data-kg-stories]').getAttribute('aria-label');
+      ok(`a the new labels follow the language: "${turnName}" · हिन्दी "${hiPair}", "${hiStory}"`, turnName === 'turn: lion' && hiPair === 'दो दोस्त खेलें' && hiStory === 'कहानी मेकर');
+      await page.evaluate(() => { localStorage.setItem('duetjugnu.lang', 'en'); window.dispatchEvent(new StorageEvent('storage', {key: 'duetjugnu.lang'})); }); await sleep(300);
+      await passGate(page);
+      for (const tab of ['plans', 'mat', 'children', 'settings']) { await page.locator(`[data-kg-tabbtn="${tab}"]`).click(); await sleep(200); await check(`grown-ups: ${tab}`); }
+      await page.locator('[data-kg-cardbtn="lion-0"]').click(); await check('parent card');
+      ok('a no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
+    }
+    if (PART === 'offline-voice') {
+      // the live-update check's browser profile (the new offline pack prepared), no server and no network
+      h = await open();
+      const {page, ctx} = h;
+      await ctx.setOffline(true);
+      await gotoKG(page);
+      await page.waitForSelector('[data-kg-screen]', {timeout: 30000});
+      if (await page.locator('[data-kg-animal]').count()) { await tap(page, '[data-kg-animal="owl"]'); await tap(page, '[data-kg-color="5"]'); }
+      else if (await page.locator('[data-kg-profile]').count()) await tap(page, '[data-kg-profile]');
+      await page.waitForSelector('[data-kg-screen="map"]', {timeout: 30000});
+      await openStone(page, 'w1');
+      ok('ov1 offline, server stopped: the lesson\'s recorded line plays from the offline pack', await heard(page, 'clip:L.w1:en'));
+      const s1 = await solve(page, byId('w1'));
+      ok('ov2 …and "three stars" after the balloons', s1 === 3 && await heard(page, 'clip:w.3:en'));
+      ok('ov3 nothing was requested from outside', h.blocked.length === 0, h.blocked.slice(0, 3).join(' '));
+    }
+    if (PART.startsWith('b18shots:')) {
+      // the new screens for people: b18shots:<en|hi|hg>:<phone|laptop|panel>
+      const [, lang, size] = PART.split(':');
+      const sizes = {phone: [{width: 390, height: 844}, true, 2], laptop: [{width: 1366, height: 768}, false, 1], panel: [{width: 1920, height: 1080}, true, 2]};
+      const [viewport, touch, scale] = sizes[size];
+      fs.rmSync(PROFILE, {recursive: true, force: true});
+      h = await open({viewport, touch, scale});
+      const {page} = h;
+      const p = `b18-${size}-${lang}`;
+      await seed(page, kids({current: null, profiles: {'lion-0': {animal: 'lion', color: 0, stars: {w1: 3, w2: 3, w3: 2, 'u1-1': 3, 'u1-2': 3}, last: 'u1-2', created: 1}, 'cat-3': {animal: 'cat', color: 3, stars: {w1: 2}, created: 2}, 'owl-2': {animal: 'owl', color: 2, stars: {}, created: 3}}}),
+        {version: 1, profiles: {'lion-0': [{id: 'sshot1', place: 'village', cast: ['zuni', 'cow', 'peacock'], triggers: ['flag', 'tap', 'flag'], program: {scripts: [{blocks: [{type: 'right', value: 1}, {type: 'hop'}]}, {blocks: [{type: 'sound', choice: 'drum'}]}, {blocks: [{type: 'spin'}]}]}}, {id: 'sshot2', place: 'night', cast: ['elephant'], triggers: ['flag'], program: {scripts: [{blocks: []}]}}]}});
+      await page.evaluate((l) => { localStorage.setItem('duetjugnu.lang', l); window.dispatchEvent(new StorageEvent('storage', {key: 'duetjugnu.lang'})); }, lang); await sleep(300);
+      await page.waitForSelector('[data-kg-screen="picker"]');
+      await page.locator('[data-kg-pair]').click(); await page.locator('[data-kg-profile="lion-0"]').click(); await sleep(300); await shot(page, `${p}-01-pair`);
+      await page.locator('[data-kg-profile="cat-3"]').click(); await page.waitForSelector('[data-kg-screen="turns"]'); await sleep(500); await shot(page, `${p}-02-turn-banner`);
+      await sleep(1500); await closeGoal(page); await sleep(400); await shot(page, `${p}-03-turns`);
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="picker"]');
+      await page.locator('[data-kg-profile="lion-0"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await page.locator('[data-kg-stone="u8-1"]').scrollIntoViewIfNeeded().catch(() => {}); await shot(page, `${p}-04-map-unit8`);
+      await page.locator('[data-kg-stories]').click(); await page.waitForSelector('[data-kg-screen="stories"]'); await sleep(300); await shot(page, `${p}-05-story-shelf`);
+      await page.locator('[data-kg-story-open="sshot1"]').click(); await page.waitForSelector('[data-kg-screen="story-make"]'); await sleep(300); await shot(page, `${p}-06-story-make`);
+      await page.locator('[data-kg-story-scene]').click(); await page.waitForSelector('[data-kg-screen="story-place"]'); await shot(page, `${p}-07-story-place`);
+      await page.locator('[data-kg-place="village"]').click(); await page.waitForSelector('[data-kg-screen="story-cast"]'); await shot(page, `${p}-08-story-cast`);
+      await page.locator('[data-kg-cast-ok]').click(); await page.waitForSelector('[data-kg-screen="story-make"]');
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="stories"]');
+      await page.locator('.kg-screen-top .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await openStone(page, 'u8-1'); await sleep(2200 / SPEED + 400); await closeGoal(page); await sleep(500); await shot(page, `${p}-09-lesson-u8-1`);
+      await page.locator('.kg-topbar .kg-map-btn').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await passGate(page);
+      await page.locator('.kg-chips .kg-chip').nth(1).click(); await page.locator('[data-kg-plan="u1-7"]').scrollIntoViewIfNeeded(); await shot(page, `${p}-10-plan-ncf`);
+      await page.locator('[data-kg-tabbtn="mat"]').click(); await shot(page, `${p}-11-floor-mat`);
+      await page.locator('[data-kg-tabbtn="children"]').click(); await shot(page, `${p}-12-children-stories`);
+      await page.locator('[data-kg-cardbtn="lion-0"]').click(); await page.waitForSelector('[data-kg-card]'); await shot(page, `${p}-13-parent-card`);
+      await page.locator('[data-kg-tabbtn="settings"]').click(); await shot(page, `${p}-14-voice-settings`);
+      await page.locator('[data-kg-tabbtn="class"]').click(); await shot(page, `${p}-15-class-turns-note`);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      ok(`${p}: 15 screens; no sideways page scroll; no request left this computer; no page errors`, !wide && h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
+    }
     if (PART === 'review') {
       // Google AI Studio review 1 of Build 10: each problem it found, tried the way a child or teacher would
       h = await open({persistent: false});
@@ -634,7 +1010,7 @@ async function passGate(page) {
       ok('r15 …after 10 seconds the questions come back', await page.locator('[data-kg-answer]').count() === 4);
       ok('r16 no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
     }
-  } catch (e) { ok('part ' + PART + ' ran to the end', false, e && e.stack); if (h?.page) await shot(h.page, 'b10-error-' + PART.replace(/[^a-z0-9]/gi, '_')); }
+  } catch (e) { ok('part ' + PART + ' ran to the end', false, e && e.stack); if (h?.page) await shot(h.page, 'b18-error-' + PART.replace(/[^a-z0-9]/gi, '_')); }
   if (h) await h.ctx.close().catch(() => {});
   console.log(`\nKG e2e ${PART}: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

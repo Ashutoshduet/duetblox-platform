@@ -1,5 +1,5 @@
 import React, {useId, useMemo} from 'react';
-import {ACTORS, ITEMS, MARKS, ROCKS, ICONS, SOUND_COLORS, background, artURL, zuniPose} from './art.js';
+import {ACTORS, AVATARS, ITEMS, MARKS, ROCKS, ICONS, SOUND_COLORS, background, artURL, zuniPose} from './art.js';
 import {COLORS} from './engine.js';
 import {t} from './i18n.js';
 import {getLang} from '../i18n/lang.js';
@@ -56,7 +56,7 @@ function Stage({lesson, view, mini = false, onTapActor, onTapCell, tappable = []
       <image href={artURL(ITEMS.balloon)} x={t.x * 100 + 6} y={t.y * 100 + 2} width="88" height="96" style={{filter: `hue-rotate(${(t.i * 110) % 360}deg)`}}/>
     </g>)}
     {view.actors.map((a) => {
-      const art = a.art === 'zuni' ? zuniPose(a.pose) : ACTORS[a.art];
+      const art = a.art === 'zuni' ? zuniPose(a.pose) : ACTORS[a.art] || AVATARS[a.art]; // (Build 18: the story maker's animal friends)
       const canTap = tappable.includes(a.id);
       return <g key={a.id} className={`kg-actor ${canTap ? 'kg-tappable' : ''}`} data-kg-actor={a.id} style={{transform: `translate(${a.x * 100}px, ${a.y * 100}px)`}}
         onPointerDown={!mini && onTapActor ? (e) => { e.stopPropagation(); onTapActor(a.id, e); } : undefined}>

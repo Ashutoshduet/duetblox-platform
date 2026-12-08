@@ -1,11 +1,19 @@
 // Sounds for the KG course, made on the device with the Web Audio API (no audio files, no network). Each picture
-// sound is a short original synthesis; quiet volumes; created only after the child's first touch.
-let ctx = null, enabled = true;
+// sound is a short original synthesis; quiet volumes; created only after the child's first touch. (The recorded voice,
+// voice.js, plays through the same audio context.)
+let ctx = null, enabled = true, voiceWanted = false;
 const AC = () => globalThis.AudioContext || globalThis.webkitAudioContext;
 export function setSoundEnabled(on) { enabled = Boolean(on); }
-export function unlockAudio() {
-  if (!enabled) return;
+/** Build 18: the recorded voice needs the audio too, also when the picture sounds are off */
+export function setVoiceWanted(on) { voiceWanted = Boolean(on); }
+/** the one audio context of the KG course (made after a child's touch), or null */
+export function audioContext() {
   try { if (!ctx && AC()) ctx = new (AC())(); if (ctx?.state === 'suspended') ctx.resume().catch(() => {}); } catch { ctx = null; }
+  return ctx;
+}
+export function unlockAudio() {
+  if (!enabled && !voiceWanted) return;
+  audioContext();
 }
 function tone({type = 'sine', from, to = from, dur = .3, gain = .12, at = 0, filter = 0, vibrato = 0}) {
   const t0 = ctx.currentTime + at, osc = ctx.createOscillator(), g = ctx.createGain();

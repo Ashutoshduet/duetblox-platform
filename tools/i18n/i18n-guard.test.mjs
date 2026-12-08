@@ -9,7 +9,10 @@ import {SHELL} from '../../src/i18n/shell.js';
 import {JT, say, words, BLOCK_TEXT, HELP_TEXT, UNIT_TEXT, TRIGGER_TEXT, CONDITION_TEXT, MODEL_TEXT, CATEGORY_TEXT, CHOICE_TEXT, CHALLENGE_TEXT} from '../../src/junior/i18n.js';
 import {BLOCK_TYPES, TRIGGERS, CONDITION_TYPES, JUNIOR_MODEL_TYPES, MESSAGE_COLORS, JUNIOR_KEYS, JUNIOR_BLOCK_HELP} from '../../src/junior/model.js';
 import {JUNIOR_CHALLENGES} from '../../src/celebrations/junior-milestones.js';
-import {KG_TEXT, ANIMAL_TEXT, KG_BLOCK_TEXT, ITEM_TEXT, UNIT_TEXT as KG_UNITS, countCardLabel} from '../../src/kg/i18n.js';
+import {KG_TEXT, ANIMAL_TEXT, KG_BLOCK_TEXT, ITEM_TEXT, PLACE_TEXT, CAST_TEXT, UNIT_TEXT as KG_UNITS, countCardLabel} from '../../src/kg/i18n.js';
+import {NCF_DOMAINS, NCF_GOALS, NCF_COMPETENCIES, HOME_IDEAS} from '../../src/kg/ncf.js';
+import {STORY_PLACES, STORY_CAST} from '../../src/kg/stories.js';
+import {UNITS as KG_UNIT_LIST} from '../../src/kg/lessons.js';
 import {LESSONS as KG_LESSONS} from '../../src/kg/lessons.js';
 import {ANIMALS} from '../../src/kg/store.js';
 import {KG_BLOCKS} from '../../src/kg/engine.js';
@@ -55,6 +58,16 @@ test('every shell, Titli Blocks, KG and Python Blocks text has English, हि�
   checkTable('kg.animal', ANIMAL_TEXT, problems);
   checkTable('kg.block', KG_BLOCK_TEXT, problems);
   checkTable('kg.item', ITEM_TEXT, problems);
+  // Build 18: the story maker's places and friends, the NCF-FS goals and the ideas to try at home
+  checkTable('kg.place', PLACE_TEXT, problems);
+  checkTable('kg.cast', CAST_TEXT, problems);
+  checkTable('kg.ncf.domain', NCF_DOMAINS, problems);
+  checkTable('kg.ncf.competency', NCF_COMPETENCIES, problems);
+  for (const [g, v] of Object.entries(NCF_GOALS)) { checkRow(`kg.ncf.${g}`, ...v.text, problems); checkRow(`kg.ncf.${g}.short`, ...v.short, problems); }
+  for (const [u, ideas] of Object.entries(HOME_IDEAS)) ideas.forEach((row, i) => checkRow(`kg.home.${u}.${i + 1}`, ...row, problems));
+  for (const id of STORY_PLACES) if (!PLACE_TEXT[id]) problems.push(`kg.place.${id}: missing`);
+  for (const id of STORY_CAST) if (!CAST_TEXT[id]) problems.push(`kg.cast.${id}: missing`);
+  for (const u of KG_UNIT_LIST) if (!KG_UNITS[u.id]) problems.push(`kg.unit.${u.id}: missing`);
   checkTable('pyblocks', PYB_TEXT, problems);
   for (const [code, row] of Object.entries(SERVER_TEXT)) checkRow(`challenge.server.${code}`, row.en, row.hi, row.hg, problems);
   for (const [id, [title, about]] of Object.entries(KG_UNITS)) { checkRow(`kg.unit.${id}.title`, ...title, problems); checkRow(`kg.unit.${id}.about`, ...about, problems); }
@@ -135,7 +148,9 @@ test('inline three-language texts (Challenge t3, lesson copy) are complete', () 
 
 // The screens translated in Build 12 must not get new hard-coded English: JSX text and aria-label / title / alt /
 // placeholder written as plain English fail here. Add the words to src/i18n/shell.js or src/junior/i18n.js instead.
-const TRANSLATED = ['src/App.jsx', 'src/components/StudentStart.jsx', 'src/components/ZuniWelcome.jsx', 'src/ProjectLibrary.jsx', 'src/junior/JuniorEditor.jsx', 'src/kg/KGCourse.jsx', 'src/kg/LessonPlayer.jsx', 'src/kg/Stage.jsx', 'src/i18n/LangSwitch.jsx', 'src/celebrations/MascotCompanion.jsx', 'src/celebrations/CelebrationCard.jsx'];
+// (Build 18: every KG screen, the grown-ups' area included)
+const TRANSLATED = ['src/App.jsx', 'src/components/StudentStart.jsx', 'src/components/ZuniWelcome.jsx', 'src/ProjectLibrary.jsx', 'src/junior/JuniorEditor.jsx', 'src/kg/KGCourse.jsx', 'src/kg/LessonPlayer.jsx', 'src/kg/Stage.jsx', 'src/i18n/LangSwitch.jsx', 'src/celebrations/MascotCompanion.jsx', 'src/celebrations/CelebrationCard.jsx',
+  'src/kg/AdultArea.jsx', 'src/kg/StoryMaker.jsx', 'src/kg/Turns.jsx', 'src/kg/ParentCard.jsx', 'src/kg/FloorMat.jsx'];
 const ALLOWED_LITERALS = new Set(['DUET', 'Language · भाषा · Bhasha']);
 // expressions inside a template-literal label: a call of a translation helper, or a value that is already one
 const TRANSLATED_EXPR = /^(?:st|jt|t|T|text|words|blockHelp|animalName|kgBlockWord|unitTitle|unitAbout|countCardLabel|[a-z]\w*Label)\(/;

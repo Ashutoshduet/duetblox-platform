@@ -3,7 +3,7 @@
 export const KG_TEXT = {
   course: ['DUET KG Coding – picture course', 'DUET KG कोडिंग – चित्रों वाला कोर्स', 'DUET KG Coding – pictures wala course'],
   courseShort: ['KG picture coding', 'KG चित्र कोडिंग', 'KG picture coding'],
-  intro: ['43 picture lessons for Nursery, LKG and UKG (age 3–6). Children need no reading: every task is shown by an animated picture and a moving hand. Progress stays on this device.', 'नर्सरी, LKG और UKG (3–6 साल) के लिए 43 चित्र वाले पाठ। बच्चों को पढ़ना नहीं आना चाहिए: हर काम चलते चित्र और हिलते हाथ से दिखता है। प्रगति इसी डिवाइस पर रहती है।', 'Nursery, LKG aur UKG (3–6 saal) ke liye 43 picture lessons. Bachchon ko padhna nahi aana chahiye: har kaam chalte picture aur hilte haath se dikhta hai. Progress isi device par rehti hai.'],
+  intro: ['{n} picture lessons for Nursery, LKG and UKG (age 3–6). Children need no reading: every task is shown by an animated picture, a moving hand and a recorded voice. Progress stays on this device.', 'नर्सरी, LKG और UKG (3–6 साल) के लिए {n} चित्र वाले पाठ। बच्चों को पढ़ना नहीं आना चाहिए: हर काम चलते चित्र, हिलते हाथ और रिकॉर्ड की हुई आवाज़ से समझ आता है। प्रगति इसी डिवाइस पर रहती है।', 'Nursery, LKG aur UKG (3–6 saal) ke liye {n} picture lessons. Bachchon ko padhna nahi aana chahiye: har kaam chalte picture, hilte haath aur recorded awaaz se samajh aata hai. Progress isi device par rehti hai.'],
   adultArea: ['Teacher and parent area', 'टीचर और अभिभावक क्षेत्र', 'Teacher aur parent area'],
   gateTitle: ['For grown-ups', 'बड़ों के लिए', 'Badon ke liye'],
   gateAsk: ['Tap the answer: {q}', 'सही जवाब टैप कीजिए: {q}', 'Sahi jawab tap kijiye: {q}'],
@@ -46,10 +46,12 @@ export const KG_TEXT = {
   resetAll: ['Reset everyone\'s progress', 'सबकी प्रगति हटाएँ', 'Sabki progress hatayein'],
   confirmReset: ['Press again to confirm', 'पक्का करने के लिए फिर दबाएँ', 'Pakka karne ke liye phir dabayein'],
   done: ['Done.', 'हो गया।', 'Ho gaya.'],
-  voice: ['Spoken prompts', 'बोलकर बताना', 'Bolkar batana'],
-  voiceOn: ['Speak short prompts (English, or Hindi for हिन्दी/Hinglish)', 'छोटे संकेत बोलें (अंग्रेज़ी, या हिन्दी/Hinglish के लिए हिन्दी)', 'Chhote sanket bolein (English, ya Hindi/Hinglish ke liye Hindi)'],
-  voiceNone: ['No voice that works offline was found on this device for this language. Pictures and the moving hand show every step anyway.', 'इस डिवाइस पर इस भाषा की ऑफ़लाइन आवाज़ नहीं मिली। चित्र और हिलता हाथ हर कदम वैसे भी दिखाते हैं।', 'Is device par is bhasha ki offline awaaz nahi mili. Pictures aur hilta haath har kadam waise bhi dikhate hain.'],
-  voiceOk: ['A voice on this device will be used (works offline).', 'इस डिवाइस की आवाज़ इस्तेमाल होगी (ऑफ़लाइन चलती है)।', 'Is device ki awaaz use hogi (offline chalti hai).'],
+  voice: ['Recorded voice for the children', 'बच्चों के लिए रिकॉर्ड की हुई आवाज़', 'Bachchon ke liye recorded awaaz'],
+  voiceOn: ['Children hear short spoken prompts (works offline)', 'बच्चे छोटे बोले हुए संकेत सुनें (ऑफ़लाइन भी चलता है)', 'Bachche chhote bole hue sanket sunein (offline bhi chalta hai)'],
+  voiceLang: ['Voice language', 'आवाज़ की भाषा', 'Awaaz ki bhasha'],
+  voiceApp: ['Same as the app', 'ऐप वाली भाषा', 'App wali bhasha'],
+  voiceTry: ['Play a sample', 'नमूना सुनें', 'Sample sunein'],
+  voiceNote: ['Our own recorded voice (made with Google Cloud Text-to-Speech, Chirp 3 HD voices) is part of the offline pack. Hinglish is spoken by the Hindi voice. If a recording is missing, the device\'s own offline voice is used when it has one.', 'हमारी अपनी रिकॉर्ड की हुई आवाज़ (Google Cloud Text-to-Speech की Chirp 3 HD आवाज़ों से बनी) ऑफ़लाइन पैक का हिस्सा है। Hinglish हिन्दी आवाज़ बोलती है। कोई रिकॉर्डिंग न मिले तो डिवाइस की अपनी ऑफ़लाइन आवाज़ (अगर हो) बोलती है।', 'Hamari apni recorded awaaz (Google Cloud Text-to-Speech ki Chirp 3 HD awaazon se bani) offline pack ka hissa hai. Hinglish Hindi awaaz bolti hai. Koi recording na mile to device ki apni offline awaaz (agar ho) bolti hai.'],
   sounds: ['Sounds', 'आवाज़ें', 'Awaazein'],
   soundsOn: ['Play picture sounds and music', 'चित्रों की आवाज़ें और संगीत बजाएँ', 'Pictures ki awaazein aur music bajayein'],
   openAll: ['Open all lessons for children (otherwise one after another)', 'बच्चों के लिए सारे पाठ खोलें (वरना एक के बाद एक)', 'Bachchon ke liye saare lessons kholein (warna ek ke baad ek)'],
@@ -63,6 +65,68 @@ export const KG_TEXT = {
   showHint: ['Show the hand hint', 'हाथ वाला संकेत', 'Haath wala hint'],
   endClass: ['End class mode', 'क्लास मोड बंद', 'Class mode band'],
   nursery: ['Nursery', 'नर्सरी', 'Nursery'], lkg: ['LKG', 'LKG', 'LKG'], ukg: ['UKG', 'UKG', 'UKG'],
+  // ---------- Build 18 (KG 2.0) ----------
+  tabMat: ['Floor mat & arrow cards', 'फ़र्श की चटाई और तीर कार्ड', 'Floor mat aur arrow cards'],
+  ncf: ['NCF-FS goals', 'NCF-FS लक्ष्य', 'NCF-FS goals'],
+  ncfNote: ['Goals (CG) and competencies (C) of the National Curriculum Framework for the Foundational Stage (NCF-FS 2022) that this lesson builds.', 'राष्ट्रीय पाठ्यचर्या रूपरेखा – बुनियादी स्तर (NCF-FS 2022) के लक्ष्य (CG) और दक्षताएँ (C) जिन्हें यह पाठ बढ़ाता है।', 'National Curriculum Framework – Foundational Stage (NCF-FS 2022) ke goals (CG) aur competencies (C) jinhe yeh lesson badhata hai.'],
+  matLink: ['Floor mat & arrow cards for this lesson', 'इस पाठ के लिए फ़र्श की चटाई और तीर कार्ड', 'Is lesson ke liye floor mat aur arrow cards'],
+  parentCard: ['Parent card', 'अभिभावक कार्ड', 'Parent card'],
+  parentCardTitle: ['My KG coding card', 'मेरा KG कोडिंग कार्ड', 'Mera KG coding card'],
+  firstName: ['First name for the print (optional, not saved)', 'प्रिंट के लिए पहला नाम (चाहें तो; सेव नहीं होता)', 'Print ke liye pehla naam (chahein to; save nahi hota)'],
+  nameOnCard: ['Name', 'नाम', 'Naam'],
+  pcDid: ['What I did', 'मैंने क्या किया', 'Maine kya kiya'],
+  pcSummary: ['{done} lessons · {stars} stars · stories made: {stories}', '{done} पाठ · {stars} स्टार · बनाई कहानियाँ: {stories}', '{done} lessons · {stars} stars · banayi stories: {stories}'],
+  pcSkills: ['Skills I practised (NCF-FS 2022 goals)', 'मैंने किन कौशलों का अभ्यास किया (NCF-FS 2022 लक्ष्य)', 'Maine kin skills ka abhyaas kiya (NCF-FS 2022 goals)'],
+  pcHome: ['Try at home', 'घर पर करके देखें', 'Ghar par karke dekhein'],
+  pcNone: ['No lessons yet – the card fills in as the child plays.', 'अभी कोई पाठ नहीं – बच्चा खेलेगा तो कार्ड भरता जाएगा।', 'Abhi koi lesson nahi – bachcha khelega to card bharta jayega.'],
+  pcFoot: ['Made on this device with DUET Jugnu on {date}. Nothing about the child was sent anywhere.', 'DUET जुगनू से इसी डिवाइस पर {date} को बना। बच्चे के बारे में कुछ भी कहीं नहीं भेजा गया।', 'DUET Jugnu se isi device par {date} ko bana. Bachche ke baare mein kuch bhi kahin nahi bheja gaya.'],
+  printCard: ['Print the card', 'कार्ड प्रिंट करें', 'Card print karein'],
+  backList: ['Back to the list', 'सूची पर वापस', 'List par wapas'],
+  nLessons: ['{n} lessons', '{n} पाठ', '{n} lessons'],
+  stories: ['Stories', 'कहानियाँ', 'Stories'],
+  storiesNote: ['Children make their own stories in the story maker (the theatre button on their map). Only a grown-up can delete a story, here.', 'बच्चे कहानी मेकर (उनके नक्शे पर थिएटर वाला बटन) में अपनी कहानियाँ बनाते हैं। कहानी सिर्फ़ बड़े ही यहाँ से मिटा सकते हैं।', 'Bachche story maker (unke naqshe par theatre wala button) mein apni stories banate hain. Story sirf bade hi yahan se mita sakte hain.'],
+  deleteStory: ['Delete story', 'कहानी मिटाएँ', 'Story mitayein'],
+  turnsNote: ['Two children, one panel: on the children\'s first screen tap the two-friends button, then two pictures. They take turns on the same lesson and each keeps their own stars.', 'दो बच्चे, एक पैनल: बच्चों की पहली स्क्रीन पर दो-दोस्त वाला बटन छुएँ, फिर दो चित्र। वे एक ही पाठ में बारी-बारी खेलते हैं और हर बच्चे के स्टार अलग रहते हैं।', 'Do bachche, ek panel: bachchon ki pehli screen par do-dost wala button chhuein, phir do picture. Woh ek hi lesson mein baari-baari khelte hain aur har bachche ke stars alag rehte hain.'],
+  matIntro: ['"Be the robot": print a grid mat, start and goal tiles and picture cards. One child is the robot, the others lay the cards in a line; the robot walks one square for each card. No screen and no hardware needed.', '"रोबोट बनो": ग्रिड वाली चटाई, शुरुआत और लक्ष्य टाइल और चित्र कार्ड प्रिंट कीजिए। एक बच्चा रोबोट बने, बाकी कार्ड लाइन में रखें; रोबोट हर कार्ड पर एक खाना चले। न स्क्रीन चाहिए, न कोई मशीन।', '"Robot bano": grid wali chatai, start aur goal tiles aur picture cards print kijiye. Ek bachcha robot bane, baaki cards line mein rakhein; robot har card par ek khaana chale. Na screen chahiye, na koi machine.'],
+  paper: ['Paper', 'कागज़', 'Kagaz'],
+  matHowMany: ['A4: print the mat sheet 4 times and tape the sheets 2 × 2 (a mat of 4 × 6 squares). A3: print it 2 times and tape them side by side (6 × 4 squares). Each square is 9 cm – one small step.', 'A4: चटाई वाली शीट 4 बार प्रिंट करें और 2 × 2 जोड़ें (4 × 6 खानों की चटाई)। A3: 2 बार प्रिंट करें और साथ-साथ जोड़ें (6 × 4 खाने)। हर खाना 9 सेमी – एक छोटा कदम।', 'A4: mat wali sheet 4 baar print karein aur 2 × 2 jodein (4 × 6 khaanon ki chatai). A3: 2 baar print karein aur saath-saath jodein (6 × 4 khaane). Har khaana 9 cm – ek chhota kadam.'],
+  matSheet: ['Floor mat sheet', 'चटाई की शीट', 'Mat ki sheet'],
+  matTiles: ['Start and goal tiles', 'शुरुआत और लक्ष्य टाइल', 'Start aur goal tiles'],
+  matCards: ['Arrow, turn and repeat cards', 'तीर, मोड़ और दोहराने वाले कार्ड', 'Arrow, turn aur repeat cards'],
+  matGuide: ['Adult guide: be the robot', 'बड़ों के लिए गाइड: रोबोट बनो', 'Badon ke liye guide: robot bano'],
+  cutNote: ['Cut along the dotted lines.', 'बिंदु वाली रेखाओं पर काटें।', 'Dotted lines par kaatein.'],
+  g_need: ['What you need', 'क्या चाहिए', 'Kya chahiye'],
+  g_needText: ['The printed mat sheets and tape, the start and goal tiles and the cards (cut out). A clear floor space of about 2 × 3 metres.', 'प्रिंट की हुई चटाई की शीटें और टेप, शुरुआत और लक्ष्य टाइल, और कटे हुए कार्ड। लगभग 2 × 3 मीटर खाली फ़र्श।', 'Print ki hui mat sheets aur tape, start aur goal tiles, aur kate hue cards. Lagbhag 2 × 3 metre khaali farsh.'],
+  g_setup: ['Set up', 'तैयारी', 'Taiyaari'],
+  g_setupText: ['Tape the sheets to the floor with the sun mark at the top. "Up" always means towards the sun edge, as on the screen. Put the start tile and one goal tile on the mat.', 'सूरज वाले निशान को ऊपर रखकर शीटें फ़र्श पर चिपकाइए। "ऊपर" का मतलब हमेशा सूरज वाले किनारे की ओर, जैसे स्क्रीन पर। चटाई पर शुरुआत टाइल और एक लक्ष्य टाइल रखिए।', 'Sooraj wale nishaan ko upar rakhkar sheets farsh par chipkaiye. "Upar" ka matlab hamesha sooraj wale kinare ki or, jaise screen par. Mat par start tile aur ek goal tile rakhiye.'],
+  g_game1: ['Game 1 · Walk to the goal (Nursery, Unit 1)', 'खेल 1 · लक्ष्य तक चलो (नर्सरी, इकाई 1)', 'Khel 1 · Goal tak chalo (Nursery, Unit 1)'],
+  g_game1Text: ['One child stands on the start tile as the robot. Another child lays arrow cards in a line, one card for each square. Everyone "reads" the cards aloud and the robot walks: one card, one square.', 'एक बच्चा रोबोट बनकर शुरुआत टाइल पर खड़ा हो। दूसरा बच्चा हर खाने के लिए एक तीर कार्ड लाइन में रखे। सब कार्ड ज़ोर से "पढ़ें" और रोबोट चले: एक कार्ड, एक खाना।', 'Ek bachcha robot bankar start tile par khada ho. Doosra bachcha har khaane ke liye ek arrow card line mein rakhe. Sab cards zor se "padhein" aur robot chale: ek card, ek khaana.'],
+  g_game2: ['Game 2 · Repeat (LKG, Unit 3)', 'खेल 2 · दोहराओ (LKG, इकाई 3)', 'Khel 2 · Dohrao (LKG, Unit 3)'],
+  g_game2Text: ['Put a repeat card with dots before a short row of cards and the end card after it. The robot does the row as many times as there are dots.', 'कुछ कार्डों की छोटी लाइन से पहले बिंदुओं वाला दोहराओ कार्ड और उसके बाद अंत वाला कार्ड रखिए। रोबोट वह लाइन उतनी बार करे जितने बिंदु हैं।', 'Kuch cards ki chhoti line se pehle binduon wala repeat card aur uske baad end wala card rakhiye. Robot woh line utni baar kare jitne bindu hain.'],
+  g_game3: ['Game 3 · Step and turn (UKG)', 'खेल 3 · कदम और मोड़ (UKG)', 'Khel 3 · Kadam aur mod (UKG)'],
+  g_game3Text: ['Use the step and turn cards: the robot turns on the spot and steps forward the way it faces. This is harder than the up and down arrows – show it slowly first.', 'कदम और मोड़ वाले कार्ड लगाइए: रोबोट अपनी जगह पर मुड़े और जिधर मुँह है उधर एक कदम चले। यह ऊपर-नीचे वाले तीरों से कठिन है – पहले धीरे-धीरे करके दिखाइए।', 'Kadam aur mod wale cards lagaiye: robot apni jagah par mude aur jidhar munh hai udhar ek kadam chale. Yeh upar-neeche wale arrows se mushkil hai – pehle dheere-dheere karke dikhaiye.'],
+  g_game4: ['Game 4 · Find and fix (UKG, Unit 8)', 'खेल 4 · ढूँढो और ठीक करो (UKG, इकाई 8)', 'Khel 4 · Dhoondo aur theek karo (UKG, Unit 8)'],
+  g_game4Text: ['Lay a path with one wrong card. The robot walks it, the class calls "stop!" at the mistake, and a child swaps the card.', 'एक गलत कार्ड के साथ रास्ता बनाइए। रोबोट उस पर चले, गलती पर कक्षा "रुको!" बोले, और एक बच्चा कार्ड बदले।', 'Ek galat card ke saath raasta banaiye. Robot us par chale, galti par class "ruko!" bole, aur ek bachcha card badle.'],
+  g_safe: ['Safe play', 'सुरक्षित खेल', 'Safe khel'],
+  g_safeText: ['Walk, do not run. Keep the floor clear and dry, and tape the mat edges flat so nobody trips.', 'चलें, दौड़ें नहीं। फ़र्श खाली और सूखा रखें, और चटाई के किनारे टेप से चिपकाएँ ताकि कोई न गिरे।', 'Chalein, daudein nahi. Farsh khaali aur sookha rakhein, aur mat ke kinare tape se chipkayein taaki koi na gire.'],
+  g_screen: ['On the screen', 'स्क्रीन पर', 'Screen par'],
+  g_screenText: ['The cards show the same pictures as the screen blocks. After the floor game, try the matching lessons: Units 1, 3, 5 and 8.', 'कार्डों पर वही चित्र हैं जो स्क्रीन के ब्लॉकों पर। फ़र्श के खेल के बाद मिलते-जुलते पाठ कीजिए: इकाई 1, 3, 5 और 8।', 'Cards par wahi picture hain jo screen ke blocks par. Floor game ke baad milte-julte lessons kijiye: Unit 1, 3, 5 aur 8.'],
+  // screen-reader labels of the new children's screens (Build 18)
+  a_story: ['Story maker', 'कहानी मेकर', 'Story maker'],
+  a_newStory: ['New story', 'नई कहानी', 'Nayi story'],
+  a_openStory: ['story {n}', 'कहानी {n}', 'story {n}'],
+  a_storyFull: ['The story shelf is full', 'कहानियों की अलमारी भर गई', 'Story shelf full hai'],
+  a_place: ['place: {p}', 'जगह: {p}', 'jagah: {p}'],
+  a_friend: ['friend: {f}', 'दोस्त: {f}', 'friend: {f}'],
+  a_ready: ['Done', 'हो गया', 'Ho gaya'],
+  a_editStage: ['Change the place and friends', 'जगह और दोस्त बदलो', 'Jagah aur friends badlo'],
+  a_trigger: ['start of {f}: {how}, tap to change', '{f} की शुरुआत: {how}, बदलने के लिए छुओ', '{f} ka start: {how}, badalne ke liye tap karo'],
+  a_byFlag: ['green button', 'हरा बटन', 'green button'],
+  a_byTap: ['tap on the friend', 'दोस्त को छूना', 'friend par tap'],
+  a_pair: ['Two friends play', 'दो दोस्त खेलें', 'Do friends khelein'],
+  a_pickN: ['friend {n}', 'दोस्त {n}', 'friend {n}'],
+  a_turn: ['turn: {who}', 'बारी: {who}', 'baari: {who}'],
+  a_swap: ['Give the turn to the friend', 'बारी दोस्त को दो', 'Baari friend ko do'],
   // screen-reader labels of the children's screens (Build 12): read aloud by TalkBack / NVDA in the chosen language
   a_grownups: ['Grown-ups', 'बड़ों के लिए', 'Badon ke liye'],
   a_who: ['Who is playing?', 'कौन खेल रहा है?', 'Kaun khel raha hai?'],
@@ -97,7 +161,6 @@ export const KG_TEXT = {
   a_freePlay: ['Free play', 'खुला खेल', 'Khula khel'],
   a_goalPicture: ['Goal picture', 'लक्ष्य का चित्र', 'Goal ka picture'],
   a_stage: ['Stage', 'मंच', 'Stage'],
-  voiceLangs: ['Spoken prompts come in English or Hindi only. With Hinglish chosen, the Hindi voice speaks.', 'बोलकर बताने वाले संकेत सिर्फ़ अंग्रेज़ी या हिन्दी में हैं। Hinglish चुनने पर हिन्दी आवाज़ बोलती है।', 'Bolkar batane wale sanket sirf English ya Hindi mein hain. Hinglish chunne par Hindi awaaz bolti hai.'],
 };
 // things shown on a counting card (lessons.js scene.card; always 2 or more, so the words are plural)
 export const ITEM_TEXT = {flower: ['flowers', 'फूल', 'phool'], mango: ['mangoes', 'आम', 'aam']};
@@ -112,7 +175,11 @@ export const UNIT_TEXT = {
   u5: [['Counting and shapes', 'गिनती और आकार', 'Ginti aur aakaar'], ['Numbers on blocks: count steps, collect exactly, draw squares.', 'ब्लॉक पर संख्या: कदम गिनो, ठीक उतना इकट्ठा करो, चौकोर बनाओ।', 'Blocks par number: kadam gino, theek utna ikattha karo, square banao.']],
   u6: [['Cause and effect', 'कारण और असर', 'Kaaran aur asar'], ['Tap, bump and message starts: when this happens, do that.', 'टैप, टकराना और संदेश से शुरू: जब यह हो, तब वह करो।', 'Tap, takrana aur message se shuru: jab yeh ho, tab woh karo.']],
   u7: [['Make your own story', 'अपनी कहानी बनाओ', 'Apni kahani banao'], ['Open tasks with more than one right answer.', 'खुले काम, जिनके एक से ज़्यादा सही जवाब हैं।', 'Khule kaam, jinke ek se zyada sahi jawab hain.']],
+  u8: [['Find and fix', 'ढूँढो और ठीक करो', 'Dhoondo aur theek karo'], ['The blocks are already there, but one thing is wrong: watch, find it and fix it.', 'ब्लॉक पहले से लगे हैं, पर एक चीज़ गलत है: देखो, ढूँढो और ठीक करो।', 'Blocks pehle se lage hain, par ek cheez galat hai: dekho, dhoondo aur theek karo.']],
 };
+// places and friends of the story maker (screen-reader names; Build 18)
+export const PLACE_TEXT = {village: ['village', 'गाँव', 'gaon'], garden: ['garden', 'बगीचा', 'bagicha'], farm: ['farm', 'खेत', 'khet'], pond: ['pond', 'तालाब', 'taalaab'], road: ['road', 'सड़क', 'sadak'], night: ['Diwali night', 'दीवाली की रात', 'Diwali ki raat'], stage: ['stage', 'मंच', 'manch'], courtyard: ['courtyard', 'आँगन', 'aangan'], school: ['school', 'स्कूल', 'school'], sky: ['sky', 'आसमान', 'aasmaan']};
+export const CAST_TEXT = {zuni: ['Zuni', 'ज़ूनी', 'Zuni'], cow: ['cow', 'गाय', 'gaay'], peacock: ['peacock', 'मोर', 'mor'], parrot: ['parrot', 'तोता', 'tota'], cat: ['cat', 'बिल्ली', 'billi'], rabbit: ['rabbit', 'खरगोश', 'khargosh'], frog: ['frog', 'मेंढक', 'mendhak'], rooster: ['rooster', 'मुर्गा', 'murga'], elephant: ['elephant', 'हाथी', 'haathi'], monkey: ['monkey', 'बंदर', 'bandar'], tiger: ['tiger', 'बाघ', 'baagh'], kid: ['child', 'बच्चा', 'bachcha'], auto: ['auto', 'ऑटो', 'auto'], bus: ['bus', 'बस', 'bus'], drum: ['dholak', 'ढोलक', 'dholak'], sun: ['sun', 'सूरज', 'sooraj']};
 const IDX = {en: 0, hi: 1, hg: 2};
 export function t(lang, key, vars = {}) {
   const row = KG_TEXT[key]; let s = row ? row[IDX[lang] ?? 0] : key;
@@ -126,3 +193,5 @@ export const animalName = (lang, id) => ANIMAL_TEXT[id]?.[IDX[lang] ?? 0] || id;
 export const kgBlockWord = (lang, type) => KG_BLOCK_TEXT[type]?.[IDX[lang] ?? 0] || type;
 /** what a screen reader says for a counting card: "3 flowers" / "3 फूल" / "3 phool" */
 export const countCardLabel = (lang, n, kind) => `${n} ${ITEM_TEXT[kind]?.[IDX[lang] ?? 0] || kind}`;
+export const placeName = (lang, id) => PLACE_TEXT[id]?.[IDX[lang] ?? 0] || id;
+export const castName = (lang, id) => CAST_TEXT[id]?.[IDX[lang] ?? 0] || id;

@@ -11,9 +11,14 @@ const program = (lesson, blocks) => ({scripts: lesson.strips.map((s, i) => ({blo
 const run = (lesson, x) => lesson.kind === 'tap' ? checkLesson(lesson, {scripts: []}, x) : checkLesson(lesson, program(lesson, x));
 const rows = [];
 
-test('the course has a warm-up and at least 36 lessons in picture units', () => {
+test('the course has a warm-up and at least 72 lessons in picture units (Build 18: 32 more, Unit 8 "find and fix")', () => {
   const lessons = LESSONS.filter((l) => l.unit !== 'w');
-  assert.ok(lessons.length >= 36, `${lessons.length} lessons`);
+  assert.ok(lessons.length >= 72, `${lessons.length} lessons`);
+  assert.equal(UNITS.length, 9);
+  // a sensible curve: the new lessons come after a unit's first six, Unit 8 lessons start from blocks that need fixing
+  for (const l of LESSONS.filter((x) => x.unit === 'u8')) assert.ok(l.starter, `${l.id} starts from a program to fix`);
+  const at = (id) => LESSONS.findIndex((l) => l.id === id);
+  for (const u of ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7']) assert.ok(at(`${u}-7`) < 0 || at(`${u}-7`) > at(`${u}-6`), u);
   assert.ok(LESSONS.filter((l) => l.unit === 'w').length >= 2);
   for (const u of UNITS) assert.ok(LESSONS.some((l) => l.unit === u.id), u.id);
   assert.equal(new Set(LESSONS.map((l) => l.id)).size, LESSONS.length);

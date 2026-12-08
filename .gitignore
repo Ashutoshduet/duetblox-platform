@@ -33,3 +33,7 @@ test-results/
 
 # Local browser QA evidence; test sources remain versioned.
 /junior-test-results/
+
+# Build 18: the KG voice generator's job list is made from src/kg/voice-lines.js (node tools/kg-voice/jobs.mjs)
+/tools/kg-voice/jobs.json
+__pycache__/

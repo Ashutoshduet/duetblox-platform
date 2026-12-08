@@ -1,5 +1,5 @@
 // The KG course is part of DUETBlox Junior: every lesson's answer opens as a real Junior project and compiles to the
-// same Scratch program Junior Blocks runs.
+// same Scratch program Titli Blocks runs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LESSONS} from './lessons.js';

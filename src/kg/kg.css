@@ -349,3 +349,116 @@
 @media (prefers-reduced-motion:reduce){.kg-root *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 /* a picture another child already has on this device */
 .kg-root .kg-taken{opacity:.28;filter:grayscale(.8);cursor:default;box-shadow:none}
+/* ---------- Build 18 (KG 2.0) ---------- */
+/* the start picture of a line in the story maker can be tapped (green button ↔ tap on the friend) */
+.kg-start-pick{cursor:pointer;outline:3px dashed #ffffffaa;outline-offset:-8px}
+/* two friends, one board: the picker's pair button, numbered picks, the turn bar and the coloured frame */
+.kg-pair-btn{background:#f08c00}.kg-pair-btn.kg-on{background:#e8590c;box-shadow:0 0 0 6px #ffd8a8}
+.kg-pairing .kg-avatar-btn{border:4px dashed #f08c0055}
+.kg-avatar-btn{position:relative}
+.kg-avatar-btn.kg-picked{background:#fff4e6;box-shadow:0 0 0 5px #f08c00}
+.kg-pick-n,.kg-cast-n{position:absolute;top:2px;right:2px;display:flex;gap:4px;background:#f08c00;border-radius:16px;padding:6px 8px;box-shadow:0 2px 0 #0002}
+.kg-pick-n i,.kg-cast-n i{width:12px;height:12px;border-radius:50%;background:#fff;display:block}
+.kg-turns{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;box-shadow:inset 0 0 0 14px var(--turn);transition:box-shadow .4s}
+.kg-turns .kg-player{margin:14px}
+.kg-turnbar{display:flex;align-items:center;gap:10px;background:#fff;border-radius:40px;padding:4px 8px;box-shadow:0 3px 0 #0001}
+.kg-turn-kid{position:relative;width:calc(var(--b)*.5);height:calc(var(--b)*.5);border-radius:50%;background:var(--kid);display:grid;place-items:center;border:3px solid #fff;opacity:.45;filter:grayscale(.6);transition:all .3s}
+.kg-turn-kid img{width:86%}
+.kg-turn-kid.kg-on{width:calc(var(--b)*.85);height:calc(var(--b)*.85);opacity:1;filter:none;box-shadow:0 0 0 5px var(--kid),0 0 0 8px #3d2c4e33}
+.kg-turn-arrow{position:absolute;bottom:-22px;left:calc(50% - 10px);width:0;height:0;border:10px solid transparent;border-top:14px solid #3d2c4e;animation:kgbob 1s ease-in-out infinite}
+@keyframes kgbob{50%{transform:translateY(-6px)}}
+.kg-turn-swap{background:#868e96;width:calc(var(--b)*.55);height:calc(var(--b)*.55)}
+.kg-turn-banner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:40;animation:kgturnin 1.6s ease-out forwards}
+.kg-turn-banner>span{width:min(40vmin,360px);height:min(40vmin,360px);border-radius:50%;display:grid;place-items:center;border:12px solid #fff;box-shadow:0 10px 40px #0004}
+.kg-turn-banner img{width:84%}
+.kg-turn-banner>i{position:absolute;width:90px;height:90px;transform:translate(110px,110px);display:block;background:#12b886;border-radius:50%;padding:12px;box-sizing:border-box}
+@keyframes kgturnin{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+/* the story maker: a shelf of little theatres, round windows for places, friends to pick */
+.kg-story-btn{background:#c2255c}
+.kg-story-mark{width:52px;height:52px;border-radius:14px;background:#c2255c;display:grid;place-items:center}.kg-story-mark svg{width:76%}
+.kg-story{flex:1;display:flex;flex-direction:column;min-height:0}
+.kg-story-scene-btn{background:#1098ad}
+.kg-shelf{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;padding:24px 0;max-width:1200px;margin:0 auto}
+.kg-theatre{position:relative;width:clamp(200px,28vw,320px);aspect-ratio:5/3.6;border-radius:18px;background:#7b2d43;padding:26px 16px 12px;box-shadow:0 6px 0 #4a1b28,0 10px 24px #0002}
+.kg-theatre::before{content:'';position:absolute;left:0;right:0;top:0;height:30px;border-radius:18px 18px 0 0;background:repeating-radial-gradient(circle at 18px -8px,#e8590c 0 22px,#c2255c 23px 26px);background-size:36px 30px}
+.kg-theatre::after{content:'';position:absolute;left:8px;right:8px;bottom:6px;height:6px;border-radius:4px;background:#ffd43b}
+.kg-theatre-stage{display:block;height:100%;background:#fff7ea;border-radius:8px;overflow:hidden}
+.kg-theatre-stage .kg-stage{width:100%;height:100%}
+.kg-theatre-new{background:#12b886;box-shadow:0 6px 0 #087f5b}.kg-theatre-full{background:#868e96;box-shadow:0 6px 0 #495057}
+.kg-theatre-icon{display:grid;place-items:center;height:100%}.kg-theatre-icon svg{width:34%}
+.kg-place-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px;max-width:1100px;margin:16px auto}
+.kg-place{aspect-ratio:1;border-radius:50%;overflow:hidden;border:7px solid #fff;box-shadow:0 0 0 4px #3d2c4e22,0 6px 0 #0001;padding:0}
+.kg-place.kg-on{box-shadow:0 0 0 7px #c2255c}
+.kg-place-pic{width:100%;height:100%;display:block}
+.kg-cast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px;max-width:1000px;margin:16px auto}
+.kg-cast{position:relative;aspect-ratio:1;border-radius:50% 50% 24px 24px;background:#fff;box-shadow:0 0 0 3px #3d2c4e14,0 5px 0 #0001;display:grid;place-items:center;transition:transform .15s}
+.kg-cast img{width:78%;height:78%}
+.kg-cast::after{content:'';position:absolute;bottom:-12px;left:calc(50% - 4px);width:8px;height:16px;border-radius:4px;background:#c0703a}
+.kg-cast.kg-on{transform:translateY(-8px);box-shadow:0 0 0 5px #c2255c,0 10px 0 #0001}
+.kg-story-ok{position:sticky;bottom:12px;margin:10px auto 0}
+.kg-story-ok:disabled{opacity:.35}
+/* adult area: NCF-FS tags, stories, parent card */
+.kg-ncf{display:flex;flex-direction:column;gap:4px}
+.kg-ncf-goals{display:flex;flex-wrap:wrap;gap:6px}
+.kg-ncf-goal{background:#e6fcf5;border:2px solid #63e6be;border-radius:10px;padding:1px 8px;font-size:14px}
+.kg-ncf-c{display:flex;flex-direction:column;color:#6c6475}
+.kg-child-stories{flex-basis:100%;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kg-child-story{display:flex;flex-direction:column;gap:6px;align-items:center}
+.kg-child-story-pic{width:150px;height:90px;border-radius:10px;overflow:hidden;background:#fff7ea;box-shadow:0 0 0 2px #e0d9ea}
+.kg-child-story-pic .kg-stage{width:100%;height:100%}
+.kg-field input{font:inherit;padding:10px;border-radius:10px;border:2px solid #e0d9ea;background:#fff}
+.kg-pcard{gap:12px}
+.kg-pcard-head{display:flex;gap:20px;align-items:center;border-bottom:3px solid #3d2c4e;padding-bottom:10px}
+.kg-pcard-head h2{margin:0;font-size:28px}
+.kg-pcard-name{font-size:20px;margin:4px 0}
+.kg-pcard h3{margin:6px 0 0;color:#7048e8}
+.kg-pcard-sum{font-size:20px;font-weight:800;margin:0}
+.kg-pcard-units{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kg-pcard-unit{display:flex;flex-direction:column;gap:3px;border:2px solid var(--uc);border-radius:10px;padding:6px 8px;font-size:13px}
+.kg-pcard-bar{height:8px;background:#f1f3f5;border-radius:4px;overflow:hidden}.kg-pcard-bar i{display:block;height:100%;background:var(--uc)}
+.kg-pcard-unit small{display:flex;align-items:center;gap:3px}.kg-pcard-unit small i{width:14px;height:14px;display:inline-block}
+.kg-pcard-unit small i svg path{stroke:#f59f00}
+.kg-pcard-goals,.kg-pcard-home{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-size:16px}
+.kg-pcard-foot{margin-top:auto;border-top:2px solid #e9ecef;padding-top:8px;font-size:12px;color:#6c6475}
+/* floor mat and cards: real sizes (a square is 9 cm, a card 6 cm) */
+.kg-mat-page{width:auto;min-height:0;align-items:center;gap:2mm;padding:4mm}
+.kg-mat-A4 .kg-mat-page{width:198mm}.kg-mat-A3 .kg-mat-page{width:285mm}
+.kg-mat-page .kg-sheet-head{align-self:stretch;padding-bottom:1mm}
+.kg-mat-guide{align-items:stretch;font-size:15px}
+.kg-mat-g h4{margin:6px 0 2px;color:#7048e8}.kg-mat-g p{margin:0}
+.kg-mat-example{display:flex;align-items:center;gap:10px;--mcs:34mm}
+.kg-mat-eq{font-size:40px;font-weight:800}
+.kg-mat-top{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800;height:8mm}.kg-mat-top span{width:8mm;height:8mm;display:block}
+.kg-mat-grid{display:grid;gap:0}
+.kg-mat-cell{position:relative;width:90mm;height:90mm;box-sizing:border-box;border:1.2mm solid #74c0fc;background:#f8fbff}
+.kg-mat-cell:nth-child(odd){background:#fff7ea}
+.kg-mat-cell i{position:absolute;width:6mm;height:6mm;border-radius:50%;background:#1971c2}
+.kg-mat-cell i:nth-child(1){left:-3.6mm;top:-3.6mm}.kg-mat-cell i:nth-child(2){right:-3.6mm;top:-3.6mm}.kg-mat-cell i:nth-child(3){left:-3.6mm;bottom:-3.6mm}.kg-mat-cell i:nth-child(4){right:-3.6mm;bottom:-3.6mm}
+.kg-mat-cut>*{outline:0.5mm dashed #868e96;outline-offset:-0.25mm}
+.kg-mtile{position:relative;width:90mm;height:90mm;box-sizing:border-box;background:var(--tb);display:grid;place-items:center;border-radius:6mm}
+.kg-mtile img{width:68%;height:68%}
+.kg-mtile-start{box-shadow:inset 0 0 0 4mm #2fb55d}
+.kg-mtile-start i{position:absolute;right:5mm;bottom:5mm;width:18mm;height:18mm;border-radius:50%;background:#2fb55d;display:block;padding:2mm;box-sizing:border-box}
+.kg-mtile-sm{width:34mm;height:34mm}
+.kg-mcard{width:var(--mcs,60mm);height:var(--mcs,60mm);box-sizing:border-box;display:grid;place-items:center}
+.kg-mcard-face{position:relative;width:84%;height:84%;border-radius:22%;background:var(--mc);display:grid;place-items:center;box-shadow:inset 0 -2mm 0 #0002}
+.kg-mcard-face>span:first-child{width:66%;height:66%;display:block}.kg-mcard-face svg{width:100%;height:100%}
+.kg-mcard-dots{position:absolute;right:-2mm;bottom:-2mm;display:flex;gap:1.4mm;background:#fff;border:0.8mm solid #3d2c4e;border-radius:4mm;padding:1.6mm 2mm}
+.kg-mcard-dots i{width:3.4mm;height:3.4mm;border-radius:50%;background:#3d2c4e;display:block}
+@media print{
+  html.kg-print-on .kg-print-area{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* only the pages print: the grown-ups' header, tabs and buttons take no room either (no blank pages after them) */
+  html.kg-print-on .kg-adult-head,html.kg-print-on .kg-tabs,html.kg-print-on .kg-adult-section>:not(.kg-print-preview){display:none!important}
+  html.kg-print-on .kg-print-area>.kg-sheet:last-child{break-after:auto;page-break-after:auto}
+  .kg-mat-page{width:auto!important;padding:0!important}
+  .kg-pcard{min-height:0}
+}
+@media (max-width:640px){
+  .kg-turns{box-shadow:inset 0 0 0 8px var(--turn)}
+  .kg-turns .kg-player{margin:8px}
+  .kg-theatre{width:min(86vw,320px)}
+  .kg-place-grid{grid-template-columns:repeat(3,1fr);gap:12px}
+  .kg-cast-grid{grid-template-columns:repeat(4,1fr);gap:10px}
+  .kg-pcard-units{grid-template-columns:repeat(2,1fr)}
+}
+

@@ -4,13 +4,15 @@
 export const KG_STORE_KEY = 'duetblox:kg:v1';
 export const ANIMALS = ['lion', 'elephant', 'tiger', 'monkey', 'rabbit', 'cat', 'dog', 'owl', 'frog', 'panda', 'bear', 'parrot'];
 export const MAX_PROFILES = 36;
-const fresh = () => ({version: 1, profiles: {}, current: null, settings: {lang: 'en', voice: false, sound: true, openAll: false}});
+// settings: voiceOn – the children hear the recorded voice (Build 18: on unless an adult turns it off);
+// voiceLang – 'app' (the DUET Jugnu language), 'en', 'hi' or 'hg'
+const fresh = () => ({version: 1, profiles: {}, current: null, settings: {lang: 'en', voiceOn: true, voiceLang: 'app', sound: true, openAll: false}});
 
 function sanitize(d) {
   const out = fresh();
   if (!d || d.version !== 1 || typeof d !== 'object') return out;
   const s = d.settings || {};
-  out.settings = {lang: ['en', 'hi', 'hg'].includes(s.lang) ? s.lang : 'en', voice: s.voice === true, sound: s.sound !== false, openAll: s.openAll === true};
+  out.settings = {lang: ['en', 'hi', 'hg'].includes(s.lang) ? s.lang : 'en', voiceOn: s.voiceOn !== false, voiceLang: ['app', 'en', 'hi', 'hg'].includes(s.voiceLang) ? s.voiceLang : 'app', sound: s.sound !== false, openAll: s.openAll === true};
   for (const [id, p] of Object.entries(d.profiles || {}).slice(0, MAX_PROFILES)) {
     if (!/^[a-z]+-[0-5]$/.test(id) || !ANIMALS.includes(p?.animal)) continue;
     const stars = {};

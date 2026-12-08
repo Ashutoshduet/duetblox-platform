@@ -1,5 +1,5 @@
 // A KG lesson (its characters and a program) as a normal DUETBlox Junior project, so a teacher can continue in the
-// full Junior Blocks editor. KG picture blocks are a small subset of Junior's blocks: one KG square = 4 Junior squares.
+// full Titli Blocks editor. KG picture blocks are a small subset of Junior's blocks: one KG square = 4 Junior squares.
 import {makeJuniorBlock, parseJuniorProject} from '../junior/model.js';
 import {COLORS} from './engine.js';
 

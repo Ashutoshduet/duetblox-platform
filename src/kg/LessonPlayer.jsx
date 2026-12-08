@@ -6,11 +6,13 @@ import {KG_BLOCKS, COLORS, MAX_BLOCKS, blockValue, countBlocks, simulate, judge,
 import {freePalette} from './lessons.js';
 import {initialView, applyFrame, frameTime, frameSound} from './view.js';
 import {play, unlockAudio} from './sound.js';
-import {speak} from './voice.js';
-import {t, kgBlockWord, countCardLabel} from './i18n.js';
+import {speak, voiceLang} from './voice.js';
+import {t, kgBlockWord, countCardLabel, castName} from './i18n.js';
 import {getLang, useLang} from '../i18n/lang.js';
 
 const CAT = {move: '#2f80ed', look: '#8b5cf6', sound: '#e64980', color: '#f08c00', control: '#f5a524', event: '#12b886'};
+// a message start shows the colour of its envelope (Build 18: a blue message line was drawn orange before)
+const MSG_COLOR = {orange: '#f08c00', blue: '#1c7ed6', green: '#2b8a3e'};
 let uid = 0;
 // test runs can speed the animations up with ?kgspeed=4 in the address (1 = normal; never slower than normal)
 const SPEED = (() => { try { const n = Number(new URLSearchParams(globalThis.location?.search || '').get('kgspeed')); return n >= 1 && n <= 10 ? n : 1; } catch { return 1; } })();
@@ -43,7 +45,7 @@ export function triggerIcon(trigger, message) {
   if (trigger === 'message') return ICONS.message;
   return ICONS[{flag: 'flag', tap: 'tap', bump: 'bump'}[trigger]];
 }
-export function actorArt(art) { return art === 'zuni' ? zuniPose('hello') : ACTORS[art]; }
+export function actorArt(art) { return art === 'zuni' ? zuniPose('hello') : ACTORS[art] || AVATARS[art]; }
 
 function gapIndex(nodes, x, y, skip = null) {
   let n = 0;
@@ -55,7 +57,7 @@ function gapIndex(nodes, x, y, skip = null) {
   return n;
 }
 
-function GoalFilm({lesson, big, onClose, playing, onReplay, card}) {
+function GoalFilm({lesson, big, onClose, playing, onReplay, card, onLook}) {
   const frames = useMemo(() => simulate(lesson, solutionProgram(lesson), lesson.trial || (lesson.strips.some((s) => s.trigger === 'flag') ? ['flag'] : lesson.trial)).frames, [lesson]);
   const [view, setView] = useState(() => initialView(lesson));
   const [round, setRound] = useState(0);
@@ -75,7 +77,7 @@ function GoalFilm({lesson, big, onClose, playing, onReplay, card}) {
   useEffect(() => { if (round >= 2) onReplay?.(false); }, [round]);
   useEffect(() => { if (playing) setRound(0); }, [playing]);
   return <div className={`kg-goal ${big ? 'kg-goal-big' : ''}`} style={{'--kg-ar': lesson.scene.cols / lesson.scene.rows}} data-kg-goal={big ? 'big' : 'small'} onPointerDown={(e) => { if (big && e.target === e.currentTarget) onClose(); }}>
-    <button className="kg-goal-frame" aria-label={t(getLang(), 'a_watchGoal')} {...press(() => onReplay?.(true))}>
+    <button className="kg-goal-frame" aria-label={t(getLang(), 'a_watchGoal')} {...press(() => { onLook?.(); onReplay?.(true); })}>
       <span className="kg-goal-eye" dangerouslySetInnerHTML={{__html: ICONS.show}}/>
       <Stage lesson={lesson} view={view} mini/>
       {!playing && <span className="kg-goal-replay" dangerouslySetInnerHTML={{__html: ICONS.flag}}/>}
@@ -91,12 +93,16 @@ function Confetti() {
 
 /**
  * One lesson: stage + goal film + picture palette + code strips. mode: 'child' (stars saved by onPass),
- * 'class' (teacher steps through lessons on a big panel), 'free' (free play: more blocks, nothing checked).
+ * 'class' (teacher steps through lessons on a big panel), 'free' (free play: more blocks, nothing checked),
+ * 'story' (Build 18, the story maker: the story's own friends and blocks, nothing checked, every change handed to
+ * onProgramChange; a tap on a start picture switches it between the green button and a tap, onToggleTrigger).
+ * topExtra: more things in the top bar (the two-child turn badge, the story maker's buttons); intro: a line said before
+ * the lesson's own line (whose turn it is).
  */
-export default function LessonPlayer({lesson, mode = 'child', settings, avatar, onPass, onExit, onNext, onFree, onBackToLesson, classBar, initialProgram, command}) {
-  const free = mode === 'free', tapLesson = lesson.kind === 'tap';
+export default function LessonPlayer({lesson, mode = 'child', settings, avatar, onPass, onExit, onNext, onFree, onBackToLesson, classBar, initialProgram, command, topExtra, onProgramChange, onToggleTrigger, intro}) {
+  const story = mode === 'story', free = mode === 'free' || story, tapLesson = lesson.kind === 'tap';
   const lang = useLang(); // the one DUET Jugnu language (settings.lang follows it)
-  const palette = useMemo(() => (free ? freePalette(lesson) : lesson.palette), [lesson, free]);
+  const palette = useMemo(() => (free && !story ? freePalette(lesson) : lesson.palette), [lesson, free, story]);
   const numbers = Boolean(lesson.numbers);
   const [program, setProgram] = useState(() => programWithIds(initialProgram ? normalizeProgram(lesson, initialProgram) : starterProgram(lesson)));
   const [view, setView] = useState(() => initialView(lesson));
@@ -113,7 +119,10 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   const firstHint = useRef(free), events = useRef([]), seen = useRef(new Set()), triesRef = useRef(0), token = useRef(0), dragRef = useRef(null), root = useRef(null), viewRef = useRef(view);
   const hintTimer = useRef(null), ghostRef = useRef(null), born = useRef(Date.now()), tryDone = useRef(false);
   viewRef.current = view;
-  const say = useCallback((key) => { if (settings?.voice) speak(key, lang); }, [settings?.voice, lang]);
+  // Build 18: the recorded voice (unless an adult turned it off), in the language the adult chose for it
+  const vlang = voiceLang(settings, lang), voiceOn = settings?.voiceOn !== false;
+  // (polite: only when nothing is being said, e.g. the first hint must not cut the lesson's own line short)
+  const say = useCallback((key, polite = false) => { if (voiceOn) speak(key, vlang, {polite}); }, [voiceOn, vlang]);
   const flagLesson = lesson.strips.some((s) => s.trigger === 'flag');
   const tapActors = useMemo(() => lesson.strips.filter((s) => s.trigger === 'tap').map((s) => s.actor), [lesson]);
   // what the child has to do before the program is checked: press Play and/or tap each character once
@@ -121,8 +130,10 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   const clearHintTimer = () => { clearTimeout(hintTimer.current); hintTimer.current = null; };
 
   useEffect(() => {
-    say(tapLesson || !flagLesson ? 'tap' : 'start');
-    return () => { token.current++; clearHintTimer(); dragRef.current?.cleanup?.(); dragRef.current = null; };
+    const own = story ? 'st.make' : free ? 's.free' : `L.${lesson.id}`;
+    let introTimer = 0;
+    if (intro) { say(intro); introTimer = setTimeout(() => say(own), 1700); } else say(own);
+    return () => { clearTimeout(introTimer); token.current++; clearHintTimer(); dragRef.current?.cleanup?.(); dragRef.current = null; };
   }, []);
   // the teacher's buttons in class mode (a button pressed for an earlier lesson is not carried into this one)
   useEffect(() => {
@@ -135,7 +146,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   const cancelDrag = () => { if (dragRef.current) { dragRef.current.cleanup?.(); dragRef.current = null; setDrag(null); } };
   const reset = useCallback(() => { token.current++; clearHintTimer(); cancelDrag(); tryDone.current = false; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); }, [lesson]);
   // a change to the program stops anything still running or waiting from the last run (e.g. a hint for the old program)
-  const commit = (next) => { setProgram(next); setHint(null); clearHintTimer(); token.current++; tryDone.current = false; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); };
+  const commit = (next) => { setProgram(next); onProgramChange?.(next); setHint(null); clearHintTimer(); token.current++; tryDone.current = false; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); };
   const later = (fn, ms) => { clearHintTimer(); hintTimer.current = setTimeout(() => { hintTimer.current = null; fn(); }, ms); };
 
   // ---------- running ----------
@@ -159,7 +170,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     }
     if (token.current !== my) return;
     setView((cur) => ({...cur, active: null, loopTurn: null}));
-    if (free) { setRunning(false); setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'cheer', anim: 'cheer', animKey: a.animKey + 1} : a))})); play('chime'); return; }
+    if (free) { setRunning(false); setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'cheer', anim: 'cheer', animKey: a.animKey + 1} : a))})); play('chime'); if (story && frames.length > 2) say('st.end'); return; }
     let res;
     if (tapLesson) {
       // balloons: checked once every balloon of the lesson has been tapped
@@ -174,7 +185,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
       if (missing) {
         setRunning(false);
         // nothing is wrong yet: the hand shows what to do next (tap the next character, or press Play)
-        later(() => { if (token.current === my) setHint(missing === 'flag' ? {play: true, k: Date.now()} : {tapOnly: true, actor: missing.slice(4), k: Date.now()}); }, 700 / SPEED);
+        later(() => { if (token.current === my) { setHint(missing === 'flag' ? {play: true, k: Date.now()} : {tapOnly: true, actor: missing.slice(4), k: Date.now()}); say(missing === 'flag' ? 's.play' : 's.tapFriend'); } }, 700 / SPEED);
         return;
       }
       res = judge(lesson, prog, simulate(lesson, prog, needed).trace);
@@ -182,7 +193,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     setResult(res);
     if (res.pass) {
       setView((cur) => ({...cur, actors: cur.actors.map((a) => ({...a, pose: 'cheer', anim: 'cheer', animKey: a.animKey + 1}))}));
-      play('cheer'); say('great');
+      play('cheer'); say(`w.${res.stars}`);
       // the reward card comes at once (it fades in after the cheer), so an excited extra tap cannot lose it
       setRunning(false); setReward({stars: res.stars});
       onPass?.(res.stars);
@@ -191,9 +202,9 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
       seen.current = new Set(); tryDone.current = true; // the next try starts again from the beginning: Play and/or each tap are waited for again
       // kind feedback: a wiggle and a thinking face, then the hint bulb glows; after two tries the hand shows the way
       setView((cur) => ({...cur, actors: cur.actors.map((a, i) => (i === 0 ? {...a, pose: 'think', anim: 'think', animKey: a.animKey + 1} : a))}));
-      play('hmm'); say('again');
+      play('hmm'); say(res.bonked ? 't.bump' : 't.again');
       const n = ++triesRef.current; setTries(n);
-      if (n >= 2) later(() => { if (token.current === my) showHintRef.current(); }, 1100 / SPEED);
+      if (n >= 2) later(() => { if (token.current === my) showHintRef.current(true); }, 1100 / SPEED);
     }
   }
   const pressPlay = () => {
@@ -201,7 +212,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     if (reward || dragRef.current) return;
     if (running) { reset(); return; }
     if (tapLesson || !flagLesson) { reset(); return; }
-    say('play'); runEvents(['flag'], {fromStart: true});
+    runEvents(['flag'], {fromStart: true});
   };
   const tapActor = (id) => {
     if (running || reward || dragRef.current || !tapActors.includes(id)) return;
@@ -232,7 +243,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   function listAt(prog, strip, inside) { const s = prog.scripts[strip]; if (!s) return null; return inside === null || inside === undefined ? s.blocks : s.blocks[inside]?.children || null; }
   function addBlock(tpl, strip = activeStrip, inside = null, index = null) {
     if (running || tapLesson) return;
-    if (total >= limit) { setWiggle((w) => w + 1); play('hmm'); return; }
+    if (total >= limit) { setWiggle((w) => w + 1); play('hmm'); say('s.full'); return; }
     const prog = clone(program), list = listAt(prog, strip, inside); if (!list) return;
     list.splice(index === null ? list.length : Math.min(index, list.length), 0, newBlock(tpl));
     commit(prog); play('snap');
@@ -326,16 +337,20 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   }
 
   // ---------- hint hand ----------
-  function showHint() {
+  function showHint(auto = false) {
     clearHintTimer();
+    const said = (key) => say(key, auto === true);
     // the next character still to tap (lessons with tap strips), so the hand points at the right one
     const nextTap = needed.find((e) => e.startsWith('tap:') && !seen.current.has(e))?.slice(4);
     if (running) { if (tapLesson || !flagLesson) { setGoalBig(false); setHint({tapOnly: true, actor: nextTap, k: Date.now()}); } return; }
-    setGoalBig(false); say('hint');
-    if (tapLesson) { setHint({tapOnly: true, k: Date.now()}); return; }
+    setGoalBig(false);
+    if (tapLesson) { setHint({tapOnly: true, k: Date.now()}); said('h.hand'); return; }
     const h = nextHint(lesson, program);
-    if (!h) { setHint(flagLesson && !seen.current.has('flag') ? {play: true, k: Date.now()} : nextTap ? {tapOnly: true, actor: nextTap, k: Date.now()} : flagLesson ? {play: true, k: Date.now()} : {tapOnly: true, k: Date.now()}); return; }
-    setHint({...h, k: Date.now()});
+    if (!h) {
+      const next = flagLesson && !seen.current.has('flag') ? {play: true, k: Date.now()} : nextTap ? {tapOnly: true, actor: nextTap, k: Date.now()} : flagLesson ? {play: true, k: Date.now()} : {tapOnly: true, k: Date.now()};
+      setHint(next); said(next.play ? 's.play' : 's.tapFriend'); return;
+    }
+    setHint({...h, k: Date.now()}); said(h.action === 'number' ? 'h.number' : h.action === 'remove' ? 'h.bin' : 'h.hand');
   }
   const showHintRef = useRef(showHint); showHintRef.current = showHint;
   const hintGeom = useHintGeometry(root, hint, program, palette);
@@ -350,17 +365,18 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
     <div className="kg-topbar">
       {classBar || <>
         <button className="kg-round kg-map-btn" aria-label={t(lang, 'a_map')} {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.home}}/></button>
-        {avatar && <span className="kg-mini-avatar" style={{background: AVATAR_COLORS[avatar.color]}}><img alt="" src={artURL(AVATARS[avatar.animal])}/></span>}
-        <span className="kg-lesson-dots" aria-hidden="true">{free ? <span className="kg-free-badge" dangerouslySetInnerHTML={{__html: ICONS.paint}}/> : null}</span>
+        {avatar && !topExtra && <span className="kg-mini-avatar" style={{background: AVATAR_COLORS[avatar.color]}}><img alt="" src={artURL(AVATARS[avatar.animal])}/></span>}
+        {topExtra}
+        <span className="kg-lesson-dots" aria-hidden="true">{free && !story ? <span className="kg-free-badge" dangerouslySetInnerHTML={{__html: ICONS.paint}}/> : null}</span>
         <span className="kg-grow"/>
-        {free && <button className="kg-round" aria-label={t(lang, 'a_backLesson')} {...press(onBackToLesson)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>}
+        {free && onBackToLesson && <button className="kg-round" aria-label={t(lang, 'a_backLesson')} {...press(onBackToLesson)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/></button>}
         {!free && <button className={`kg-round kg-hint-btn ${tries >= 1 && !result?.pass ? 'kg-glow' : ''}`} aria-label={t(lang, 'a_hint')} {...press(showHint)}><span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M32 6a18 18 0 0 0-10 33v7h20v-7A18 18 0 0 0 32 6Z" fill="#ffd43b"/><path d="M24 54h16M27 60h10"/></svg>'}}/></button>}
       </>}
     </div>
     <div className="kg-main">
       <div className="kg-stage-wrap">
-        {!free && <GoalFilm lesson={lesson} big={goalBig} playing={goalPlaying} card={lesson.scene.card}
-          onClose={() => { setGoalBig(false); unlockAudio(); if (!firstHint.current) { firstHint.current = true; later(() => showHintRef.current(), 350); } }} onReplay={(on) => { setGoalPlaying(on); if (on) { clearHintTimer(); setHint(null); setGoalBig(true); } }}/>}
+        {!free && <GoalFilm lesson={lesson} big={goalBig} playing={goalPlaying} card={lesson.scene.card} onLook={() => { if (!goalBig) say('t.look'); }}
+          onClose={() => { setGoalBig(false); unlockAudio(); if (!firstHint.current) { firstHint.current = true; if (!tapLesson) say(flagLesson ? 's.build' : 's.buildTap', true); later(() => showHintRef.current(true), 350); } }} onReplay={(on) => { setGoalPlaying(on); if (on) { clearHintTimer(); setHint(null); setGoalBig(true); } }}/>}
         <Stage lesson={lesson} view={view} onTapActor={onTapActor} onTapCell={onTapCell} tappable={tappable} className="kg-stage-main"/>
       </div>
       <div className={`kg-controls ${palette.length > 8 ? 'kg-wide' : ''}`}>
@@ -381,7 +397,8 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
         {program.scripts.map((script, si) => {
           const strip = strips[si], who = actorOf(strip.actor);
           return <div key={si} className={`kg-strip ${activeStrip === si ? 'kg-strip-active' : ''} ${drag?.over?.strip === si && drag.over.inside == null ? 'kg-strip-over' : ''}`} data-kg-strip={si} onPointerDown={() => setActiveStrip(si)}>
-            <div className="kg-start" data-kg-start={si} style={{'--bc': strip.trigger === 'message' ? '#f08c00' : CAT.event}}>
+            <div className={`kg-start ${story ? 'kg-start-pick' : ''}`} data-kg-start={si} data-kg-trigger={strip.trigger} style={{'--bc': strip.trigger === 'message' ? MSG_COLOR[strip.message] || MSG_COLOR.orange : CAT.event}}
+              {...(story && onToggleTrigger ? {role: 'button', tabIndex: 0, 'aria-label': t(lang, 'a_trigger', {f: castName(lang, who?.art), how: t(lang, strip.trigger === 'tap' ? 'a_byTap' : 'a_byFlag')}), ...press(() => { if (!running) onToggleTrigger(si); })} : {})}>
               <span className="kg-ico" dangerouslySetInnerHTML={{__html: triggerIcon(strip.trigger, strip.message)}}/>
               {who && <img className="kg-start-who" alt="" src={artURL(actorArt(who.art))}/>}
             </div>

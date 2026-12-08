@@ -228,7 +228,7 @@ export default function App(){
   }catch(error){if(plan.type==='scratch'&&!committed)setPage(page,{replace:true});notify(error);return false;}
   finally{for(const [service,token] of locks)service.endWorkspaceImport(token);workspaceOperation.current=false;destinationLock.current=false;setOpeningProject(false);}
  };
- // A KG lesson opened in the full Junior Blocks editor (teacher area of the KG course). Same safety as a lesson
+ // A KG lesson opened in the full Titli Blocks editor (teacher area of the KG course). Same safety as a lesson
  // starter: the current workspace is kept as a recovery copy before the Junior story is replaced.
  const openJuniorProject=async project=>{
   if(!restored||workspaceOperation.current||hardwareBusy||destinationLock.current||modelBusy)return false;
