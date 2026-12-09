@@ -2,7 +2,8 @@
 // to blocks, the step debugger, the Data and AI activities, touch on a phone, a 1920×1080 panel and screenshots in
 // three languages. The browser's proxy goes nowhere and every request that is not to 127.0.0.1 is aborted: no test
 // reaches the live site. One part per run, each well under 45 seconds; every part starts with a fresh browser.
-//   env BASE (http://127.0.0.1:<port>/duetblox/), PART, SHOTS
+//   env BASE (http://127.0.0.1:<port>/duetblox/), PART, SHOTS; PROFILE for PART=offline (the live-update check's
+//   browser profile after its "update" phase: the new offline pack is in it; no server runs and nothing is fetched)
 const {chromium} = require('playwright');
 const path = require('path');
 const {BASE, PART, SHOTS} = process.env;
@@ -58,6 +59,30 @@ const inkOnCanvas = (page) => page.evaluate(() => { const c = document.querySele
 (async () => {
   let o;
   try {
+    if (PART === 'offline') {
+      const ctx = await chromium.launchPersistentContext(process.env.PROFILE, {headless: true, viewport: {width: 1366, height: 860}, proxy: {server: 'http://127.0.0.1:9', bypass: '127.0.0.1'}, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']});
+      const fetched = [];
+      await ctx.route('**/*', (route) => { fetched.push(route.request().url()); return new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort(); });
+      await ctx.setOffline(true);
+      const page = ctx.pages()[0] || await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e.message)));
+      o = {browser: {close: () => ctx.close()}, ctx, page, blocked: [], errors};
+      await openActivity(page, 'harvest-trend');
+      await loadSolution(page);
+      await startSteps(page);
+      for (let i = 0; i < 6; i++) await page.locator('[data-debug="next"]').click();
+      ok('offline (no server, no network): the step debugger runs Python from the offline pack', /^Step 7 of \d+$/.test(await where(page)) && (await varText(page, 'yields')) !== null, await where(page));
+      await page.locator('.pyb-debug-button.is-close').click();
+      const r = await runAndWait(page);
+      ok('offline: a Data and AI activity runs and is checked', r.pass, JSON.stringify(r));
+      await page.locator('.pyb-pane-code .pyb-small-button', {hasText: 'Switch to text'}).click();
+      await page.locator('.pyb-code-input').fill('import turtle\nfor count in range(3):\n    turtle.forward(60)\n    turtle.left(120)\nprint(1, 2)\n');
+      await page.locator('.pyb-pane-code .pyb-small-button', {hasText: 'Back to blocks'}).click();
+      await sleep(500);
+      ok('offline: back to blocks works', /text-only/.test(await page.locator('.pyb-status').innerText()), await page.locator('.pyb-status').innerText());
+      ok('offline: nothing came from a server (the worker answered everything)', !fetched.some((u) => !/^(data|blob):/.test(u) && !u.startsWith(BASE)), fetched.filter((u) => !u.startsWith(BASE)).slice(0, 3).join(' '));
+    }
     if (PART === 'back') {
       o = await open();
       const {page} = o;

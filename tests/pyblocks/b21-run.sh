@@ -66,6 +66,8 @@ case "$1" in
     serve ${SITE:-$B/site} $P $T/serve-pyb.log; mkdir -p $SHOTS; SECONDS=0
     BASE=http://127.0.0.1:$P/duetblox/ PART=$2 PROFILE=${PROFILE:-$T/prof-pyb} SHOTS=$SHOTS SRC=$R timeout ${TMO:-40} node $R/tests/pyblocks/b21-e2e.cjs 2>&1 | tr -d '\000' | grep -E "${GREP:-^FAIL|^PASS|passed|crash|error}" | cut -c1-330
     echo "[pyb $2] ${SECONDS}s" ;;
+  pyboffline)   # after "update": the new pack is in the live-update profile; no server, no network
+    SECONDS=0; BASE=http://127.0.0.1:$BP/duetblox/ PART=offline PROFILE=$T/bxprofile SHOTS=$SHOTS timeout ${TMO:-40} node $R/tests/pyblocks/b21-e2e.cjs 2>&1 | tr -d '\000' | grep -E "^FAIL|^PASS|passed|crash|error" | cut -c1-330; echo "[pyb offline] ${SECONDS}s" ;;
   pyb3)   # Build 3's own Python Blocks browser test (scripts/pyblocks-e2e.mjs), one section per call
     serve ${SITE:-$B/site} $P $T/serve-pyb3.log; mkdir -p $SHOTS/b3; SECONDS=0
     cd $R && PYBLOCKS_URL=http://127.0.0.1:$P/duetblox/ PYBLOCKS_PROXY=http://127.0.0.1:9 SECTION=$2 timeout ${TMO:-40} node scripts/pyblocks-e2e.mjs $SHOTS/b3 2>&1 | grep -E "^(FAIL|PASS)|checks passed|SKIP|Error" | grep -E "${GREP:-.}" | cut -c1-250; echo "[pyb3 $2] ${SECONDS}s" ;;
