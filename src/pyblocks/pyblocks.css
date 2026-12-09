@@ -346,10 +346,11 @@
 .pyb-stage-area{container-name:pybstage}
 @container pybstage (max-width:360px){.pyb-chip{font-size:0;gap:0;padding:5px 9px}.pyb-chip svg{width:16px;height:16px}}
 @media (min-width:821px) and (max-width:1180px){
- .pyb-run-bar .pyb-run-slot:has(.pyb-debug-start){display:none}
+ .pyb-run-bar .pyb-run-slot:has(.pyb-debug-start){visibility:hidden} /* Steps is in the tab bar; the slot keeps its room so Finish now never changes the bar */
  .pyb-run-bar{min-height:0;padding:5px 10px}
 }
 @media (min-width:821px) and (max-height:700px){
  .pyb-slot{height:40px}
  .pyb-stage-lower{flex-basis:clamp(74px,22%,200px)}
 }
+@media (min-width:821px) and (max-height:560px){.pyb-stage-lower .pyb-console pre{min-height:80px}}
