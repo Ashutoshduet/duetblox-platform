@@ -5,7 +5,7 @@ import {supportsJuniorCompletion} from '../scratch-protocol.js';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock3, Download, Flag, Image, MessageCircle,
   Play, Plus, Repeat2, RotateCcw, RotateCw, Square, Star, Trash2, Upload, Volume2, X, ArrowUp, ArrowDown, Home, Eye, EyeOff, Maximize, Minimize, Gauge, Send, Hand, Infinity, Paintbrush, Pen, Mic, BrainCircuit, Cpu, Layers, Undo2, Redo2, Copy, GitBranch, Search, Keyboard, CornerUpLeft, Grid3X3, Expand, SlidersHorizontal, FolderOpen, Save, HelpCircle, ChevronDown, Lock as LockIcon} from 'lucide-react';
-import {artDataURL, BACKDROP_ART, SPRITE_ART, getBuiltinCostumes, juniorCostumeChoices} from './assets.js';
+import {artDataURL, BACKDROP_ART, PICKER_KINDS, SPRITE_ART, getBuiltinCostumes, juniorCostumeChoices} from './assets.js';
 import {BLOCK_TYPES, compileJuniorProject, makeJuniorBlock, makeJuniorProject, makeJuniorScene,
   makeJuniorSprite, makeJuniorScript, MESSAGE_COLORS, TRIGGERS, parseJuniorProject, removeJuniorBlock, serializeJuniorProject, updateBlockList,
   CONDITION_TYPES,JUNIOR_MODEL_TYPES,JUNIOR_KEYS,makeJuniorCondition,resolveJuniorBranch,JUNIOR_BLOCK_HELP,findJuniorBlocks,countJuniorBlocks,copyJuniorBlock,copyJuniorScript,juniorSequenceWarning} from './model.js';
@@ -534,16 +534,11 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
           <button className="junior-control-button" disabled={!ready} onClick={() => stop()} aria-label={jt('stopStory')} title={jt('stopStory')}><Square size={17} fill="currentColor"/></button>
           <button className="junior-control-button" disabled={!ready || busy} onClick={() => stop(true)} aria-label={jt('resetPositions')} title={jt('resetPositions')}><RotateCcw size={19}/></button>
           <button className="junior-control-button" aria-label={jt('showGrid')} title={jt('showGrid')} aria-pressed={showGrid} onClick={()=>setShowGrid(!showGrid)}><Grid3X3 size={22}/></button><button className="junior-control-button" aria-label={jt('expandStage')} title={jt('expandStage')} onClick={expandStage}><Expand size={22}/></button><span className="junior-run-caption">{running ? jt('playing') : jt('ready')}</span></div>
-        <div className="junior-status" role="status" aria-live="polite">{words(error) || words(notice)}{previewDirty&&<span className="junior-pending-edits">{jt('editsSaved')}</span>}</div><button className="junior-stage-restart" onClick={()=>restartStage()}><RotateCcw size={14}/>{jt('restartStage')}</button>
+        {/* Build 28: the stage, Play and the status line stay on screen; the status has one fixed slot (two lines). Everything
+            under it – characters, scenes, mascot, challenge, settings – scrolls in its own column, so nothing moves. */}
+        <div className="junior-status-row"><div className="junior-status" role="status" aria-live="polite">{words(error) || words(notice)}{previewDirty&&<span className="junior-pending-edits">{jt('editsSaved')}</span>}</div><button className="junior-stage-restart" onClick={()=>restartStage()}><RotateCcw size={14}/>{jt('restartStage')}</button></div>
+        <div className="junior-stage-more">
         {stageOutdated&&<a className="junior-stage-restart" href={appPath('update.html')} target="_blank" rel="noopener noreferrer">{jt('updateJugnu')}</a>}
-        <MascotCompanion scope={mascotScope} suspended={running || busy}/>
-        <details className="junior-challenge"><summary>{jt('tryChallenge')}</summary><div>
-          <label>{jt('storyGoal')}<select aria-label={jt('storyGoal')} disabled={running || busy} value={challenge} onChange={event=>{setChallenge(event.target.value);setChallengeNotice('');celebrations.clear(mascotScope);}}><option value="">{jt('freePlay')}</option>{Object.keys(JUNIOR_CHALLENGES).map(id=><option key={id} value={id}>{challengeText(id,'title')}</option>)}</select></label>
-          <p>{challenge?`${sprite.name}: ${challengeText(challenge,'hint')}`:jt('exploreFreely')}</p>
-          <small>{jt('goalsNote')}</small>
-          {challengeNotice&&<p role="status">{challengeNotice}</p>}
-        </div></details>
-
           <aside className="junior-characters" aria-label={jt('characters')}>
             <span className="junior-strip-label">{jt('characters')}<button disabled={(sprite.costumeAssetIds?.length||0)>=20} aria-label={jt('paintChar')} title={jt('paintChar')} onClick={()=>setPainting('costume')}><Paintbrush size={17}/></button></span>
             {scene.sprites.map(item => <button key={item.id} className={`junior-character ${item.id === sprite.id ? 'junior-selected' : ''}`} aria-pressed={item.id === sprite.id}
@@ -552,7 +547,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
             <button className="junior-add-character" aria-label={jt('addChar')} disabled={scene.sprites.length >= 12} onClick={() => setAddingSprite(!addingSprite)} aria-expanded={addingSprite}><Plus size={20}/><span>{jt('add')}</span></button>
           </aside>
             {addingSprite && <div className="junior-character-picker" aria-label={jt('chooseChar')}>
-              <span>{jt('pickFriend')}</span>{Object.entries(SPRITE_ART).map(([kind, svg]) => <button key={kind} onClick={() => addSprite(kind)}><img src={artDataURL(svg)} alt=""/>{choiceLabel(kind==='zuni'?'zuni':kind)}</button>)}
+              <span>{jt('pickFriend')}</span>{PICKER_KINDS.map(kind => [kind, SPRITE_ART[kind]]).map(([kind, svg]) => <button key={kind} onClick={() => addSprite(kind)}><img src={artDataURL(svg)} alt=""/>{choiceLabel(kind==='zuni'?'zuni':kind)}</button>)}
               <button disabled={mediaBusy} onClick={()=>chooseImage('character')}><Upload size={22}/>{jt('uploadChar')}</button>
               <button className="junior-icon-button" aria-label={jt('closePicker')} onClick={() => setAddingSprite(false)}><X size={17}/></button>
             </div>}
@@ -565,6 +560,14 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
             change({...current, scenes: [...current.scenes, next], selectedSceneId: next.id, selectedSpriteId: next.sprites[0].id,selectedScriptId:next.sprites[0].scripts[0].id});
           }}><Plus size={17}/></button>
         </div>
+
+        <MascotCompanion scope={mascotScope} suspended={running || busy}/>
+        <details className="junior-challenge"><summary>{jt('tryChallenge')}</summary><div>
+          <label>{jt('storyGoal')}<select aria-label={jt('storyGoal')} disabled={running || busy} value={challenge} onChange={event=>{setChallenge(event.target.value);setChallengeNotice('');celebrations.clear(mascotScope);}}><option value="">{jt('freePlay')}</option>{Object.keys(JUNIOR_CHALLENGES).map(id=><option key={id} value={id}>{challengeText(id,'title')}</option>)}</select></label>
+          <p>{challenge?`${sprite.name}: ${challengeText(challenge,'hint')}`:jt('exploreFreely')}</p>
+          <small>{jt('goalsNote')}</small>
+          {challengeNotice&&<p role="status">{challengeNotice}</p>}
+        </div></details>
 
         <details className="junior-properties"><summary><SlidersHorizontal size={16}/>{jt('editCharScene')}</summary>
         <div className="junior-character-settings"><div className="junior-settings-heading"><img src={spriteURL(sprite)} alt=""/><div><label htmlFor="junior-sprite-name">{jt('yourCharacter')}</label><input id="junior-sprite-name" aria-label={jt('characterName')} maxLength={40} value={sprite.name} onChange={event => changeSprite({name: event.target.value})}/></div>
@@ -587,6 +590,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
         </div>
         </details>
         <p className="junior-stage-note">{jt('stageNote')}</p>
+        </div>
       </aside>
     </div>
     {painting&&<PaintEditor backdrop={painting==='backdrop'} onClose={()=>setPainting(null)} onSave={asset=>addMedia(asset,painting)}/>}

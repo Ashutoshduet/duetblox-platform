@@ -16,6 +16,9 @@ export const BACKDROP_ART = {
 };
 
 export const SPRITE_NAMES = {zuni:'Zuni',fox:'Fox',robot:'Robot',star:'Star'};
+// Build 28: the characters a child can add – DUET's own Zuni first, then our robot and star. The older fox stays only so
+// projects made with it still open and play.
+export const PICKER_KINDS = ['zuni', 'robot', 'star'];
 const ORIGINAL_SIZES = {fox:[112,104],robot:[100,112],star:[108,108]};
 const BUILTIN_COSTUMES = Object.fromEntries(Object.keys(SPRITE_ART).map(kind => [kind,
   (kind === 'zuni' ? ZUNI_COSTUMES : [{id:'original',name:'Original',svg:SPRITE_ART[kind],width:ORIGINAL_SIZES[kind][0],height:ORIGINAL_SIZES[kind][1]}])

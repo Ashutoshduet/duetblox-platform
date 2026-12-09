@@ -39,11 +39,16 @@ const KEYS = {
   python: [['run', '.python-toolbar .button.primary'], ['editor', '.python-source'], ['input', '.python-input-card textarea'], ['output', '.python-output']],
   ml: [['tabs', '.ml-mode-tabs'], ['collect', '.class-card'], ['train', '.training-card .button.primary, .training-card button'], ['test', '.test-card']],
   circuits: [['toolbar', '.circuit-toolbar'], ['work', '.circuit-work-area'], ['inspector', '.circuit-inspector']],
-  boards: [['list', '.board-list'], ['detail', '.board-detail']],
+  boards: [['workflow', '.hardware-workflow'], ['steps', '.hardware-guided-steps']],
   spice: [['editor', '.spice-editor'], ['run', '.spice-toolbar .button.primary'], ['results', '.spice-results']],
-  classroom: [['classroom', '.classroom-grid, .classroom-page']],
+  classroom: [['join', '.classroom-card'], ['connect', '.classroom-card .button.primary']],
   home: [['start', '.home-intro'], ['cards', '.creation-cards']],
-  learn: [['learn', '.learn-center, .learn-page, main']],
+  learn: [['header', '.learn-header'], ['first', '.learn-center article, .learn-center .learn-card, .learn-center button']],
+  projects: [['projects', '.projects-page .page-heading, .projects-page']],
+  kgmap: [['map', '.kg-map'], ['back', '.kg-exit, .kg-back-btn']],
+  kgpicker: [['picker', '.kg-picker'], ['back', '.kg-exit, .kg-back-btn']],
+  kglesson: [['stage', '.kg-stage-main'], ['play', '.kg-play'], ['palette', '.kg-palette'], ['strip', '.kg-strips'], ['back', '.kg-map-btn, .kg-back-btn'], ['undo', '.kg-undo'], ['restart', '.kg-reset'], ['bin', '.kg-bin']],
+  'ml-sound': [['tabs', '.ml-mode-tabs']], 'ml-pose': [['tabs', '.ml-mode-tabs']], 'ml-text': [['tabs', '.ml-mode-tabs']], 'ml-numbers': [['tabs', '.ml-mode-tabs']], 'ml-objects': [['tabs', '.ml-mode-tabs']],
 };
 const measure = (keys) => {
   const H = innerHeight, W = innerWidth, root = document.scrollingElement;
@@ -84,9 +89,18 @@ async function newPage(w, h) {
   page.on('pageerror', e => errors.push(String(e.message)));
   return {browser, ctx, page, blocked, errors};
 }
-async function go(page, route, first) {
+// Screens that are a state of a route: [route, clicks …]
+const STATES = {
+  'ml-sound': ['ml', '.ml-mode-tabs button:nth-child(2)'], 'ml-pose': ['ml', '.ml-mode-tabs button:nth-child(3)'], 'ml-text': ['ml', '.ml-mode-tabs button:nth-child(4)'],
+  'ml-numbers': ['ml', '.ml-mode-tabs button:nth-child(5)'], 'ml-objects': ['ml', '.ml-mode-tabs button:nth-child(6)'],
+  kgpicker: ['kg'], kgmap: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]'], kglesson: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]', '.kg-stone:not([disabled])'],
+};
+async function go(page, route0, first) {
+  const [route, ...clicks] = STATES[route0] || [route0];
   if (first) await page.goto(BASE + '#/' + route, {waitUntil: 'load', timeout: 30000});
   else await page.evaluate(r => { location.hash = '#/' + r; }, route);
+  for (const c of clicks) { await sleep(700); const l = page.locator(c).filter({visible: true}).first(); if (await l.count()) await l.click({timeout: 4000}).catch(() => {}); }
+  if (clicks.length) await sleep(900);
   const sel = {pyblocks: '.pyb-main', junior: '.junior-stage-frame', python: '.python-grid', challenge: '.pyb-main', kg: '.kg-focus', blocks: '.editor-panel iframe', ml: '.ml-mode-tabs', circuits: '.duet-circuit-lab', boards: '.board-list', spice: '.spice-studio', classroom: '.classroom-page'}[route];
   if (sel) await page.waitForSelector(sel, {timeout: 15000}).catch(() => {});
   await sleep(route === 'pyblocks' || route === 'challenge' ? 1800 : 1100);

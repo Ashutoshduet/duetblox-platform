@@ -125,7 +125,7 @@ export function imageLessonDataset(canvasFactory = () => document.createElement(
 }
 
 export function decisionStory() {
-  const project=makeJuniorProject();project.title='Two ways for Fox';
+  const project=makeJuniorProject();project.title='Two ways for Zuni';
   const loop=makeJuniorBlock('forever'),decision=makeJuniorBlock('ifElse');
   decision.condition={kind:'keyPressed',key:'space'};
   decision.children=[{...makeJuniorBlock('right'),value:1}];

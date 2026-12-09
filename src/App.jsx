@@ -179,7 +179,7 @@ export default function App(){
   // If the copy cannot be persisted, abort replacement rather than lose the old work.
   try{await writeRecord('workspace-recovery',records);}catch(error){throw new Error(st('ePreserveStore',{e:error.message}));}setRecoveries(records);
  };
- const startActivity=async(lessonId,circuitRequest=null,{character='fox'}={})=>{
+ const startActivity=async(lessonId,circuitRequest=null,{character='zuni'}={})=>{
   const plan=circuitRequest?{type:'scratch',kind:circuitRequest.kind,circuitRequest}:ACTIVITY_STARTERS[lessonId];
   if(plan&&!starterAllowed(plan)){requireFull();return false;} // the app's demo opens the Titli Blocks starters only
   if(!plan||!restored||workspaceOperation.current||hardwareBusy||destinationLock.current||modelBusy)return false;

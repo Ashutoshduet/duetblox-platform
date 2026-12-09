@@ -42,7 +42,7 @@ export function kgToJunior(lesson, program, title) {
         const pen = uses.pen || lesson.scene.trail ? [block('penSize', {value: 28}), ...(lesson.scene.startColor ? [block('penColor', {choice: COLORS[lesson.scene.startColor]})] : []), ...(lesson.scene.trail ? [block('penDown')] : [])] : [];
         return {id: `kg-script-${a.id}-${si}`, trigger: strip.trigger, message: strip.message || 'orange', blocks: [...pen, ...list]};
       });
-    return {id: `kg-${a.id}`, name: NAME[a.art] || 'Friend', kind: KIND[a.art] || (i ? 'fox' : 'zuni'), x: px(a.x), y: py(a.y), size: 70, direction: 90,
+    return {id: `kg-${a.id}`, name: NAME[a.art] || 'Friend', kind: KIND[a.art] || (i ? 'robot' : 'zuni'), x: px(a.x), y: py(a.y), size: 70, direction: 90,
       costumeAssetIds: [], scripts: scripts.length ? scripts : [{id: `kg-script-${a.id}`, trigger: 'flag', message: 'orange', blocks: []}]};
   });
   const scene = {id: 'kg-scene', name: 'KG', background: BG[lesson.scene.bg] || 'meadow', sprites};
