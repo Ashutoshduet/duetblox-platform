@@ -28,12 +28,13 @@ function blockTypes(state) {
   walk(state.blocks?.blocks || []);
   return out;
 }
-const rawCodes = state => {
+// The Python kept in text-only blocks: whole lines (py_raw) or values inside a block (py_raw_value).
+const rawCodes = (state, type = null) => {
   const out = [];
   const walk = node => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) {node.forEach(walk); return;}
-    if (node.type === 'py_raw' || node.type === 'py_raw_value') out.push(node.extraState.code);
+    if ((node.type === 'py_raw' || node.type === 'py_raw_value') && (!type || node.type === type)) out.push(node.extraState.code);
     for (const child of Object.values(node)) walk(child);
   };
   walk(state.blocks?.blocks || []);
@@ -49,7 +50,7 @@ test('every activity: blocks → Python → blocks gives the same Python and the
     const again = generate(parsed.state);
     assert.equal(again.code, first.code, `${activity.id} ${kind}: the Python changed`);
     assert.equal(again.blocks, first.blocks, `${activity.id} ${kind}: ${again.blocks} blocks, was ${first.blocks}`);
-    assert.deepEqual(blockTypes(parsed.state), blockTypes(generate(activity[kind]) && toBlocks(first.code).state), `${activity.id} ${kind}: stable`);
+    assert.deepEqual(blockTypes(parsed.state), blockTypes(toBlocks(first.code).state), `${activity.id} ${kind}: the same blocks every time`);
     assert.deepEqual(blockTypes(parsed.state).sort(), blockTypes(activity[kind]).sort(), `${activity.id} ${kind}: the same kinds of blocks`);
     assert.deepEqual(rawCodes(parsed.state), [], `${activity.id} ${kind}: nothing text-only`);
     assert.equal(parsed.textLines, 0, `${activity.id} ${kind}`);
@@ -190,7 +191,8 @@ test('typed Python: every text-only line is in the new Python word for word, and
     const parsed = toBlocks(code);
     const again = generate(parsed.state).code;
     const lines = new Set(again.split('\n').map(line => line.trim()));
-    for (const raw of rawCodes(parsed.state)) for (const line of raw.split('\n')) if (line.trim()) assert.ok(lines.has(line.trim()), `${name}: "${line.trim()}" is missing from\n${again}`);
+    for (const raw of rawCodes(parsed.state, 'py_raw')) for (const line of raw.split('\n')) if (line.trim()) assert.ok(lines.has(line.trim()), `${name}: "${line.trim()}" is missing from\n${again}`);
+    for (const value of rawCodes(parsed.state, 'py_raw_value')) assert.ok(again.includes(value), `${name}: "${value}" is missing from\n${again}`);
     const twice = generate(toBlocks(again).state).code;
     assert.equal(twice, again, `${name}: a second pass changed the Python`);
     // no line of the typed program is lost: each one is in a text-only block, became a block, or is one the blocks write again
@@ -213,7 +215,8 @@ test('typed Python: what stays text-only and what becomes blocks', () => {
   assert.ok(raws.includes('turtle.Turtle()'), 'a new turtle object is a text-only value inside a "set t" block');
   assert.ok(raws.includes('t.color(\'red\', \'yellow\')'));
   assert.ok(raws.some(raw => raw.startsWith('t.forward(size)  # one side')), 'the comment stays on its line');
-  assert.ok(raws.includes('print(f"size is {size}")'));
+  assert.ok(raws.includes('f"size is {size}"') && raws.includes('[x * 2 for x in range(5)]') && raws.includes('values[1:3]'), 'values the blocks cannot show sit in print / set blocks');
+  assert.ok(raws.includes('print(abs(-5), math.floor(2.7))'), 'print with two values stays text-only');
   assert.ok(raws.some(raw => raw.startsWith('try:\n    print(1 / 0)\nexcept ZeroDivisionError:')), 'try / except stays together');
   assert.ok(raws.includes('class Box:\n    pass'));
   assert.ok(raws.includes('total // 3'), 'floor division is a text-only value inside print');
@@ -228,7 +231,7 @@ test('typed Python: what stays text-only and what becomes blocks', () => {
   assert.ok(rawCodes(fns.state).includes('a // 2'));
 
   const star = toBlocks(TYPED.star);
-  assert.ok(rawCodes(star.state).includes('from turtle import *'), 'kept for any text-only line that needs it');
+  assert.deepEqual(rawCodes(star.state), ['from turtle import *'], 'kept for any text-only line that needs it; done() is left out');
   assert.ok(blockTypes(star.state).includes('turtle_speed') && blockTypes(star.state).includes('turtle_color'));
 
   const notes = toBlocks(TYPED.notes);

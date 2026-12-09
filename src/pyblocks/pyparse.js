@@ -724,7 +724,7 @@ class Converter {
   }
   turtleMethod(func) {
     if (func.kind === 'Attribute' && isName(func.value, 'turtle')) return func.attr;
-    if (func.kind === 'Name' && this.bare && !this.defs.has(func.id) && (TURTLE[func.id] || ['circle', 'speed', 'write', 'xcor', 'ycor', 'heading'].includes(func.id))) return func.id;
+    if (func.kind === 'Name' && this.bare && !this.defs.has(func.id) && (TURTLE[func.id] || DONE.has(func.id) || ['circle', 'speed', 'write', 'xcor', 'ycor', 'heading'].includes(func.id))) return func.id;
     return null;
   }
 
