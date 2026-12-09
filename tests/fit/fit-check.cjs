@@ -39,7 +39,7 @@ const KEYS = {
   python: [['run', '.python-toolbar .button.primary'], ['editor', '.python-source'], ['input', '.python-input-card textarea'], ['output', '.python-output']],
   ml: [['tabs', '.ml-mode-tabs'], ['collect', '.class-card'], ['train', '.training-card .button.primary, .training-card button'], ['test', '.test-card']],
   circuits: [['toolbar', '.circuit-toolbar'], ['work', '.circuit-work-area'], ['inspector', '.circuit-inspector']],
-  boards: [['workflow', '.hardware-workflow'], ['steps', '.hardware-guided-steps']],
+  boards: [['title', '.hardware-workflow-heading'], ['modes', '.hardware-mode-choice'], ['steps', '.hardware-guided-steps']],
   spice: [['editor', '.spice-editor'], ['run', '.spice-toolbar .button.primary'], ['results', '.spice-results']],
   classroom: [['join', '.classroom-card'], ['connect', '.classroom-card .button.primary']],
   home: [['start', '.home-intro'], ['cards', '.creation-cards']],

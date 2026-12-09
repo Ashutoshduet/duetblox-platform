@@ -205,3 +205,16 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 /* ML Studio: "Evaluate new examples" (image, sound, pose) is the end of the Test & use column */
 .app.fit-screen .test-column>.quality-panel{margin:14px 0 0;padding:14px}
 .app.fit-screen .test-column>.quality-panel .quality-heading h2{font-size:17px;margin:4px 0}
+
+/* Build 28 (second pass): a slimmer top bar on every fitted studio; ML Studio, Circuit Lab and Classroom tighter */
+.app.fit-screen .topbar{height:62px}
+@media (max-height:800px){
+ .app.fit-screen .training-illustration{display:none}
+ .app.fit-screen .test-preview{aspect-ratio:auto;height:clamp(110px,26vh,220px)}
+}
+.app.fit-screen .circuit-lab-heading .circuit-eyebrow{display:none}
+.app.fit-screen .circuit-recovery>span{display:none}
+.app.fit-screen .circuit-recovery:not(:has(button)){display:none}
+.app.fit-screen .circuit-zoom-controls{padding:5px 18px}
+.app.fit-screen .circuit-instructions{height:34px;padding:4px 18px}
+@media (min-width:1180px){.app.fit-screen .classroom-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
