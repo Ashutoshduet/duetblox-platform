@@ -196,7 +196,7 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
  .app.fit-screen .python-output{flex:none;min-height:140px}
 }
 @media (max-width:820px){
- .app.fit-screen :is(.ml-studio,.spice-studio,.classroom-page){overflow:auto}
+ .app.fit-screen :is(.ml-studio,.spice-studio,.classroom-page),.app.fit-screen [role=tabpanel]>.ml-studio{overflow:auto}
  .app.fit-screen .ml-studio>:is(.ml-grid,.numbers-grid,.object-workbench),.app.fit-screen .spice-layout,.app.fit-screen .classroom-grid{flex:none;overflow:visible;grid-auto-rows:auto;grid-template-rows:none}
  .app.fit-screen .ml-studio>:is(.ml-grid,.numbers-grid,.object-workbench)>*,.app.fit-screen .classroom-grid>.classroom-card,.app.fit-screen :is(.spice-editor,.spice-results){overflow:visible}
  .app.fit-screen .classroom-grid{grid-template-columns:1fr}

@@ -53,8 +53,8 @@ case "$1" in
     echo "site: Build 21's copy (pack $(packver $LIVEPACK)) + this build: pack $(packver $B/site/duetblox/offline-manifest.json) · disk $(df -h $HOME | tail -1 | awk '{print $4}') free" ;;
   fit)
     SECONDS=0; ROOT=$(siteof $2) PART=fit SIZES=$3 ROUTES=$4 SHOTS= TAG=$2 PORT=$P timeout 43 node $R/tests/fit/fit-check.cjs 2>&1 | cut -c1-${W:-400}; echo "[fit $2] ${SECONDS}s" ;;
-  all)    # every size of the brief (+ the panels) for the given screens: one size per call, e.g. all after 1 pyblocks,junior
-    SIZES=(1280x600 1366x657 1366x768 1440x760 1470x690 1536x730 1920x969 1920x1080 2560x1440 3840x2160 1024x600 1280x800 960x540 915x412)
+  all)    # every size of the brief (+ the panels; 15-19 = phones and tablets held upright) for the given screens: one size per call, e.g. all after 1 pyblocks,junior
+    SIZES=(1280x600 1366x657 1366x768 1440x760 1470x690 1536x730 1920x969 1920x1080 2560x1440 3840x2160 1024x600 1280x800 960x540 915x412 412x915 390x844 360x800 768x1024 800x1280)
     S=${SIZES[$(( $3 - 1 ))]}; SECONDS=0; ROOT=$(siteof $2) PART=fit SIZES=$S ROUTES=$4 SHOTS= TAG=$2 PORT=$P timeout 43 node $R/tests/fit/fit-check.cjs 2>&1 | cut -c1-${W:-400}; echo "[all $2 $S] ${SECONDS}s" ;;
   shot)   # the same with pictures into $B/shots
     SECONDS=0; ROOT=$(siteof $2) PART=fit SIZES=$3 ROUTES=$4 SHOTS=$B/shots TAG=b28-$2 PORT=$P timeout 43 node $R/tests/fit/fit-check.cjs 2>&1 | cut -c1-${W:-400}; echo "[shot $2] ${SECONDS}s" ;;
