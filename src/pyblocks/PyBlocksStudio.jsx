@@ -434,7 +434,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
           {activity.hints.slice(0, hintsShown).map((hint, i) => <p key={i} className="pyb-hint"><Lightbulb size={14}/> {tr(hint, locale)}</p>)}
           {hintsShown < activity.hints.length ? <button className="pyb-text-button" onClick={() => store.useHint(activity.id)}>{hintsShown ? L('anotherHint') : L('showHint')} ({hintsShown}/{activity.hints.length})</button>
             : <span className="pyb-muted">{L('noMoreHints')}</span>}
-          {hintsShown >= activity.hints.length && activity.solution && <button className="pyb-text-button" onClick={() => {if (window.confirm(L('solutionConfirm'))) replaceBlocks(activity.solution, 'solution');}}><Wand2 size={14}/> {L('showSolution')}</button>}
+          {hintsShown >= activity.hints.length && activity.solution && <button className="pyb-text-button" onClick={() => {if (window.confirm(L('solutionConfirm'))) {replaceBlocks(activity.solution, 'solution'); setHelpOpen(false);}}}><Wand2 size={14}/> {L('showSolution')}</button>}
         </div>}
       </section>}
     </header>
