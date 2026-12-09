@@ -58,8 +58,13 @@ async function loadSolution(page) {
 }
 const noHorizontalScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-const browser = await chromium.launch();
+// Build 21: SECTION=desktop|phone|tablet|panel|offline (comma list) runs only those parts, so each fits in a short call;
+// PYBLOCKS_PROXY points the browser at a proxy that goes nowhere (127.0.0.1 stays direct), so no test request can leave.
+const SECTION = process.env.SECTION || '';
+const want = name => !SECTION || SECTION.split(',').includes(name);
+const browser = await chromium.launch(process.env.PYBLOCKS_PROXY ? {proxy: {server: process.env.PYBLOCKS_PROXY, bypass: '127.0.0.1,localhost'}} : {});
 try {
+if (want('desktop')) {
   // ---------------------------------------------------------------- desktop
   const desktop = await browser.newContext({viewport: {width: 1366, height: 860}});
   const page = await desktop.newPage();
@@ -192,7 +197,9 @@ try {
   check('desktop has no console errors', seen.problems.length === 0, seen.problems.slice(0, 3).join(' | '));
   check('no network requests leave the app origin', seen.external.length === 0, seen.external.slice(0, 3).join(' '));
   await desktop.close();
+  }
 
+if (want('phone')) {
   // ---------------------------------------------------------------- phone
   const phoneContext = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 2, isMobile: true, hasTouch: true});
   const phone = await phoneContext.newPage();
@@ -219,9 +226,10 @@ try {
   await phone.screenshot({path: path.join(SHOTS, 'phone-360.png')});
   check('phone has no console errors', phoneSeen.problems.length === 0, phoneSeen.problems.slice(0, 3).join(' | '));
   await phoneContext.close();
+  }
 
   // ---------------------------------------------------------------- tablet / panel
-  for (const [name, viewport] of [['tablet', {width: 1024, height: 768}], ['panel', {width: 1920, height: 1080}]]) {
+  for (const [name, viewport] of [['tablet', {width: 1024, height: 768}], ['panel', {width: 1920, height: 1080}]].filter(([name]) => want(name))) {
     const context = await browser.newContext({viewport});
     const tab = await context.newPage();
     const tabSeen = watch(tab, name);
@@ -240,7 +248,7 @@ try {
     await context.close();
   }
   // ---------------------------------------------------------------- offline (production build only)
-  const swResponse = await fetch(new URL('sw.js', BASE)).catch(() => null);
+  const swResponse = want('offline') ? await fetch(new URL('sw.js', BASE)).catch(() => null) : null;
   if (swResponse?.ok && /javascript/.test(swResponse.headers.get('content-type') || '')) {
     const context = await browser.newContext({viewport: {width: 1366, height: 860}});
     const off = await context.newPage();
@@ -261,7 +269,7 @@ try {
     await off.screenshot({path: path.join(SHOTS, 'desktop-offline-hexagon.png')});
     check('offline run has no console errors', offSeen.problems.length === 0, offSeen.problems.slice(0, 3).join(' | '));
     await context.close();
-  } else console.log('SKIP offline check: this server has no service worker (run the full production build).');
+  } else if (want('offline')) console.log('SKIP offline check: this server has no service worker (run the full production build).');
 } catch (error) {
   check('test script finished without an exception', false, error.stack?.split('\n').slice(0, 3).join(' '));
 } finally {

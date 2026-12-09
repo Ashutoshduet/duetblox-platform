@@ -11,6 +11,7 @@
 #   b21-run.sh guard                 originality + i18n guards
 #   b21-run.sh site                  Build 18's site copy ($HOME/b18/site, hard links) with bx/out laid over it
 #   b21-run.sh pyb <part>            the Build 21 browser test (tests/pyblocks/b21-e2e.cjs), e.g. back, debug, data, shots-en …
+#   b21-run.sh pyb3 <section>        Build 3's Python Blocks browser test (desktop, phone, tablet, panel, offline)
 #   b21-run.sh kg <part>             the KG browser test (Build 18, tests/kg/kg-e2e.cjs)
 #   b21-run.sh e2e <spec words>      DUET Jugnu's own Playwright specs (tests/e2e) on the site copy
 #   b21-run.sh old | update | offline   the live-update check: Build 18's copy -> this build -> no network
@@ -65,6 +66,9 @@ case "$1" in
     serve ${SITE:-$B/site} $P $T/serve-pyb.log; mkdir -p $SHOTS; SECONDS=0
     BASE=http://127.0.0.1:$P/duetblox/ PART=$2 PROFILE=${PROFILE:-$T/prof-pyb} SHOTS=$SHOTS SRC=$R timeout ${TMO:-40} node $R/tests/pyblocks/b21-e2e.cjs 2>&1 | tr -d '\000' | grep -E "${GREP:-^FAIL|^PASS|passed|crash|error}" | cut -c1-330
     echo "[pyb $2] ${SECONDS}s" ;;
+  pyb3)   # Build 3's own Python Blocks browser test (scripts/pyblocks-e2e.mjs), one section per call
+    serve ${SITE:-$B/site} $P $T/serve-pyb3.log; mkdir -p $SHOTS/b3; SECONDS=0
+    cd $R && PYBLOCKS_URL=http://127.0.0.1:$P/duetblox/ PYBLOCKS_PROXY=http://127.0.0.1:9 SECTION=$2 timeout ${TMO:-40} node scripts/pyblocks-e2e.mjs $SHOTS/b3 2>&1 | grep -E "^(FAIL|PASS)|checks passed|SKIP|Error" | grep -E "${GREP:-.}" | cut -c1-250; echo "[pyb3 $2] ${SECONDS}s" ;;
   kg)
     serve $B/site $P $T/serve-kg.log; mkdir -p $SHOTS; SECONDS=0
     BASE=http://127.0.0.1:$P/duetblox/ PART=$2 PROFILE=${PROFILE:-$T/prof-kg} SHOTS=$SHOTS SRC=$R timeout ${TMO:-40} node $R/tests/kg/kg-e2e.cjs 2>&1 | tr -d '\000' | grep -E "${GREP:-^FAIL|^PASS|passed|crash|error}" | cut -c1-330
