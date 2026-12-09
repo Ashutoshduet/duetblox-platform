@@ -261,7 +261,8 @@ test('a full twenty-costume story keeps media limits and round-trips while the s
   const assets=images.map((data,index)=>validateMediaAsset({id:md5(Uint8Array.from(Buffer.from(data,'base64'))),name:`Costume ${index+1}`,dataFormat:'png',data,width:8,height:8}));
   expect(new Set(assets.map(asset=>asset.id)).size).toBe(20);
   const story=makeJuniorProject();story.title='Twenty costumes';story.assets=assets;
-  const character=story.scenes[0].sprites[0];character.costumeAssetIds=assets.map(asset=>asset.id);character.initialCostume=20;character.scripts[0].blocks=[];
+  const character=story.scenes[0].sprites[0];character.kind='fox';character.name='Fox'; // Build 28: an older one-costume fox story (new stories start with Zuni, who has six)
+  character.costumeAssetIds=assets.map(asset=>asset.id);character.initialCostume=20;character.scripts[0].blocks=[];
   await importStory(page,story);
   await expect(page.getByRole('button',{name:'Paint selected character',exact:true})).toBeDisabled();
   await page.locator('.junior-properties summary').click();
