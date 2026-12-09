@@ -11,6 +11,8 @@
 //              entries) for 10 s of doing nothing, then during and after Run, a hint, a language switch, Save, and
 //              the screen's own messages. Any change of a pane's place or size is a jump (must be 0).
 // (A pane that is shown or hidden – a tab switch – is not a move; one that changes place or size while shown is.)
+//   CONTRAST=1 (with PART=fit): the words on the children's Back / Continue / Undo / Do it again pills and Titli's Back –
+//              text colour against the colour behind it (WCAG contrast, AA = 4.5 : 1) and the size a child sees.
 // One part per run, each well under 45 s. Exit 1 when a check fails (STRICT=1).
 const {chromium} = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -112,6 +114,26 @@ async function go(page, route0, first) {
   await sleep(route === 'pyblocks' || route === 'challenge' ? 1800 : 1100);
 }
 
+// Build 28.1: contrast of the words on the children's labelled controls (WCAG 2 relative luminance)
+function contrast() {
+  const rgba = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
+  const lum = ([r, g, b]) => { const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const behind = e => { // the colour under e: composite every see-through background up to the first solid one (white page last)
+    const layers = []; for (let a = e; a; a = a.parentElement) { const c = rgba(getComputedStyle(a).backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; } }
+    let out = [255, 255, 255]; for (const c of layers.reverse()) out = out.map((v, i) => v * (1 - c[3]) + c[i] * c[3]); return out; };
+  const out = [];
+  for (const b of document.querySelectorAll('.kg-back-btn, .kg-ctl, .junior-home-button')) {
+    const r = b.getBoundingClientRect(); if (!r.width || getComputedStyle(b).visibility === 'hidden') continue;
+    const label = b.querySelector('b, small, .junior-home-label') || b; if (!label.getBoundingClientRect().width) { out.push({name: (b.getAttribute('aria-label') || '').slice(0, 24), icon: true}); continue; }
+    const fg = rgba(getComputedStyle(label).color), bg = behind(label); const L1 = lum(fg), L2 = lum(bg);
+    const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    const px = parseFloat(getComputedStyle(label).fontSize) * (label.currentCSSZoom || 1);
+    const hex = c => '#' + c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    out.push({name: label.textContent.trim().slice(0, 24), cls: b.className.toString().replace(/\s+/g, '.').slice(0, 40), fg: hex(fg), bg: hex(bg), ratio: Math.round(ratio * 100) / 100, px: Math.round(px * 10) / 10, size: `${Math.round(r.width)}x${Math.round(r.height)}`});
+  }
+  return out;
+}
+
 async function fit() {
   const sizes = (process.env.SIZES || '1470x690').split(','), routes = (process.env.ROUTES || 'pyblocks').split(',');
   let bad = 0;
@@ -126,6 +148,11 @@ async function fit() {
       const fail = m.page > 0 || m.hs > 0 || Object.values(m.keys).some(v => !v.startsWith('ok') && v !== 'none') || m.cut.length > 0;
       if (fail && !['home', 'learn'].includes(r)) bad++;
       console.log(`${fail ? 'FIT-' : 'FIT+'} ${s} ${r.padEnd(9)} page+${m.page} hs+${m.hs} | ${keyText} | cut ${m.cut.length}${m.cut.length ? ' ' + m.cut.join(', ') : ''}${m.clip.length ? ' | clip ' + m.clip.join(', ') : ''} | inner ${m.inner}`);
+      if (process.env.CONTRAST === '1') for (const c of await o.page.evaluate(contrast)) {
+        if (c.icon) { console.log(`  CONTRAST  ${s} ${r.padEnd(9)} ${c.name}: picture only (no words at this size)`); continue; }
+        const ok = c.ratio >= 4.5; if (!ok) bad++;
+        console.log(`  CONTRAST${ok ? '+' : '-'} ${s} ${r.padEnd(9)} "${c.name}" ${c.cls} ${c.fg} on ${c.bg} = ${c.ratio}:1, words ${c.px} px, pill ${c.size}`);
+      }
       if (SHOTS) await o.page.screenshot({path: path.join(SHOTS, `${TAG}-${s}-${r}.png`)});
     }
     if (o.errors.length) console.log(`page errors at ${s}: ${o.errors.slice(0, 3).join(' | ').slice(0, 300)}`);
