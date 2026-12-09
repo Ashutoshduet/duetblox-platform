@@ -354,7 +354,7 @@ export default function ChallengeStudio({active = true}) {
         <div className="pyb-pane-bar"><strong><Blocks size={16}/> {L(W.blocks)}</strong>{task?.mode === 'blocks' && !view && <span className="pyb-bar-actions">
           <button className="pyb-icon-button" onClick={() => blocks.current?.undo()} aria-label={L(W.undo)} title={L(W.undo)} data-dc="undo"><Undo2 size={17}/></button>
           <button className="pyb-icon-button" onClick={() => blocks.current?.redo()} aria-label={L(W.redo)} title={L(W.redo)}><Redo2 size={17}/></button>
-          <button className="pyb-small-button" data-dc="again" onClick={() => {if (window.confirm(L(W.againAsk))) blocks.current?.load(task.starter);}}><RotateCcw size={15}/> {L(W.again)}</button></span>}</div>
+          <button className="pyb-small-button" data-dc="again" onClick={() => {if (window.confirm(L(W.againAsk))) {blocks.current?.load(task.starter); keep({ws: task.starter});}}}><RotateCcw size={15}/> {L(W.again)}</button></span>}</div>
         <div className={`pyb-blockly-wrap ${task?.mode === 'text' ? 'is-text-mode' : ''}`}>
           <BlocklyPane ref={blocks} locale={locale} initialState={task?.mode === 'blocks' ? task.starter : undefined} onChange={onBlocksChange} label={L(W.blocks)}/>
           {task?.mode === 'text' && <div className="pyb-text-mode-cover"><Type size={28}/><p>{L(W.textTask)}</p></div>}

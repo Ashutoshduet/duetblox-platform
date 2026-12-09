@@ -75,11 +75,21 @@ const saved = page => page.waitForFunction(() => /succeeded|सफल|ho gaya/i.
       ok('c1 a task shows Undo, Redo and Start again', await page.locator('[data-dc="undo"]').isVisible() && await page.locator('[data-dc="again"]').first().isVisible());
       await page.locator('[data-dc="again"]').first().click(); await sleep(800);
       ok('c2 Start again asks first, then puts the task\'s starting blocks back (no error)', errors.length === 0, errors.join(' | '));
-      await page.locator('[data-dc="undo"]').click(); await sleep(300);
+      // a child's own change: a block dragged from the first category into the workspace, then Undo and Redo
+      await page.locator('.pyb .blocklyToolboxCategory, .pyb .blocklyTreeRow').first().click(); await sleep(700);
+      const from = await page.locator('.pyb .blocklyFlyout .blocklyDraggable').first().boundingBox(), ws = await page.locator('.pyb-blockly').boundingBox();
+      const count = () => page.evaluate(() => document.querySelectorAll('.pyb-blockly .blocklyWorkspace>.blocklyBlockCanvas>.blocklyDraggable').length);
+      const before = await count();
+      await page.mouse.move(from.x + 10, from.y + 10); await page.mouse.down(); await page.mouse.move(ws.x + ws.width * .6, ws.y + ws.height * .6, {steps: 12}); await page.mouse.up(); await sleep(500);
+      const added = await count();
+      await page.locator('[data-dc="undo"]').click(); await sleep(400);
+      const undone = await count();
+      ok('c3 Undo takes back the block the child added (Delete: drag to the bin / Delete key, then Undo)', added === before + 1 && undone === before, `${before} → ${added} → ${undone}`);
+      await page.getByRole('button', {name: 'Redo', exact: true}).click(); await sleep(900);
       await page.locator('[data-dc="list"]').click(); await sleep(500);
-      ok('c3 Back (← Tasks) returns to the task list', await page.locator('[data-dc-open]').first().isVisible());
+      ok('c4 Back (← Tasks) returns to the task list', await page.locator('[data-dc-open]').first().isVisible());
       await page.locator('[data-dc-open]').first().click(); await sleep(1200);
-      ok('c4 Resume: the task opens again with its saved draft', /draft|saved|पिछली|bachi/i.test(await page.locator('.dcb-brief').innerText()), (await page.locator('.dcb-brief').innerText()).slice(0, 120));
+      ok('c5 Resume: the task opens again with its saved work', /saved on this device/i.test(await page.locator('.dcb-brief').innerText()), (await page.locator('.dcb-brief').innerText()).slice(0, 120));
     }
     ok(`${PART}: no request left this computer`, blocked.length === 0, blocked.slice(0, 2).join(' '));
   } catch (e) { ok(`${PART} ran to the end`, false, e.message.split('\n')[0]); }
