@@ -361,7 +361,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     try {parsed = textToBlocks(textCode);} catch {parsed = null;}
     if (!parsed) {setMessage({key: 'toBlocksFailed'}); return;}
     replaceBlocks(parsed.state, 'text');
-    setMessage(parsed.textLines ? {key: 'toBlocksSome', values: {n: Math.max(0, parsed.lines - parsed.textLines), m: parsed.textLines}} : {key: 'toBlocksAll', values: {n: parsed.lines}});
+    setMessage(parsed.textLines ? {key: 'toBlocksSome', values: {n: parsed.blockLines, m: parsed.textLines}} : {key: 'toBlocksAll', values: {n: parsed.blockLines}});
   };
   const replaceBlocks = (state, kind) => {
     closeDebug();
