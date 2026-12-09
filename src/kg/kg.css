@@ -484,6 +484,10 @@
 .kg-back-btn.kg-map-btn{width:auto;height:auto;border-radius:999px}
 .kg-exit{background:#495057}
 .kg-resume-btn{background:#2fb55d;flex-direction:row-reverse;padding:6px 10px 6px 18px}
+/* Build 28.1: white words on every labelled pill (Back, Continue, Back to DUET Jugnu) – ".kg-root button{color:inherit}" had
+   made them dark ink, unreadable on the grey pill – on colours dark enough for WCAG AA (white: green 5.0, dark green
+   5.16, grey 8.2 : 1) */
+.kg-root .kg-back-btn{color:#fff;background:#087f5b}.kg-root .kg-back-btn.kg-exit{background:#495057}.kg-root .kg-back-btn.kg-resume-btn{background:#237d3a}
 .kg-ctl-row{display:flex;gap:12px;justify-content:center;flex:none}
 .kg-ctl{display:flex;flex-direction:column;align-items:center;gap:3px}
 .kg-ctl small{font-size:max(12px,calc(var(--b)*.14));font-weight:700;color:#495057;white-space:nowrap}
