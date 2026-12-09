@@ -276,3 +276,11 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
  .app.fit-screen .classroom-card input{padding:7px 10px}
  .app.fit-screen .classroom-card p{line-height:1.45;font-size:13px}
 }
+/* Build 28: the Workspace home keeps its first actions (Zuni's Start, the three first activities) in the first view */
+@media (max-height:900px) and (min-width:851px){
+ .home-page{padding-top:20px}
+ .home-intro{min-height:0;padding-bottom:10px}
+ .home-intro h1{font-size:38px;margin-top:8px}
+ .home-intro p{margin-top:8px}
+ .student-start{margin:4px 0 24px}
+}
