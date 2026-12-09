@@ -866,8 +866,9 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       await page.locator('[data-kg-close]').click();
       await page.waitForSelector('[data-kg-screen="map"]');
 
-      // Build 21: KGREVIEW=a runs r3–r10b, KGREVIEW=b runs r11–r15 (each after the same setup), so each fits in a short call
-      if (process.env.KGREVIEW !== 'b') {
+      // Build 21: KGREVIEW=a1|a2|b runs one stretch after the same setup, so each fits in a short call
+      const half = process.env.KGREVIEW || '';   // '' all; a1 = r3–r8b, a2 = r9–r10b, b = r11–r15
+      if (!half || half === 'a1') {
       // u6-3: tapping the parrot twice before the cow is not a mistake
       await openStone(page, 'u6-3');
       await solve(page, byId('u6-3'), {run: false});
@@ -933,6 +934,8 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       ok('r8b u7-4 after "think again": Play, then tap the parrot – Zuni stays where Play took her', thought && afterPlay === afterTap && !/translate\(0px/.test(afterTap), JSON.stringify([thought, afterPlay, afterTap]));
       await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
 
+      }
+      if (!half || half === 'a2') {
       // u3-1: a block dragged into a loop further along the same line lands in THAT loop
       await openStone(page, 'u3-1');
       await closeGoal(page);
@@ -967,7 +970,7 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
 
       }
-      if (process.env.KGREVIEW !== 'a') {
+      if (!half || half === 'b') {
       // class mode: "show the hand hint", then Next – the next lesson starts with its own big goal picture
       await passGate(page);
       await page.locator('[data-kg-tabbtn="class"]').click();
