@@ -94,7 +94,7 @@ async function newPage(w, h) {
 const STATES = {
   'ml-sound': ['ml', '.ml-mode-tabs button:nth-child(2)'], 'ml-pose': ['ml', '.ml-mode-tabs button:nth-child(3)'], 'ml-text': ['ml', '.ml-mode-tabs button:nth-child(4)'],
   'ml-numbers': ['ml', '.ml-mode-tabs button:nth-child(5)'], 'ml-objects': ['ml', '.ml-mode-tabs button:nth-child(6)'],
-  kgpicker: ['kg'], kgmap: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]'], kglesson: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]', '.kg-stone:not([disabled])', '.kg-goal-ok', '.kg-goal-ok'],
+  kgpicker: ['kg'], kgmap: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]'], kglesson: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]', '.kg-stone:not([disabled])'],
   kgstories: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]', '[data-kg-stories]'],
 };
 async function go(page, route0, first) {
@@ -103,6 +103,8 @@ async function go(page, route0, first) {
   else await page.evaluate(r => { location.hash = '#/' + r; }, route);
   for (const c of clicks) { await sleep(700); const l = page.locator(c).filter({visible: true}).first(); if (await l.count()) await l.click({timeout: 4000}).catch(() => {}); }
   if (clicks.length) await sleep(900);
+  // a KG lesson opens with its goal film big: close it as a child would (the pulsing start button)
+  for (let i = 0; i < 6 && route === 'kg' && await page.locator('[data-kg-goal="big"]').count(); i++) { await page.locator('.kg-goal-ok').first().click({timeout: 2000, force: true}).catch(() => {}); await sleep(600); }
   const sel = {pyblocks: '.pyb-main', junior: '.junior-stage-frame', python: '.python-grid', challenge: '.pyb-main', kg: '.kg-focus', blocks: '.editor-panel iframe', ml: '.ml-mode-tabs', circuits: '.duet-circuit-lab', boards: '.board-list', spice: '.spice-studio', classroom: '.classroom-page'}[route];
   if (sel) await page.waitForSelector(sel, {timeout: 15000}).catch(() => {});
   await sleep(route === 'pyblocks' || route === 'challenge' ? 1800 : 1100);
