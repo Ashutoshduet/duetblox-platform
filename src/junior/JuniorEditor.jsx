@@ -4,7 +4,7 @@ import {scratchEntryURL} from '../scratch-entry.js';
 import {supportsJuniorCompletion} from '../scratch-protocol.js';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock3, Download, Flag, Image, MessageCircle,
-  Play, Plus, Repeat2, RotateCcw, RotateCw, Square, Star, Trash2, Upload, Volume2, X, ArrowUp, ArrowDown, Home, Eye, EyeOff, Maximize, Minimize, Gauge, Send, Hand, Infinity, Paintbrush, Pen, Mic, BrainCircuit, Cpu, Layers, Undo2, Redo2, Copy, GitBranch, Search, Keyboard, CornerUpLeft, Grid3X3, Expand, SlidersHorizontal, FolderOpen, Save, HelpCircle, ChevronDown} from 'lucide-react';
+  Play, Plus, Repeat2, RotateCcw, RotateCw, Square, Star, Trash2, Upload, Volume2, X, ArrowUp, ArrowDown, Home, Eye, EyeOff, Maximize, Minimize, Gauge, Send, Hand, Infinity, Paintbrush, Pen, Mic, BrainCircuit, Cpu, Layers, Undo2, Redo2, Copy, GitBranch, Search, Keyboard, CornerUpLeft, Grid3X3, Expand, SlidersHorizontal, FolderOpen, Save, HelpCircle, ChevronDown, Lock as LockIcon} from 'lucide-react';
 import {artDataURL, BACKDROP_ART, SPRITE_ART, getBuiltinCostumes, juniorCostumeChoices} from './assets.js';
 import {BLOCK_TYPES, compileJuniorProject, makeJuniorBlock, makeJuniorProject, makeJuniorScene,
   makeJuniorSprite, makeJuniorScript, MESSAGE_COLORS, TRIGGERS, parseJuniorProject, removeJuniorBlock, serializeJuniorProject, updateBlockList,
@@ -24,6 +24,8 @@ import {celebrations} from '../celebrations/store.js';
 import {JUNIOR_CHALLENGES, completedRunMatches, checkJuniorChallenge} from '../celebrations/junior-milestones.js';
 import {useLang} from '../i18n/lang.js';
 import LangSwitch from '../i18n/LangSwitch.jsx';
+import {ANDROID, juniorCategoryAllowed, requireFull, useFull} from '../app-gate/gate.js'; // Build 27: the Android app's demo (AI and Devices blocks need a school code)
+import {appNote} from '../app-gate/android.js';
 import {jt, say, words, blockLabel, blockHelp, unitLabel, triggerLabel, conditionLabel, modelLabel, categoryLabel, choiceLabel, choiceIdLabel, challengeText, findBlocks, sequenceWarning} from './i18n.js';
 
 export {compileJuniorProject, makeJuniorProject, parseJuniorProject, serializeJuniorProject} from './model.js';
@@ -94,6 +96,7 @@ function BlockCard({block, index, total, project, sprite, onChange, onDelete, on
 
 export default function JuniorEditor({project, onProjectChange, onStatus, onExit, onNavigate, onSaveWorkspace, onOpenWorkspace, workspaceBusy=false, inputStatus, onStopInput, onOpenKG}) {
   const lang = useLang(); // jt() and the label helpers read the current language
+  const full = useFull(); // Build 27 (app): the demo's lock marks follow the school code
   const [internal, setInternal] = useState(makeJuniorProject);
   const current = project || internal;
   const scene = current.scenes.find(item => item.id === current.selectedSceneId) || current.scenes[0];
@@ -160,10 +163,10 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
   const visibleBlocks = branchView.blocks;
   const totalBlocks=current.scenes.reduce((count,item)=>count+item.sprites.reduce((sum,character)=>sum+character.scripts.reduce((n,story)=>n+countJuniorBlocks(story.blocks),0),0),0);
   const sequenceWarningText=sequenceWarning(visibleBlocks,lang);
-  const searching=!!blockSearch.trim(),paletteBlocks=findBlocks(blockSearch,searching?'all':category,lang);
+  const searching=!!blockSearch.trim(),paletteBlocks=findBlocks(blockSearch,searching?'all':category,lang).filter(([,info])=>juniorCategoryAllowed(info.category));
   if(!searching&&category==='motion')paletteBlocks.sort(([a],[b])=>MOTION_ORDER.indexOf(a)-MOTION_ORDER.indexOf(b));
   const paletteTriggers=Object.entries(TRIGGERS).map(([id,label])=>[id,triggerLabel(id,lang),label]).filter(([id,label,english])=>!searching||blockSearch.trim().toLowerCase().split(/\s+/).every(term=>`${english} ${label} start event ${id==='key'?'keyboard':''}`.toLowerCase().includes(term)));
-  function chooseCategory(next){setCategory(next);setBlockSearch('');}
+  function chooseCategory(next){if(!juniorCategoryAllowed(next)){requireFull();return;}setCategory(next);setBlockSearch('');}
   function selectScript(id){setEditingPath([]);change({...current,selectedScriptId:id},{history:false});}
   function positionScript(id,canvas){changeSprite({scripts:sprite.scripts.map(item=>item.id===id?{...item,canvas}:item)});}
   function addBlock(type,gap=visibleBlocks.length,targetScript=null){
@@ -500,7 +503,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
         <div className="junior-palette">
           <div className="junior-palette-search"><label><Search size={17}/><input ref={paletteInput} type="search" aria-label={jt('findBlockAria')} placeholder={jt('findBlock')} value={blockSearch} onChange={event=>setBlockSearch(event.target.value)}/></label>{blockSearch&&<button onClick={()=>{setBlockSearch('');paletteInput.current?.focus();}}>{jt('clearSearch')}</button>}<span role="status">{searching?jt('results',{n:paletteBlocks.length+paletteTriggers.length}):jt('counts',{b:Object.keys(BLOCK_TYPES).length,t:Object.keys(TRIGGERS).length})}</span></div>
           <div className="junior-palette-tabs" role="tablist" aria-label={jt('categories')}>{[...CATEGORIES,{id:'all',name:'All blocks',icon:Layers}].map(item=>({...item,name:categoryLabel(item.id)})).map((item,index,items) => <button role="tab" aria-selected={!searching&&category === item.id} tabIndex={category===item.id?0:-1}
-            className={`junior-category junior-category-${item.id} ${!searching&&category === item.id ? 'junior-active' : ''}`} key={item.id} onClick={() => chooseCategory(item.id)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?items.length-1:(index+(event.key==='ArrowRight'?1:-1)+items.length)%items.length;chooseCategory(items[next].id);event.currentTarget.parentElement.children[next].focus();}}><item.icon size={17}/>{item.name}<span className="junior-category-count">{(item.id==='all'?Object.keys(BLOCK_TYPES).length:findJuniorBlocks('',item.id).length)+(item.id==='events'||item.id==='all'?Object.keys(TRIGGERS).length:0)}</span></button>)}</div>
+            className={`junior-category junior-category-${item.id} ${!searching&&category === item.id ? 'junior-active' : ''}`} key={item.id} onClick={() => chooseCategory(item.id)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?items.length-1:(index+(event.key==='ArrowRight'?1:-1)+items.length)%items.length;chooseCategory(items[next].id);event.currentTarget.parentElement.children[next].focus();}}><item.icon size={17}/>{item.name}{!full&&!juniorCategoryAllowed(item.id)&&<LockIcon size={13} className="junior-lock" aria-hidden="true"/>}<span className="junior-category-count">{(item.id==='all'?Object.keys(BLOCK_TYPES).length:findJuniorBlocks('',item.id).length)+(item.id==='events'||item.id==='all'?Object.keys(TRIGGERS).length:0)}</span></button>)}</div>
           <div className="junior-palette-scroller">
           {paletteScroll.overflow&&<button className="junior-palette-page" aria-label={jt('prevBlocks')} title={jt('prevBlocks')} disabled={!paletteScroll.before} onClick={()=>paletteViewport.current?.scrollBy({left:-paletteViewport.current.clientWidth*.75})}><ChevronLeft size={22}/></button>}
           <div ref={paletteViewport} onScroll={updatePaletteScroll} className="junior-palette-content" role="tabpanel" aria-label={searching?jt('searchResults'):jt('catBlocks',{c:categoryLabel(category)})}>
@@ -514,7 +517,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
             {!searching&&category==='control'&&<p className="junior-palette-description">{jt('controlNote')}</p>}
             {!searching&&category==='sound'&&<button className="junior-palette-block junior-palette-sound" title={jt('recordSounds')} onClick={()=>setAudioOpen(true)}><PieceShape/><Mic size={25}/><strong>{jt('yourSounds')}</strong></button>}
             {!searching&&category==='ai'&&<p className="junior-palette-description">{jt('aiNote')}</p>}
-            {!searching&&category==='devices'&&<p className="junior-palette-description">{jt('devicesNote')}</p>}
+            {!searching&&category==='devices'&&<p className="junior-palette-description">{jt('devicesNote')}</p>}{!searching&&category==='devices'&&ANDROID&&<p className="junior-palette-description junior-app-note">{appNote('boards')}</p>}
             <p className="junior-palette-help">{jt('dragConnect')}<br/>{jt('clickAdd')}</p>
           </div>
           {paletteScroll.overflow&&<button className="junior-palette-page" aria-label={jt('moreBlocks')} title={jt('moreBlocks')} disabled={!paletteScroll.after} onClick={()=>paletteViewport.current?.scrollBy({left:paletteViewport.current.clientWidth*.75})}><ChevronRight size={22}/><small>{jt('more')}</small></button>}

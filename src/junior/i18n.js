@@ -233,6 +233,19 @@ export const JT = {
   seqWarnMany: ['{n} blocks after {b} will not run in this script.', '{b} के बाद के {n} ब्लॉक इस स्क्रिप्ट में नहीं चलेंगे।', '{b} ke baad ke {n} blocks is script mein nahi chalenge.'],
   seqForever: ['Move those steps inside Forever or into another script.', 'उन कदमों को "हमेशा दोहराओ" के अंदर या किसी दूसरी स्क्रिप्ट में ले जाओ।', 'Un kadmon ko "Hamesha dohrao" ke andar ya kisi doosri script mein le jao.'],
   seqOther: ['Move those steps before it or into another script.', 'उन कदमों को उससे पहले या किसी दूसरी स्क्रिप्ट में ले जाओ।', 'Un kadmon ko usse pehle ya kisi doosri script mein le jao.'],
+  // Build 27: the "Your sounds" dialog in English, हिन्दी and Hinglish (the Android app adds sound files only: no microphone)
+  auLead: ['Upload audio or record up to 30 seconds. Sounds stay in this project on your device.', 'ऑडियो अपलोड करो या 30 सेकंड तक रिकॉर्ड करो। आवाज़ें इसी प्रोजेक्ट में तुम्हारे डिवाइस पर रहती हैं।', 'Audio upload karo ya 30 second tak record karo. Awaazein isi project mein aapke device par rehti hain.'],
+  auLeadApp: ['Add a sound file from this device. Sounds stay in this project on your device.', 'इस डिवाइस से कोई साउंड फ़ाइल जोड़ो। आवाज़ें इसी प्रोजेक्ट में तुम्हारे डिवाइस पर रहती हैं।', 'Is device se koi sound file jodo. Awaazein isi project mein aapke device par rehti hain.'],
+  auName: ['Recording name', 'रिकॉर्डिंग का नाम', 'Recording ka naam'],
+  auDefaultName: ['My recording', 'मेरी रिकॉर्डिंग', 'Meri recording'],
+  auRecord: ['Record microphone', 'माइक से रिकॉर्ड करो', 'Mic se record karo'],
+  auStop: ['Stop recording', 'रिकॉर्डिंग रोको', 'Recording roko'],
+  auUpload: ['Upload sound', 'आवाज़ अपलोड करो', 'Sound upload karo'],
+  auError: ['Could not add this sound: {e} Try another audio file.', 'यह आवाज़ नहीं जुड़ सकी: {e} कोई दूसरी ऑडियो फ़ाइल आज़माओ।', 'Yeh sound nahi jud saki: {e} Koi doosri audio file try karo.'],
+  auRecording: ['Recording… stops automatically at 30 seconds.', 'रिकॉर्डिंग हो रही है… 30 सेकंड पर अपने-आप रुक जाएगी।', 'Recording ho rahi hai… 30 second par apne-aap ruk jayegi.'],
+  auPreparing: ['Preparing sound…', 'आवाज़ तैयार हो रही है…', 'Sound taiyaar ho raha hai…'],
+  auChoose: ['Choose your sound in a Play sound block.', 'अपनी आवाज़ "आवाज़ बजाओ" ब्लॉक में चुनो।', 'Apni awaaz "Awaaz bajao" block mein chuno.'],
+  auDone: ['Done', 'हो गया', 'Ho gaya'],
 };
 
 export const jt = (key, vars, lang = getLang()) => text(JT, key, vars, lang);

@@ -473,3 +473,5 @@
   .kg-pcard-units{grid-template-columns:repeat(2,1fr)}
 }
 
+/* Build 27 (Android app demo): a lesson of the full version keeps its picture, with a small orange lock */
+.kg-gated .kg-stone-lock{background:#e07b39;top:auto;bottom:4px;right:4px;width:30px;height:30px}

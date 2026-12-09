@@ -1,5 +1,5 @@
 import React, {useEffect, useId, useMemo, useRef, useState, useSyncExternalStore} from 'react';
-import {ArrowLeft, ArrowRight, ArrowUpRight, Blocks, BookOpen, Check, ChevronDown, Code2, Cpu, Download, Gamepad2, HelpCircle, Image, MessageCircle, Music, PenTool, Shapes, TrafficCone, X} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, Blocks, BookOpen, Check, ChevronDown, Code2, Cpu, Download, Gamepad2, HelpCircle, Image, MessageCircle, Music, PenTool, Shapes, TrafficCone, X, Lock} from 'lucide-react';
 import {downloadBlob} from '../storage.js';
 import {LESSONS, lessonById, translate} from './lessons.js';
 import {createProgressStore, lessonProgress, PROGRESS_KEY} from './progress.js';
@@ -10,6 +10,7 @@ import MascotCompanion from '../celebrations/MascotCompanion.jsx';
 import {setLang, useLang} from '../i18n/lang.js';
 import {st} from '../i18n/shell.js';
 import {celebrations} from '../celebrations/store.js';
+import {pageAllowed, useFull} from '../app-gate/gate.js'; // Build 27: the Android app's demo marks lessons of the full version
 
 let storage;
 try { storage = globalThis.localStorage; } catch { /* A restricted browser still gets in-memory guidance. */ }
@@ -85,6 +86,7 @@ function LessonStep({lesson, progress, locale, onNavigate, compact = false}) {
 }
 
 export default function LearnCenter({onNavigate, onStartStarter, busy = false}) {
+  const full = useFull();
   useStorageSync();
   const {progress, storageError} = useProgress(), {locale} = progress;
   const lesson = lessonById(progress.selected) || LESSONS[0], status = lessonProgress(progress, lesson.id);
@@ -109,7 +111,7 @@ export default function LearnCenter({onNavigate, onStartStarter, busy = false}) 
       <nav className="learn-lessons" aria-label={copy(locale, 'Choose a lesson', 'Lesson चुनें', 'Lesson chuniye')}>{filteredLessons.map(item => {
         const Icon = icons[item.icon], itemStatus = lessonProgress(progress, item.id);
         return <button key={item.id} className={`learn-lesson ${item.id === lesson.id ? 'selected' : ''}`} aria-current={item.id === lesson.id ? 'step' : undefined} onClick={() => send({type: 'select', lessonId: item.id})}>
-          <span className={`learn-icon ${item.tone}`}><Icon size={23}/></span><span className="learn-lesson-copy"><strong>{translate(item.title, locale)}</strong><span>{translate(item.summary, locale)}</span><small>{copy(locale, `About ${item.minutes} min · ${itemStatus.completed}/${itemStatus.total} checked`, `लगभग ${item.minutes} मिनट · ${itemStatus.completed}/${itemStatus.total} जाँचे`, `Lagbhag ${item.minutes} min · ${itemStatus.completed}/${itemStatus.total} check`)}</small></span>{itemStatus.finished && <Check className="learn-complete" size={18} aria-label={copy(locale, 'All steps checked', 'सभी चरण जाँचे', 'Saare steps check ho gaye')}/>}</button>;
+          <span className={`learn-icon ${item.tone}`}><Icon size={23}/></span><span className="learn-lesson-copy"><strong>{translate(item.title, locale)}</strong><span>{translate(item.summary, locale)}</span><small>{copy(locale, `About ${item.minutes} min · ${itemStatus.completed}/${itemStatus.total} checked`, `लगभग ${item.minutes} मिनट · ${itemStatus.completed}/${itemStatus.total} जाँचे`, `Lagbhag ${item.minutes} min · ${itemStatus.completed}/${itemStatus.total} check`)}{!full && !pageAllowed(item.target) && <span className="learn-lock"><Lock size={12} aria-hidden="true"/>{st('appFull')}</span>}</small></span>{itemStatus.finished && <Check className="learn-complete" size={18} aria-label={copy(locale, 'All steps checked', 'सभी चरण जाँचे', 'Saare steps check ho gaye')}/>}</button>;
       })}</nav>
       <article className="learn-detail" aria-label={translate(lesson.title, locale)}>
         <div className="learn-detail-heading"><span className={`learn-icon ${lesson.tone}`}>{React.createElement(icons[lesson.icon], {size: 25})}</span><div><h2>{translate(lesson.title, locale)}</h2><p>{translate(lesson.needs, locale)}</p></div></div>

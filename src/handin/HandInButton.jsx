@@ -4,10 +4,11 @@ import React, {useState} from 'react';
 import {Send} from 'lucide-react';
 import {st} from '../i18n/shell.js';
 import {handIn, lmsRoot} from './handin.js';
+import {ANDROID} from '../app-gate/gate.js'; // Build 27: the Android app has no LMS beside it (hand in from the website)
 
 export default function HandInButton({getWork, onStatus, disabled, className = 'button secondary'}) {
   const [busy, setBusy] = useState(false);
-  if (!lmsRoot()) return null;
+  if (ANDROID || !lmsRoot()) return null;
   const go = async () => {
     if (busy) return; setBusy(true);
     try {

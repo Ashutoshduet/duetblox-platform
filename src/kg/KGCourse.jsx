@@ -14,6 +14,9 @@ import {speak, stopSpeaking, voiceLang} from './voice.js';
 import {planFor} from './plans.js';
 import {t, htmlLang, animalName} from './i18n.js';
 import {useLang} from '../i18n/lang.js';
+// Build 27: in the Android app's free demo the warm-up and Unit 1 are open; the other units, the story maker and turn-taking
+// play bring up the DUET STEM code screen (the website: everything open, as before)
+import {kgLessonAllowed, requireFull, useFull} from '../app-gate/gate.js';
 
 export const kgStore = createKGStore();
 export const storyStore = createStoryStore();
@@ -79,18 +82,19 @@ function ProfilePicker({data, onPick, onAdult, onPair, say}) {
   </div>;
 }
 
-function LessonStone({lesson, stars, open, current, onOpen}) {
+function LessonStone({lesson, stars, open, current, onOpen, gated = false}) {
   const lang = useLang();
   const art = lessonArt(lesson.icon);
-  return <button className={`kg-stone ${open ? '' : 'kg-locked'} ${current ? 'kg-current' : ''}`} disabled={!open} aria-label={t(lang, open ? 'a_lesson' : 'a_locked', {id: lesson.id})} data-kg-stone={lesson.id} data-stars={stars || 0} {...press(() => { unlockAudio(); onOpen(lesson.id); })}>
+  return <button className={`kg-stone ${open ? '' : 'kg-locked'} ${current ? 'kg-current' : ''} ${gated ? 'kg-gated' : ''}`} disabled={!open} aria-label={t(lang, open && !gated ? 'a_lesson' : 'a_locked', {id: lesson.id})} data-kg-stone={lesson.id} data-stars={stars || 0} {...press(() => { unlockAudio(); onOpen(lesson.id); })}>
     <span className="kg-stone-pic">{art.src ? <img alt="" src={art.src}/> : <span dangerouslySetInnerHTML={{__html: art.html}}/>}</span>
     <span className="kg-stone-stars">{[1, 2, 3].map((i) => <i key={i} className={i <= (stars || 0) ? 'on' : ''} dangerouslySetInnerHTML={{__html: ICONS.star}}/>)}</span>
-    {!open && <span className="kg-stone-lock" dangerouslySetInnerHTML={{__html: LOCK}}/>}
+    {(!open || gated) && <span className="kg-stone-lock" dangerouslySetInnerHTML={{__html: LOCK}}/>}
   </button>;
 }
 
 function UnitMap({data, profileId, onOpen, onSwitch, onAdult, onStories, say}) {
   const lang = useLang();
+  useFull(); // the demo's locks follow the school code
   const profile = data.profiles[profileId];
   // (a moment later, and only when nothing else is being said: a new child first hears "hello")
   useEffect(() => { const id = setTimeout(() => say('m.map', true), 2200); return () => clearTimeout(id); }, []);
@@ -110,7 +114,7 @@ function UnitMap({data, profileId, onOpen, onSwitch, onAdult, onStories, say}) {
         const lessons = LESSONS.filter((l) => l.unit === u.id), got = lessons.reduce((n, l) => n + (profile.stars[l.id] || 0), 0);
         return <section key={u.id} className="kg-unit" style={{'--uc': u.color}} data-kg-unit={u.id}>
           <div className="kg-unit-badge"><span dangerouslySetInnerHTML={{__html: unitIcon[u.icon]}}/><small aria-label={t(lang, 'a_starsOf', {got, all: lessons.length * 3})}>{got}/{lessons.length * 3}</small></div>
-          <div className="kg-unit-path">{lessons.map((l) => <LessonStone key={l.id} lesson={l} stars={profile.stars[l.id]} open={open.has(l.id)} current={l.id === firstOpenNotDone} onOpen={onOpen}/>)}</div>
+          <div className="kg-unit-path">{lessons.map((l) => <LessonStone key={l.id} lesson={l} stars={profile.stars[l.id]} open={open.has(l.id)} gated={!kgLessonAllowed(l)} current={l.id === firstOpenNotDone} onOpen={onOpen}/>)}</div>
         </section>;
       })}
     </div>
@@ -119,6 +123,7 @@ function UnitMap({data, profileId, onOpen, onSwitch, onAdult, onStories, say}) {
 
 /** The DUET KG picture course inside DUETBlox Junior: avatars → unit map → lessons; grown-ups behind a gate. */
 export default function KGCourse({onExit, onOpenJunior}) {
+  useFull();
   const data = useSyncExternalStore(kgStore.subscribe, kgStore.snapshot, kgStore.snapshot);
   const [screen, setScreen] = useState(data.current ? 'map' : 'picker');
   const [lessonId, setLessonId] = useState(null);
@@ -141,8 +146,8 @@ export default function KGCourse({onExit, onOpenJunior}) {
   useEffect(() => { if (screen === 'turns' && !(pair && data.profiles[pair[0]] && data.profiles[pair[1]])) setScreen('picker'); }, [screen, pair, data]);
   const lesson = lessonId ? lessonById(lessonId) : null;
   const nextOf = (id) => LESSONS[LESSONS.findIndex((l) => l.id === id) + 1] || null;
-  const goClass = (id) => { setCmd(null); setClassAt(id); };
-  const openLesson = (id) => { setLessonId(id); setFreeProgram(null); setRunKey((k) => k + 1); setScreen('lesson'); if (profileId) kgStore.setLast(profileId, id); };
+  const goClass = (id) => { if (!kgLessonAllowed(lessonById(id))) { requireFull(); return; } setCmd(null); setClassAt(id); };
+  const openLesson = (id) => { if (!kgLessonAllowed(lessonById(id))) { requireFull(); return; } setLessonId(id); setFreeProgram(null); setRunKey((k) => k + 1); setScreen('lesson'); if (profileId) kgStore.setLast(profileId, id); };
 
   if (adult) return <div className="kg-root" lang={htmlLang(lang)}><AdultArea store={kgStore} stories={storyStore} data={data} onClose={() => setAdult(false)} onExit={onExit}
     onClass={(id) => { setAdult(false); goClass(id); setScreen('class'); }}
@@ -175,10 +180,10 @@ export default function KGCourse({onExit, onOpenJunior}) {
   } else if (screen === 'turns' && pair && data.profiles[pair[0]] && data.profiles[pair[1]]) {
     body = <TurnPlay pair={pair} data={data} store={kgStore} settings={settings} onExit={() => { setPair(null); setScreen('picker'); }}/>;
   } else if (screen === 'map' && profileId) {
-    body = <UnitMap data={data} profileId={profileId} onOpen={openLesson} onSwitch={() => { kgStore.select(null); setScreen('picker'); say('m.pick'); }} onAdult={() => setGate(true)} onStories={() => setScreen('stories')} say={say}/>;
+    body = <UnitMap data={data} profileId={profileId} onOpen={openLesson} onSwitch={() => { kgStore.select(null); setScreen('picker'); say('m.pick'); }} onAdult={() => setGate(true)} onStories={() => { if (requireFull()) setScreen('stories'); }} say={say}/>;
   } else {
     body = <ProfilePicker data={data} onPick={(id) => { kgStore.select(id); setScreen('map'); }} onAdult={() => setGate(true)} say={say}
-      onPair={(ids) => { setPair(ids); setScreen('turns'); }}/>;
+      onPair={(ids) => { if (!requireFull()) { setPair(null); return; } setPair(ids); setScreen('turns'); }}/>;
   }
   return <div className={`kg-root ${screen === 'class' ? 'kg-class' : ''} ${screen === 'turns' ? 'kg-class kg-turnmode' : ''}`} lang={htmlLang(lang)} data-kg-root>
     {body}
