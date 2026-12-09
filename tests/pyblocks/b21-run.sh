@@ -33,7 +33,7 @@ serve() {   # $1 root, $2 port, $3 log
 packver() { node -e "console.log(require('$1').version)"; }
 # npm test's files, split into parts that each finish in one call
 UNIT_1="src/pyblocks/pyblocks.test.js src/pyblocks/debug.test.js"
-UNIT_2="src/pyblocks/activities.test.js"
+UNIT_2="src/pyblocks/activities.test.js src/pyblocks/data.test.js"
 UNIT_3="src/pyblocks/pyparse.test.js"
 UNIT_4="src/kg/*.test.js src/ct/*.test.js src/handin/*.test.js tools/originality/originality-guard.test.mjs tools/i18n/i18n-guard.test.mjs"
 UNIT_5="src/save-feedback.test.js src/project-library.test.js src/app-paths.test.js src/ml/*.test.js src/ml/text/*.test.js src/ml/audio/waveform.test.js src/junior/*.test.js src/hardware/tests/*.test.mjs src/hardware/*.test.js tools/windows-bridge/server.test.mjs"
