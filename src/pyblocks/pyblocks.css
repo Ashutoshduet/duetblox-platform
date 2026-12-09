@@ -334,3 +334,8 @@
 .pyb .blocklyTreeRow,.pyb .blocklyToolboxCategory{min-height:calc(38px * var(--z, 1))}
 .pyb .blocklyTreeLabel,.pyb .blocklyToolboxCategoryLabel{font-size:calc(13px * var(--z, 1))}
 .pyb-value-chip{font-size:calc(12px * var(--z, 1))}
+.pyb-help-count[data-empty]{visibility:hidden}
+.pyb-run-slot{display:inline-flex;flex:none}
+.pyb-console-head{height:24px;display:flex;align-items:center;overflow:hidden}
+@media (min-width:821px){.pyb-run-slot{min-width:132px}}
+@media (max-width:820px){.pyb-run-bar .pyb-run-slot:has(.pyb-debug-start){display:none}}

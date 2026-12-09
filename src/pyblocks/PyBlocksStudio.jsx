@@ -421,7 +421,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
       <div className="pyb-head-actions">
         <button className="pyb-icon-button pyb-step" onClick={() => step(-1)} disabled={index <= 0} aria-label={L('previous')} title={L('previous')}><ArrowLeft size={18}/></button>
         <button className="pyb-icon-button pyb-step" onClick={() => step(1)} disabled={index >= ALL.length - 1} aria-label={L('next')} title={L('next')}><ArrowRight size={18}/></button>
-        <button className={`pyb-help-toggle ${helpOpen ? 'open' : ''}`} aria-expanded={helpOpen} aria-controls={ids.help} onClick={() => setHelpOpen(value => !value)}><Lightbulb size={16}/><span>{L('explain')}</span>{hintsShown < activity.hints.length && <small className="pyb-help-count" aria-hidden="true">{activity.hints.length - hintsShown}</small>}<ChevronDown size={15}/></button>
+        <button className={`pyb-help-toggle ${helpOpen ? 'open' : ''}`} aria-expanded={helpOpen} aria-controls={ids.help} onClick={() => setHelpOpen(value => !value)}><Lightbulb size={16}/><span>{L('explain')}</span><small className="pyb-help-count" aria-hidden="true" data-empty={hintsShown >= activity.hints.length || undefined}>{Math.max(0, activity.hints.length - hintsShown)}</small><ChevronDown size={15}/></button>
         <div className="learn-languages pyb-languages" role="group" aria-label="Language / भाषा">
           {[['en', 'en', 'English', 'EN'], ['hi', 'hi', 'हिन्दी', 'हिं'], ['hg', 'hi-Latn', 'Hinglish', 'Hing']].map(([id, lang, full, short]) => <button key={id} lang={lang} aria-pressed={locale === id} aria-label={full} onClick={() => setLessonLocale(id)}><span className="pyb-lang-full">{full}</span><span className="pyb-lang-short" aria-hidden="true">{short}</span></button>)}
         </div>
@@ -489,8 +489,9 @@ export default function PyBlocksStudio({active = true, onStatus}) {
         <div className="pyb-run-bar">
           {busy ? <button className="button primary pyb-run-main is-stop" onClick={stopRun}><Square size={15}/> {L('stop')}</button>
             : <button className="button primary pyb-run-main" onClick={run} disabled={!active}><Play size={16} fill="currentColor"/> {L('run')}</button>}
-          {!busy && <button className="pyb-small-button pyb-debug-start" onClick={debug ? closeDebug : startDebug} disabled={!active} aria-pressed={Boolean(debug)}><Footprints size={16}/> {debug ? L('stepExit') : L('debug')}</button>}
-          {runState === 'animating' && <button className="pyb-small-button" onClick={() => stage.current?.finish()}><FastForward size={15}/> {L('finish')}</button>}
+          {/* Build 28: one slot – Step through when idle, Finish now while drawing – so the run bar never shifts */}
+          <span className="pyb-run-slot">{runState === 'animating' ? <button className="pyb-small-button" onClick={() => stage.current?.finish()}><FastForward size={15}/> {L('finish')}</button>
+            : <button className="pyb-small-button pyb-debug-start" onClick={debug ? closeDebug : startDebug} disabled={!active || busy} aria-pressed={Boolean(debug)}><Footprints size={16}/> {debug ? L('stepExit') : L('debug')}</button>}</span>
           <label className="pyb-speed" htmlFor={ids.speed}><span>{L('speed')}</span>
             <input id={ids.speed} type="range" min="1" max="10" step="1" value={progress.speed} onChange={event => store.setPrefs({speed: Number(event.target.value)})} aria-valuetext={progress.speed >= 10 ? L('instant') : String(progress.speed)}/>
             <b>{progress.speed >= 10 ? L('instant') : progress.speed}</b></label>
