@@ -12,10 +12,11 @@ const hasRuntime = await runtimeAvailable();
 const run = hasRuntime ? await loadPython() : null;
 const needsPython = {skip: hasRuntime ? false : 'Pyodide runtime not restored (run npm run offline:download)'};
 
-// Build 11: we say the true count everywhere ("64 activities in 11 levels" on the home page) – change that text if this changes
-test('there are 64 activities in 11 levels with unique ids, valid levels and full text in three languages', () => {
-  assert.equal(ACTIVITIES.length, 64, `${ACTIVITIES.length} activities`);
-  assert.equal(LEVELS.length, 11, `${LEVELS.length} levels`);
+// Build 11: we say the true count everywhere (the home page banner) – change that text if this changes.
+// Build 21: 64 drawing activities in 11 levels + 13 Data and AI activities (Level 12) = 77 in 12 levels.
+test('there are 77 activities in 12 levels with unique ids, valid levels and full text in three languages', () => {
+  assert.equal(ACTIVITIES.length, 77, `${ACTIVITIES.length} activities`);
+  assert.equal(LEVELS.length, 12, `${LEVELS.length} levels`);
   assert.equal(new Set(ACTIVITIES.map(activity => activity.id)).size, ACTIVITIES.length);
   const levels = new Set(LEVELS.map(level => level.id));
   for (const activity of [...ACTIVITIES, FREE_PLAY]) {

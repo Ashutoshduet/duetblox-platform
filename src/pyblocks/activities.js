@@ -1,5 +1,5 @@
 // DUETBlox Python Blocks activities: original drawing challenges written for
-// DUET STEM classes 3–10.  Every activity has English, Hindi and Hinglish text,
+// DUET STEM classes 3–10 (Build 21: Level 12, Data and AI, for Classes 6–8).  Every activity has English, Hindi and Hinglish text,
 // a starter program, a solution program (used to draw the faint target and as
 // the teacher's answer), up to three hints and an automatic check.
 //
@@ -12,7 +12,7 @@
 import {
   program, fd, bk, lt, rt, pu, pd, go, seth, home, circle, arc, dot, pc, fc, ps, bg, write, fill, hide,
   repeat, count, forEach, set, change, ifElse, cmp, op, mod, v, list, item, randInt, randColour, randomItem,
-  def, call, ask, join, str, print, colour
+  def, call, ask, join, str, print, colour, len, ifChain, and, append, listMath
 } from './dsl.js';
 
 const T = (en, hi, hg) => ({en, hi, hg});
@@ -27,7 +27,8 @@ export const LEVELS = [
   {id: 8, title: T('Letters and words', 'अक्षर और शब्द', 'Akshar aur shabd')},
   {id: 9, title: T('Functions', 'फ़ंक्शन', 'Functions')},
   {id: 10, title: T('Random art and decisions', 'रैंडम कला और फ़ैसले', 'Random art aur faisle')},
-  {id: 11, title: T('Challenge projects', 'चुनौती प्रोजेक्ट', 'Challenge projects')}
+  {id: 11, title: T('Challenge projects', 'चुनौती प्रोजेक्ट', 'Challenge projects')},
+  {id: 12, title: T('Data and AI', 'डेटा और AI', 'Data aur AI')}   // Build 21: Classes 6–8, CBSE CT & AI units
 ];
 
 const A = [];
@@ -468,6 +469,151 @@ act('free', 11, T('Free drawing', 'अपनी मर्ज़ी का चि
   [T('Start with a shape you know, then repeat it with turns and colours.', 'कोई जानी हुई आकृति से शुरू करो, फिर उसे मोड़ और रंगों के साथ दोहराओ।', 'Koi jaani hui shape se shuru kariye, phir use mod aur rangon ke saath dohraiye.')],
   {check: {rules: {minItems: 10, minColours: 2}}, starter: program(), solution: program([repeat(12, pc(randColour()), fill(randColour(), petal(70)), lt(30))])});
 
+// ---------------------------------------------------------------- Level 12 (Build 21): Data and AI, Classes 6–8
+// Our own data stories from Indian classrooms and villages. Every program turns data into a picture, so the usual
+// picture check gives the stars; check.numbers also asks for the same printed numbers (any words around them).
+const BAR = ['x', 'h', 'c'];
+const barDef = () => def('bar', BAR, pu(), go(v('x'), -150), pd(), fill(v('c'), repeat(2, fd(40), lt(90), fd(v('h')), lt(90))));
+const bar = (x, h, c) => call('bar', BAR, x, h, c);
+const RAIN = [30, 120, 160, 110, 50];
+act('rain-chart', 12, T('Monsoon rain chart', 'मानसून बारिश का चार्ट', 'Monsoon barish ka chart'),
+  T('Draw one sky-blue bar for each month of rain, 80 steps apart.', 'बारिश के हर महीने के लिए एक आसमानी पट्टी बनाओ, हर पट्टी 80 कदम दूर।', 'Barish ke har mahine ke liye ek aasmani bar banaiye, har bar 80 kadam door.'),
+  T('A list keeps many values under one name: rain = [30, 120, 160, 110, 50] is the rain from June to October. "for each" takes the values one by one and the bar function draws each one. Data turned into a picture is called a chart.', 'सूची (list) एक नाम में कई मान रखती है: rain = [30, 120, 160, 110, 50] जून से अक्टूबर तक की बारिश है। "for each" मान एक-एक करके लेता है और bar फ़ंक्शन हर मान की पट्टी बनाता है। चित्र में बदले डेटा को चार्ट कहते हैं।', 'List ek naam mein kai values rakhti hai: rain = [30, 120, 160, 110, 50] June se October tak ki barish hai. "for each" values ek-ek karke leta hai aur bar function har value ka bar banata hai. Picture mein badle data ko chart kehte hain.'),
+  [T('All the bars are drawn in the same place. After each bar, change x by 80.', 'सारी पट्टियाँ एक ही जगह बन रही हैं। हर पट्टी के बाद x को 80 से बदलो।', 'Saare bars ek hi jagah ban rahe hain. Har bar ke baad x ko 80 se badliye.')],
+  {idea: 'list', check: {colours: true}, starter: program([set('rain', list(RAIN)), set('x', -200), forEach('m', v('rain'), bar(v('x'), v('m'), 'skyblue'))], barDef()),
+    solution: program([set('rain', list(RAIN)), set('x', -200), forEach('m', v('rain'), bar(v('x'), v('m'), 'skyblue'), change('x', 80))], barDef())});
+
+const SALES = [45, 80, 60, 120, 75];
+act('top-seller', 12, T('Best mango stall', 'सबसे ज़्यादा आम वाली दुकान', 'Sabse zyada aam wali dukaan'),
+  T('Find the biggest sale with "largest of", colour that bar gold and the others sky blue, and print it.', '"सबसे बड़ा" ब्लॉक से सबसे बड़ी बिक्री ढूँढो, उस पट्टी को सुनहरा और बाकी को आसमानी रंग दो, और उसे print करो।', '"sabse bada" block se sabse badi bikri dhoondhiye, us bar ko sunehra aur baaki ko aasmani rang dijiye, aur use print kariye.'),
+  T('max(sales) finds the largest number in a list. An if / else inside the loop compares each value with it and picks the colour. This is how a chart points to what matters.', 'max(sales) सूची की सबसे बड़ी संख्या ढूँढता है। लूप के अंदर if / else हर मान की उससे तुलना करके रंग चुनता है। ऐसे ही चार्ट ज़रूरी बात की ओर इशारा करता है।', 'max(sales) list ka sabse bada number dhoondhta hai. Loop ke andar if / else har value ko usse compare karke rang chunta hai. Aise hi chart zaroori baat ki taraf ishara karta hai.'),
+  [T('Before the loop: set top to (largest of sales).', 'लूप से पहले: top को (sales का सबसे बड़ा) रखो।', 'Loop se pehle: top ko (sales ka sabse bada) rakhiye.'),
+    T('Inside the loop: if s == top set c to gold, else set c to sky blue. Then bar(x, s, c).', 'लूप के अंदर: अगर s == top तो c को सुनहरा, वरना आसमानी रखो। फिर bar(x, s, c)।', 'Loop ke andar: agar s == top to c ko sunehra, warna aasmani rakhiye. Phir bar(x, s, c).'),
+    T('At the end, print "Most mangoes: " joined with top.', 'आख़िर में "Most mangoes: " के साथ top जोड़कर print करो।', 'Aakhir mein "Most mangoes: " ke saath top jodkar print kariye.')],
+  {idea: 'if', check: {colours: true, numbers: true}, starter: program([set('sales', list(SALES)), set('x', -200), forEach('s', v('sales'), bar(v('x'), v('s'), 'skyblue'), change('x', 80))], barDef()),
+    solution: program([set('sales', list(SALES)), set('top', listMath('max', v('sales'))), set('x', -200), forEach('s', v('sales'), ifElse(cmp(v('s'), '==', v('top')), [set('c', 'gold')], [set('c', 'skyblue')]), bar(v('x'), v('s'), v('c')), change('x', 80)), print(join('Most mangoes: ', v('top')))], barDef())});
+
+const SLEEP = [8, 9, 7, 8, 10, 6, 9, 7];
+const sleepDots = extra => forEach('h', v('sleep'), pu(), go(v('x'), op(op(v('h'), '*', 20), '-', 100)), dot(16, 'blue'), ...extra, change('x', 60));
+const avgLine = (scale, shift) => [pc('red'), ps(3), pu(), go(-240, op(op(v('avg'), '*', scale), '-', shift)), pd(), go(240, op(op(v('avg'), '*', scale), '-', shift))];
+act('sleep-survey', 12, T('Class sleep survey', 'कक्षा का नींद सर्वे', 'Class ka neend survey'),
+  T('Add up the hours, print the average, and draw a red line at the average height.', 'घंटों को जोड़ो, औसत print करो, और औसत की ऊँचाई पर लाल रेखा बनाओ।', 'Ghanton ko jodiye, average print kariye, aur average ki oonchai par laal line banaiye.'),
+  T('8 friends said how many hours they sleep. The average is the total divided by how many values there are: total / len(sleep). Each dot is one friend; the red line shows the average, so you can see who sleeps more and who sleeps less.', '8 दोस्तों ने बताया कि वे कितने घंटे सोते हैं। औसत = कुल जोड़ ÷ मानों की गिनती: total / len(sleep)। हर बिंदु एक दोस्त है; लाल रेखा औसत दिखाती है, जिससे दिखता है कि कौन ज़्यादा और कौन कम सोता है।', '8 doston ne bataya ki woh kitne ghante sote hain. Average = total ÷ values ki ginti: total / len(sleep). Har dot ek dost hai; laal line average dikhati hai, jisse dikhta hai ki kaun zyada aur kaun kam sota hai.'),
+  [T('Set total to 0 before the loop, and change total by h inside it.', 'लूप से पहले total को 0 रखो, और लूप के अंदर total को h से बदलो।', 'Loop se pehle total ko 0 rakhiye, aur loop ke andar total ko h se badliye.'),
+    T('After the loop: avg = total / (length of sleep), then print it.', 'लूप के बाद: avg = total / (sleep की लंबाई), फिर उसे print करो।', 'Loop ke baad: avg = total / (sleep ki lambai), phir use print kariye.'),
+    T('Red line: pen colour red, go to (-240, avg × 20 − 100) with the pen up, pen down, go to (240, avg × 20 − 100).', 'लाल रेखा: पेन लाल, पेन ऊपर करके (-240, avg × 20 − 100) पर जाओ, पेन नीचे, (240, avg × 20 − 100) पर जाओ।', 'Laal line: pen laal, pen upar karke (-240, avg × 20 − 100) par jao, pen neeche, (240, avg × 20 − 100) par jao.')],
+  {idea: 'loop', check: {colours: true, numbers: true}, starter: program([set('sleep', list(SLEEP)), set('x', -210), sleepDots([])]),
+    solution: program([set('sleep', list(SLEEP)), set('total', 0), set('x', -210), sleepDots([change('total', v('h'))]), set('avg', op(v('total'), '/', len(v('sleep')))), print(join('Average sleep: ', v('avg'))), ...avgLine(20, 100)])});
+
+const VOTES = ['mango', 'banana', 'mango', 'guava', 'mango', 'banana', 'guava', 'mango'];
+const fruitBars = (names, colours, scale) => names.map((name, k) => bar(-150 + 100 * k, op(v(name), '*', scale), colours[k]));
+act('fruit-votes', 12, T('Favourite fruit votes', 'पसंदीदा फल के वोट', 'Pasandida phal ke vote'),
+  T('Count the votes for mango, banana and guava, then see the three bars.', 'आम, केला और अमरूद के वोट गिनो, फिर तीनों पट्टियाँ देखो।', 'Aam, kela aur amrood ke vote giniye, phir teeno bars dekhiye.'),
+  T('Counting is the first step of every survey. For each vote, if / else if / else decides which counter goes up by 1. Python writes "else if" as "elif".', 'गिनती हर सर्वे का पहला कदम है। हर वोट के लिए if / else if / else तय करता है कि कौन सा गिनती-वेरिएबल 1 बढ़ेगा। Python "else if" को "elif" लिखता है।', 'Ginti har survey ka pehla kadam hai. Har vote ke liye if / else if / else tay karta hai ki kaunsa counter 1 badhega. Python "else if" ko "elif" likhta hai.'),
+  [T('The loop already counts mangoes. Add an "else if" for banana and an "else" for guava.', 'लूप पहले से आम गिनता है। केले के लिए "else if" और अमरूद के लिए "else" जोड़ो।', 'Loop pehle se aam ginta hai. Kele ke liye "else if" aur amrood ke liye "else" jodiye.'),
+    T('The gear on the if block adds "else if" and "else" parts.', 'if ब्लॉक का गियर "else if" और "else" हिस्से जोड़ता है।', 'If block ka gear "else if" aur "else" hisse jodta hai.')],
+  {idea: 'if', check: {colours: true}, starter: program([set('votes', list(VOTES)), set('mango', 0), set('banana', 0), set('guava', 0), forEach('f', v('votes'), ifElse(cmp(v('f'), '==', 'mango'), [change('mango', 1)])), ...fruitBars(['mango', 'banana', 'guava'], ['orange', 'yellow', 'green'], 40)], barDef()),
+    solution: program([set('votes', list(VOTES)), set('mango', 0), set('banana', 0), set('guava', 0), forEach('f', v('votes'), ifChain([[cmp(v('f'), '==', 'mango'), [change('mango', 1)]], [cmp(v('f'), '==', 'banana'), [change('banana', 1)]]], [change('guava', 1)])), ...fruitBars(['mango', 'banana', 'guava'], ['orange', 'yellow', 'green'], 40)], barDef())});
+
+const slices = angle => [set('hours', list([8, 7, 3, 2, 4])), set('colours', list(['navy', 'orange', 'green', 'gold', 'pink'].map(colour))), set('k', 0),
+  forEach('h', v('hours'), fill(item(v('colours'), v('k')), fd(120), lt(90), arc(120, op(v('h'), '*', angle)), lt(90), fd(120), lt(180)), change('k', 1))];
+act('day-pie', 12, T('My day as a pie chart', 'मेरा दिन: पाई चार्ट', 'Mera din: pie chart'),
+  T('Make each slice h × 15 degrees, so the 24 hours fill the whole circle.', 'हर टुकड़ा h × 15 डिग्री का बनाओ, ताकि 24 घंटे पूरा गोला भर दें।', 'Har tukda h × 15 degree ka banaiye, taaki 24 ghante poora gola bhar dein.'),
+  T('A pie chart shows the parts of a whole. A day has 24 hours and a circle has 360°, so one hour is 360 ÷ 24 = 15°. Sleep 8, school 7, play 3, homework 2, family 4.', 'पाई चार्ट पूरे के हिस्से दिखाता है। दिन में 24 घंटे और गोले में 360° होते हैं, इसलिए एक घंटा = 360 ÷ 24 = 15°। नींद 8, स्कूल 7, खेल 3, होमवर्क 2, परिवार 4।', 'Pie chart poore ke hisse dikhata hai. Din mein 24 ghante aur gole mein 360° hote hain, isliye ek ghanta = 360 ÷ 24 = 15°. Neend 8, school 7, khel 3, homework 2, parivaar 4.'),
+  [T('In the arc block, change the angle from h × 10 to h × 15.', 'चाप वाले ब्लॉक में कोण h × 10 से बदलकर h × 15 करो।', 'Arc wale block mein angle h × 10 se badalkar h × 15 kariye.')],
+  {idea: 'list', check: {colours: true}, starter: program(slices(10)), solution: program(slices(15))});
+
+const LOOK = [2, 8, 5, 9, 3, 7, 6, 1, 8, 4], TOUCH = [3, 7, 8, 9, 2, 4, 7, 2, 8, 6];
+const mangoAt = i => go(op(op(item(v('look'), i), '*', 40), '-', 200), op(op(item(v('touch'), i), '*', 40), '-', 200));
+act('mango-sorter', 12, T('Ripe mango sorter', 'पके आम छाँटने वाला', 'Pake aam chhaantne wala'),
+  T('Colour a mango gold when look ≥ 5 and touch ≥ 6, otherwise green.', 'जब look ≥ 5 और touch ≥ 6 हो तो आम सुनहरा, वरना हरा रंगो।', 'Jab look ≥ 5 aur touch ≥ 6 ho to aam sunehra, warna hara rangiye.'),
+  T('A sorter that follows rules is a simple kind of AI. Each mango has two numbers: look (how yellow) and touch (how soft). The rule "look ≥ 5 and touch ≥ 6" decides ripe or not, and the dots show on which side of the rule each mango falls.', 'नियमों पर चलने वाला छँटाई-यंत्र AI का एक सरल रूप है। हर आम की दो संख्याएँ हैं: look (कितना पीला) और touch (कितना नरम)। नियम "look ≥ 5 और touch ≥ 6" तय करता है कि आम पका है या नहीं, और बिंदु दिखाते हैं कि हर आम नियम की किस तरफ़ है।', 'Rules par chalne wala sorter AI ka ek simple roop hai. Har aam ke do numbers hain: look (kitna peela) aur touch (kitna naram). Rule "look ≥ 5 aur touch ≥ 6" tay karta hai ki aam paka hai ya nahi, aur dots dikhate hain ki har aam rule ki kis taraf hai.'),
+  [T('Inside the loop, before the dot: if (look[i] ≥ 5 and touch[i] ≥ 6) set c to gold, else set c to green.', 'लूप के अंदर, बिंदु से पहले: अगर (look[i] ≥ 5 और touch[i] ≥ 6) तो c को सुनहरा, वरना हरा रखो।', 'Loop ke andar, dot se pehle: agar (look[i] ≥ 5 aur touch[i] ≥ 6) to c ko sunehra, warna hara rakhiye.'),
+    T('The "and" block is in Decisions.', '"और" (and) ब्लॉक फ़ैसले में है।', '"aur" (and) block Faisle mein hai.')],
+  {idea: 'if', check: {colours: true}, starter: program([set('look', list(LOOK)), set('touch', list(TOUCH)), count('i', 0, 9, 1, pu(), mangoAt(v('i')), set('c', 'green'), dot(24, v('c')))]),
+    solution: program([set('look', list(LOOK)), set('touch', list(TOUCH)), count('i', 0, 9, 1, pu(), mangoAt(v('i')),
+      ifElse(and(cmp(item(v('look'), v('i')), '>=', 5), cmp(item(v('touch'), v('i')), '>=', 6)), [set('c', 'gold')], [set('c', 'green')]), dot(24, v('c')))])});
+
+const predictor = limit => program([set('humidity', list([40, 85, 70, 90, 30, 75, 95, 50, 65, 88])), set('rained', list([0, 1, 0, 1, 0, 1, 1, 0, 0, 1])), set('limit', limit), set('right', 0),
+  count('i', 0, 9, 1, ifElse(cmp(item(v('humidity'), v('i')), '>', v('limit')), [set('guess', 1)], [set('guess', 0)]),
+    ifElse(cmp(v('guess'), '==', item(v('rained'), v('i'))), [set('c', 'green'), change('right', 1)], [set('c', 'red')]), pu(), go(op(op(v('i'), '*', 50), '-', 225), 0), dot(30, v('c'))),
+  print(join('Right guesses: ', v('right')))]);
+act('rain-predictor', 12, T('Will it rain? Test your rule', 'बारिश होगी? अपना नियम जाँचो', 'Barish hogi? Apna rule check kariye'),
+  T('Change limit until all 10 days turn green. The program prints how many guesses are right.', 'limit को तब तक बदलो जब तक सारे 10 दिन हरे न हो जाएँ। प्रोग्राम print करता है कि कितने अनुमान सही हैं।', 'Limit ko tab tak badliye jab tak saare 10 din hare na ho jayein. Program print karta hai ki kitne guess sahi hain.'),
+  T('The rule guesses rain when the humidity is more than limit. A green dot means the guess matched what really happened; red means it was wrong. Counting the right guesses tells you how accurate the rule is: this is how people test an AI model.', 'नियम तब बारिश का अनुमान लगाता है जब नमी limit से ज़्यादा हो। हरा बिंदु मतलब अनुमान सच से मेल खाया, लाल मतलब गलत। सही अनुमान गिनने से पता चलता है कि नियम कितना सटीक है: AI मॉडल को ऐसे ही जाँचा जाता है।', 'Rule tab barish ka guess lagata hai jab humidity limit se zyada ho. Hara dot matlab guess sach se match hua, laal matlab galat. Sahi guess ginne se pata chalta hai ki rule kitna accurate hai: AI model ko aise hi check kiya jaata hai.'),
+  [T('Look at the red days: their humidity is 70 and 65, and it did not rain.', 'लाल दिन देखो: उनकी नमी 70 और 65 है, और बारिश नहीं हुई।', 'Laal din dekhiye: unki humidity 70 aur 65 hai, aur barish nahi hui.'),
+    T('Every rainy day has humidity 75 or more. Try limit = 72.', 'हर बारिश वाले दिन नमी 75 या ज़्यादा है। limit = 72 आज़माओ।', 'Har barish wale din humidity 75 ya zyada hai. Limit = 72 try kariye.')],
+  {idea: 'if', check: {colours: true, numbers: true}, starter: predictor(50), solution: predictor(72)});
+
+const EXAMPLES = ['mango', 'mango', 'mango', 'mango', 'mango', 'mango', 'banana', 'apple'];
+const fairCount = adding => program([set('examples', list(EXAMPLES)), ...adding, set('mango', 0), set('banana', 0), set('apple', 0),
+  forEach('f', v('examples'), ifChain([[cmp(v('f'), '==', 'mango'), [change('mango', 1)]], [cmp(v('f'), '==', 'banana'), [change('banana', 1)]]], [change('apple', 1)])),
+  ...fruitBars(['mango', 'banana', 'apple'], ['orange', 'yellow', 'red'], 25), pu(), go(170, 100),
+  ifElse(and(cmp(v('banana'), '==', v('mango')), cmp(v('apple'), '==', v('mango'))), [dot(50, 'green')], [dot(50, 'red')])], barDef());
+act('fair-data', 12, T('Is the data fair?', 'क्या डेटा निष्पक्ष है?', 'Kya data fair hai?'),
+  T('Add 5 bananas and 5 apples to the examples, so every fruit has 6 and the light turns green.', 'उदाहरणों में 5 केले और 5 सेब जोड़ो, ताकि हर फल के 6 हों और बत्ती हरी हो जाए।', 'Examples mein 5 kele aur 5 seb jodiye, taaki har phal ke 6 hon aur light hari ho jaye.'),
+  T('A computer learns from examples. If it sees 6 mangoes but only 1 banana and 1 apple, it becomes good at mangoes and poor at the rest. That is called bias. Fair data has enough examples of every kind.', 'कंप्यूटर उदाहरणों से सीखता है। अगर वह 6 आम पर सिर्फ़ 1 केला और 1 सेब देखे, तो आम में अच्छा और बाकी में कमज़ोर बनता है। इसे पक्षपात (bias) कहते हैं। निष्पक्ष डेटा में हर तरह के काफ़ी उदाहरण होते हैं।', 'Computer examples se seekhta hai. Agar woh 6 aam par sirf 1 kela aur 1 seb dekhe, to aam mein achha aur baaki mein kamzor banta hai. Ise bias kehte hain. Fair data mein har tarah ke kaafi examples hote hain.'),
+  [T('Use "repeat 5" with two "add … to the end of examples" blocks inside: one for banana, one for apple.', '"repeat 5" के अंदर दो "examples के अंत में … जोड़ो" ब्लॉक रखो: एक banana, एक apple।', '"repeat 5" ke andar do "… ko examples ke end mein jodo" blocks rakhiye: ek banana, ek apple.'),
+    T('Put them before the counting starts.', 'इन्हें गिनती शुरू होने से पहले रखो।', 'Inhe ginti shuru hone se pehle rakhiye.')],
+  {idea: 'loop', check: {colours: true}, starter: fairCount([]), solution: fairCount([repeat(5, append('examples', 'banana'), append('examples', 'apple'))])});
+
+const YIELDS = [22, 25, 24, 30, 33, 31, 36];
+const yieldAt = k => op(op(item(v('yields'), k), '*', 8), '-', 200);
+act('harvest-trend', 12, T('Wheat harvest trend', 'गेहूँ की फ़सल का रुझान', 'Gehun ki fasal ka trend'),
+  T('Draw each part of the line green when the harvest went up and red when it went down, and print how many years went up.', 'रेखा का हर हिस्सा हरा बनाओ जब फ़सल बढ़ी और लाल जब घटी, और print करो कि कितने साल फ़सल बढ़ी।', 'Line ka har hissa hara banaiye jab fasal badhi aur laal jab ghati, aur print kariye ki kitne saal fasal badhi.'),
+  T('A line graph shows how data changes over time. Comparing each year with the year before, yields[k] > yields[k − 1], finds the pattern: mostly up, with a few dips.', 'रेखा ग्राफ़ दिखाता है कि डेटा समय के साथ कैसे बदलता है। हर साल की पिछले साल से तुलना, yields[k] > yields[k − 1], पैटर्न दिखाती है: ज़्यादातर बढ़त, कहीं-कहीं गिरावट।', 'Line graph dikhata hai ki data time ke saath kaise badalta hai. Har saal ko pichhle saal se compare karna, yields[k] > yields[k − 1], pattern dikhata hai: zyadatar badhat, kahin-kahin giravat.'),
+  [T('Inside the loop, before "go to": if yields[k] > yields[k − 1], pen colour green and change ups by 1; else pen colour red.', 'लूप के अंदर, "जाओ" से पहले: अगर yields[k] > yields[k − 1] तो पेन हरा और ups को 1 से बदलो; वरना पेन लाल।', 'Loop ke andar, "jao" se pehle: agar yields[k] > yields[k − 1] to pen hara aur ups ko 1 se badliye; warna pen laal.'),
+    T('Set ups to 0 at the start and print it after the loop.', 'शुरू में ups को 0 रखो और लूप के बाद उसे print करो।', 'Shuru mein ups ko 0 rakhiye aur loop ke baad use print kariye.')],
+  {idea: 'if', check: {colours: true, numbers: true}, starter: program([set('yields', list(YIELDS)), ps(4), pu(), go(-210, yieldAt(0)), pd(), count('k', 1, 6, 1, go(op(op(v('k'), '*', 70), '-', 210), yieldAt(v('k'))))]),
+    solution: program([set('yields', list(YIELDS)), set('ups', 0), ps(4), pu(), go(-210, yieldAt(0)), pd(),
+      count('k', 1, 6, 1, ifElse(cmp(item(v('yields'), v('k')), '>', item(v('yields'), op(v('k'), '-', 1))), [pc('green'), change('ups', 1)], [pc('red')]), go(op(op(v('k'), '*', 70), '-', 210), yieldAt(v('k')))),
+      print(join('Years with a bigger harvest: ', v('ups')))])});
+
+const studyLine = (slope, start) => program([set('hours', list([1, 2, 3, 4, 5, 6, 7])), set('marks', list([35, 42, 50, 58, 66, 70, 80])), set('k', 0),
+  forEach('h', v('hours'), pu(), go(op(op(v('h'), '*', 60), '-', 240), op(op(item(v('marks'), v('k')), '*', 4), '-', 200)), dot(14, 'blue'), change('k', 1)),
+  set('slope', slope), set('start', start), pc('purple'), ps(3), pu(), go(-240, op(op(v('start'), '*', 4), '-', 200)), pd(),
+  go(240, op(op(op(op(v('slope'), '*', 8), '+', v('start')), '*', 4), '-', 200)), print(join('Guess for 9 hours: ', op(op(v('slope'), '*', 9), '+', v('start'))))]);
+act('study-line', 12, T('Predict marks with a line', 'रेखा से अंकों का अनुमान', 'Line se marks ka anumaan'),
+  T('Set slope and start so the purple line runs through the dots. The program prints its guess for 9 hours.', 'slope और start ऐसे रखो कि बैंगनी रेखा बिंदुओं के बीच से जाए। प्रोग्राम 9 घंटे का अनुमान print करता है।', 'Slope aur start aise rakhiye ki baingani line dots ke beech se jaye. Program 9 ghante ka anumaan print karta hai.'),
+  T('Each dot is a student: hours of study and marks. The line marks = slope × hours + start is a tiny prediction model. When it fits the dots well, it can guess the marks for hours nobody has tried yet.', 'हर बिंदु एक विद्यार्थी है: पढ़ाई के घंटे और अंक। रेखा marks = slope × hours + start एक छोटा अनुमान-मॉडल है। जब यह बिंदुओं पर ठीक बैठती है, तो उन घंटों के अंकों का अनुमान भी लगा सकती है जो अभी किसी ने नहीं आज़माए।', 'Har dot ek student hai: padhai ke ghante aur marks. Line marks = slope × hours + start ek chhota prediction model hai. Jab ye dots par theek baithti hai, to un ghanton ke marks ka anumaan bhi laga sakti hai jo abhi kisi ne try nahi kiye.'),
+  [T('Each extra hour adds about 7 marks: try slope = 7.', 'हर एक घंटा लगभग 7 अंक जोड़ता है: slope = 7 आज़माओ।', 'Har ek ghanta lagbhag 7 marks jodta hai: slope = 7 try kariye.'),
+    T('With 1 hour the marks are about 36, so start is about 36 − 7 = 29.', '1 घंटे पर अंक लगभग 36 हैं, तो start लगभग 36 − 7 = 29 है।', '1 ghante par marks lagbhag 36 hain, to start lagbhag 36 − 7 = 29 hai.')],
+  {idea: 'variable', check: {colours: true}, starter: studyLine(2, 60), solution: studyLine(7, 29)});
+
+const HEART = ['01100110', '11111111', '11111111', '01111110', '00111100', '00011000'];
+const cell = () => [pu(), go(op(op(v('c'), '*', 30), '-', 120), op(90, '-', op(v('r'), '*', 30))), pd(), fill('red', square(30))];
+act('pixel-heart', 12, T('A picture made of numbers', 'संख्याओं से बना चित्र', 'Numbers se bani picture'),
+  T('Fill a square only where the row has a "1", to show the hidden picture.', 'सिर्फ़ वहीं खाना भरो जहाँ पंक्ति में "1" है, ताकि छिपा चित्र दिखे।', 'Sirf wahin khaana bhariye jahan row mein "1" hai, taaki chhupi picture dikhe.'),
+  T('A camera keeps a picture as numbers, one for each tiny square (a pixel). Here 1 means coloured and 0 means empty. AI that "sees" photos starts from numbers like these.', 'कैमरा चित्र को संख्याओं के रूप में रखता है, हर छोटे खाने (पिक्सेल) के लिए एक संख्या। यहाँ 1 मतलब रंगीन और 0 मतलब खाली। फ़ोटो "देखने" वाला AI ऐसी ही संख्याओं से शुरू करता है।', 'Camera picture ko numbers ke roop mein rakhta hai, har chhote khaane (pixel) ke liye ek number. Yahan 1 matlab rangeen aur 0 matlab khaali. Photo "dekhne" wala AI aisi hi numbers se shuru karta hai.'),
+  [T('rows[r][c] is the character in row r, column c.', 'rows[r][c] पंक्ति r, स्तंभ c का अक्षर है।', 'rows[r][c] row r, column c ka character hai.'),
+    T('Put the square blocks inside: if rows[r][c] == "1".', 'खाने वाले ब्लॉक इसके अंदर रखो: अगर rows[r][c] == "1"।', 'Square wale blocks iske andar rakhiye: agar rows[r][c] == "1".')],
+  {idea: 'nested', check: {colours: true}, starter: program([set('rows', list(HEART)), count('r', 0, 5, 1, count('c', 0, 7, 1, ...cell()))]),
+    solution: program([set('rows', list(HEART)), count('r', 0, 5, 1, count('c', 0, 7, 1, ifElse(cmp(item(item(v('rows'), v('r')), v('c')), '==', '1'), cell())))])});
+
+const nearest = search => program([set('cx', list([150, -150, 60])), set('cy', list([-100, 100, 150])), set('colours', list(['orange', 'blue', 'green'].map(colour))),
+  set('sx', 100), set('sy', 50), set('best', 0), set('bestd', 1000000),
+  count('i', 0, 2, 1, pu(), go(item(v('cx'), v('i')), item(v('cy'), v('i'))), dot(40, item(v('colours'), v('i'))), ...search),
+  go(v('sx'), v('sy')), dot(20, 'black'), pd(), pc(item(v('colours'), v('best'))), ps(4), go(item(v('cx'), v('best')), item(v('cy'), v('best')))]);
+const square2 = a => op(a, '**', 2);
+act('nearest-club', 12, T('Which club? Find the nearest', 'कौन सा क्लब? सबसे पास वाला ढूँढो', 'Kaunsa club? Sabse paas wala dhoondhiye'),
+  T("Find the club closest to the new student and draw the line to it in that club's colour.", 'नए विद्यार्थी के सबसे पास वाला क्लब ढूँढो और उस तक उसी क्लब के रंग में रेखा बनाओ।', 'Naye student ke sabse paas wala club dhoondhiye aur us tak usi club ke rang mein line banaiye.'),
+  T('Each club is a point: x shows how much its members like sport, y how much they like puzzles. The new student joins the nearest club. Distance² = (x2 − x1)² + (y2 − y1)². Choosing by the nearest example is a real AI method called "nearest neighbour".', 'हर क्लब एक बिंदु है: x बताता है कि सदस्यों को खेल कितना पसंद है, y कि पहेलियाँ कितनी। नया विद्यार्थी सबसे पास वाले क्लब में जाता है। दूरी² = (x2 − x1)² + (y2 − y1)²। सबसे पास वाले उदाहरण से चुनना AI का एक असली तरीका है, जिसे "nearest neighbour" कहते हैं।', 'Har club ek point hai: x batata hai ki members ko khel kitna pasand hai, y ki puzzles kitni. Naya student sabse paas wale club mein jaata hai. Doori² = (x2 − x1)² + (y2 − y1)². Sabse paas wale example se chunna AI ka ek asli tareeka hai, jise "nearest neighbour" kehte hain.'),
+  [T('Inside the loop: d = (cx[i] − sx)² + (cy[i] − sy)². If d < bestd, set best to i and bestd to d.', 'लूप के अंदर: d = (cx[i] − sx)² + (cy[i] − sy)²। अगर d < bestd, तो best को i और bestd को d रखो।', 'Loop ke andar: d = (cx[i] − sx)² + (cy[i] − sy)². Agar d < bestd, to best ko i aur bestd ko d rakhiye.'),
+    T('The line at the end already goes to club "best".', 'आख़िर की रेखा पहले से क्लब "best" तक जाती है।', 'Aakhir ki line pehle se club "best" tak jaati hai.')],
+  {idea: 'if', check: {colours: true}, starter: nearest([]),
+    solution: nearest([set('d', op(square2(op(item(v('cx'), v('i')), '-', v('sx'))), '+', square2(op(item(v('cy'), v('i')), '-', v('sy'))))), ifElse(cmp(v('d'), '<', v('bestd')), [set('best', v('i')), set('bestd', v('d'))])])});
+
+const READINGS = [31, 32, 999, 30, 33, -40, 34, 32];
+const cleanData = keep => program([set('readings', list(READINGS)), set('good', list([])), forEach('t', v('readings'), ...keep),
+  set('x', -210), forEach('t', v('good'), pu(), go(v('x'), op(op(v('t'), '*', 5), '-', 100)), dot(16, 'blue'), change('x', 60)),
+  set('avg', op(listMath('sum', v('good')), '/', len(v('good')))), print(join('Average temperature: ', v('avg'))), ...avgLine(5, 100)]);
+act('clean-sensor', 12, T('Clean the sensor data', 'सेंसर का डेटा साफ़ करो', 'Sensor ka data saaf kariye'),
+  T('Keep only readings from 0 to 50 in the list good, then plot them and print their average.', 'सूची good में सिर्फ़ 0 से 50 तक की रीडिंग रखो, फिर उन्हें बिंदुओं से दिखाओ और उनका औसत print करो।', 'List good mein sirf 0 se 50 tak ki readings rakhiye, phir unhe dots se dikhaiye aur unka average print kariye.'),
+  T('Our school weather station sent 999 and -40 by mistake: a loose wire. Wrong readings spoil the average, and any AI that learns from them. Checking data before using it is called cleaning the data.', 'हमारे स्कूल के मौसम-स्टेशन ने गलती से 999 और -40 भेज दिए: एक ढीला तार। गलत रीडिंग औसत को बिगाड़ देती हैं, और उनसे सीखने वाले किसी भी AI को भी। इस्तेमाल से पहले डेटा जाँचने को डेटा साफ़ करना कहते हैं।', 'Hamare school ke weather station ne galti se 999 aur -40 bhej diye: ek dheela taar. Galat readings average ko bigaad deti hain, aur unse seekhne wale kisi bhi AI ko bhi. Use karne se pehle data check karne ko data saaf karna kehte hain.'),
+  [T('In the first loop, add t to good only if t ≥ 0 and t ≤ 50.', 'पहले लूप में t को good में तभी जोड़ो जब t ≥ 0 और t ≤ 50 हो।', 'Pehle loop mein t ko good mein tabhi jodiye jab t ≥ 0 aur t ≤ 50 ho.')],
+  {idea: 'if', check: {colours: true, numbers: true}, starter: cleanData([append('good', v('t'))]),
+    solution: cleanData([ifElse(and(cmp(v('t'), '>=', 0), cmp(v('t'), '<=', 50)), [append('good', v('t'))])])});
+
 export const ACTIVITIES = A.map((activity, index) => ({...activity, number: index + 1}));
 export const activityById = id => ACTIVITIES.find(activity => activity.id === id);
 export const FREE_PLAY = {id: 'sandbox', level: 0, number: 0, title: T('Free play', 'खुला खेल', 'Khula khel'), goal: T('Build anything. There is no check here.', 'कुछ भी बनाओ। यहाँ कोई जाँच नहीं है।', 'Kuch bhi banaiye. Yahan koi check nahi hai.'), explain: T('Use any blocks or switch to text and write Python yourself.', 'कोई भी ब्लॉक लगाओ या टेक्स्ट में जाकर ख़ुद Python लिखो।', 'Koi bhi block lagaiye ya text mein jaakar khud Python likhiye.'), hints: [], check: null, starter: program([repeat(4, fd(100), lt(90))]), solution: null};
@@ -492,5 +638,12 @@ export const CT_TAGS = {
   'write-name': ['6-8', 'dec', 25], 'ask-name': ['6-8', 'alg', 25], 'fn-square': ['7-8', 'abs dec', 30], 'fn-size': ['7-8', 'abs dec', 30],
   'fn-polygon': ['7-8', 'abs dec', 30], 'fn-flower': ['7-8', 'abs dec', 30], 'fn-stars': ['7-8', 'abs dec', 30], confetti: ['7-8', 'alg', 30],
   'random-walk': ['7-8', 'alg', 30], stripes: ['7-8', 'alg pat', 30], 'random-stars': ['7-8', 'alg', 30], chessboard: ['7-8', 'alg pat', 30],
-  honeycomb: ['7-8', 'dec pat', 40], clock: ['7-8', 'dec pat', 40], snowflake: ['7-8', 'dec pat', 40], free: ['5-8', 'dec abs', 30]
+  honeycomb: ['7-8', 'dec pat', 40], clock: ['7-8', 'dec pat', 40], snowflake: ['7-8', 'dec pat', 40], free: ['5-8', 'dec abs', 30],
+  // Build 21 – Level 12 "Data and AI" (CBSE AI units: ai6-1 AI around us, ai6-2 data basics, ai6-3 patterns and
+  // decisions, ai7-1 how AI predicts, ai7-3 charts, ai7-4 fair AI, ai8-1 project steps, ai8-2 AI tools, ai8-3 fair data)
+  'rain-chart': ['6-7', 'ai6-2 ai7-3', 30], 'top-seller': ['6-8', 'ai6-3 ai7-3', 30], 'sleep-survey': ['6-7', 'ai6-2 ai7-3', 35],
+  'fruit-votes': ['6-7', 'ai6-2 ai6-3', 30], 'day-pie': ['7-8', 'ai7-3', 35], 'mango-sorter': ['6-8', 'ai6-3 ai7-1', 35],
+  'rain-predictor': ['7-8', 'ai7-1 ai8-1', 35], 'fair-data': ['7-8', 'ai7-4 ai8-3', 35], 'harvest-trend': ['7-8', 'ai6-3 ai7-3', 35],
+  'study-line': ['8', 'ai7-1 ai7-3', 35], 'pixel-heart': ['6-7', 'ai6-1 ai7-1', 30], 'nearest-club': ['8', 'ai7-1 ai8-2', 40],
+  'clean-sensor': ['8', 'ai6-2 ai8-3', 35]
 };

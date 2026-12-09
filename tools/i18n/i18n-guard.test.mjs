@@ -150,7 +150,8 @@ test('inline three-language texts (Challenge t3, lesson copy) are complete', () 
 // placeholder written as plain English fail here. Add the words to src/i18n/shell.js or src/junior/i18n.js instead.
 // (Build 18: every KG screen, the grown-ups' area included)
 const TRANSLATED = ['src/App.jsx', 'src/components/StudentStart.jsx', 'src/components/ZuniWelcome.jsx', 'src/ProjectLibrary.jsx', 'src/junior/JuniorEditor.jsx', 'src/kg/KGCourse.jsx', 'src/kg/LessonPlayer.jsx', 'src/kg/Stage.jsx', 'src/i18n/LangSwitch.jsx', 'src/celebrations/MascotCompanion.jsx', 'src/celebrations/CelebrationCard.jsx',
-  'src/kg/AdultArea.jsx', 'src/kg/StoryMaker.jsx', 'src/kg/Turns.jsx', 'src/kg/ParentCard.jsx', 'src/kg/FloorMat.jsx'];
+  'src/kg/AdultArea.jsx', 'src/kg/StoryMaker.jsx', 'src/kg/Turns.jsx', 'src/kg/ParentCard.jsx', 'src/kg/FloorMat.jsx',
+  'src/pyblocks/DebugPanel.jsx'];   // Build 21: the step debugger
 const ALLOWED_LITERALS = new Set(['DUET', 'Language · भाषा · Bhasha']);
 // expressions inside a template-literal label: a call of a translation helper, or a value that is already one
 const TRANSLATED_EXPR = /^(?:st|jt|t|T|text|words|blockHelp|animalName|kgBlockWord|unitTitle|unitAbout|countCardLabel|[a-z]\w*Label)\(/;
