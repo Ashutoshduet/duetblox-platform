@@ -7,6 +7,7 @@ import * as Hi from 'blockly/msg/hi';
 import {readFile, access} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {applyLocale, defineBlocks, codeFromState} from './blocks.js';
+import {pythonToBlocks} from './pyparse.js';
 
 export const Blockly = BlocklyModule.setLocale ? BlocklyModule : BlocklyModule.default;
 export {pythonGenerator};
@@ -15,6 +16,8 @@ export function setup(locale = 'en') {
   defineBlocks(Blockly, pythonGenerator, Order);
 }
 export const generate = state => codeFromState(Blockly, pythonGenerator, state);
+// Build 21: Python text back to blocks, with the generator's own list of names it would rename
+export const toBlocks = code => pythonToBlocks(code, {reserved: pythonGenerator.RESERVED_WORDS_});
 
 const runtimeDir = fileURLToPath(new URL('../../public/python/runtime/', import.meta.url));
 export async function runtimeAvailable() {

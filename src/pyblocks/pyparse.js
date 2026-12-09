@@ -149,6 +149,16 @@ export function tokenize(source) {
   return {logical, physical, stringLines, text};
 }
 
+// Takes `width` columns of leading spaces / tabs off a line (a tab counts to the next multiple of 8).
+function stripColumns(line, width) {
+  let col = 0, k = 0;
+  while (k < line.length && col < width && (line[k] === ' ' || line[k] === '\t' || line[k] === '\f')) {
+    const next = line[k] === '\t' ? col + 8 - (col % 8) : col + 1;
+    if (next > width) break;
+    col = next; k++;
+  }
+  return line.slice(k);
+}
 function widthOf(indent) {
   let width = 0;
   for (const ch of indent) width = ch === '\t' ? width + 8 - (width % 8) : width + 1;
@@ -202,7 +212,7 @@ function buildSuites(logical) {
           if (isComment(logical[at]) && logical[at].width <= width) {const next = nextCode(at + 1); if (!next || next.width <= width) break;}
           lines.push(logical[at++]);
         }
-        items.push({kind: 'raw', line: lines[0], lines, why: 'indent'});
+        items.push({kind: 'raw', line: lines[0], lines, why: 'indent', keep: width});
         continue;
       }
       at++;
@@ -547,23 +557,26 @@ class Converter {
 
   // ---- source text of nodes and lines
   slice(node) {return this.text.slice(node.start, node.end);}
-  rawText(lines) {
-    // the item's own physical lines, its first line's indent taken off every line that has it (never inside a string)
+  rawText(lines, keep = null) {
+    // the item's own physical lines, its first line's indent taken off every line that has it (never inside a string);
+    // lines indented more than their suite allows keep the extra indent (keep = the suite's width), so Python still
+    // says IndentationError there, as it did before
     const first = lines[0], indent = first.indent, out = [];
     const all = this.physical;
     const from = Math.min(...lines.map(l => l.first)), to = Math.max(...lines.map(l => l.last));
     for (let n = from; n <= to; n++) {
       const line = all[n];
       if (this.stringLines.has(n)) {out.push(line); continue;}
-      if (line.startsWith(indent)) out.push(line.slice(indent.length));
+      if (keep !== null) out.push(stripColumns(line, keep));
+      else if (line.startsWith(indent)) out.push(line.slice(indent.length));
       else out.push(line.replace(/^[ \t\f]+/, ''));
     }
     while (out.length && !out.at(-1).trim()) out.pop();
     return out.join('\n');
   }
-  raw(lines, why) {
+  raw(lines, why, keep = null) {
     this.raws++;
-    return {type: 'py_raw', extraState: {code: this.rawText(lines)}, __why: why};
+    return {type: 'py_raw', extraState: {code: this.rawText(lines, keep)}, __why: why};
   }
   rawValue(node) {
     const code = this.slice(node);
@@ -741,7 +754,7 @@ class Converter {
     const L = item.line;
     if (L.error) return this.raw(item.lines, L.error);
     if (item.kind === 'comment') return this.note(L);
-    if (item.kind === 'raw') return this.raw(item.lines, item.why);
+    if (item.kind === 'raw') return this.raw(item.lines, item.why, item.keep);
     if (L.comments.some(c => c.inner)) return this.raw(item.lines, 'comment inside a statement');
     const trailing = L.comments.length ? this.note(L, L.comments.at(-1).text) : null;
     let blocks;
