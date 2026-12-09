@@ -237,3 +237,13 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
  .app.fit-screen .classroom-grid{grid-template-columns:repeat(4,minmax(250px,1fr));grid-auto-rows:minmax(0,1fr);overflow-x:auto}
  .app.fit-screen .boards-page>.page-heading p,.app.fit-screen .boards-page>.page-heading .eyebrow{display:none}
 }
+/* Build 28: the Blocks editor (Scratch-based) gets every pixel the window has */
+.app.fit-screen .editor-panel.visible{min-height:0}
+.app.fit-screen .editor-panel.visible>iframe{min-height:200px}
+@media (max-height:560px){
+ .app.fit-screen .editor-panel .studio-heading{padding:4px 12px}
+ .app.fit-screen .editor-panel .studio-eyebrow,.app.fit-screen .editor-panel .studio-heading h1,.app.fit-screen .editor-panel .studio-heading h2{display:none}
+ .app.fit-screen .editor-panel .block-startbar{padding:4px 12px}
+ .app.fit-screen .editor-panel .block-startbar>span,.app.fit-screen .coding-live-label{display:none}
+ .app.fit-screen .editor-panel.visible>iframe{min-height:150px}
+}
