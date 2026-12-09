@@ -10,6 +10,13 @@
 #                                 the APK's asset list against its own offline list and app-pack.json
 #   b27-run.sh jvm                LinksTest (javac + java) on the jugnu-android shell sources
 #   b27-run.sh e2e <part> <lang>  tests/android/jugnu-app.cjs: part start | code | notes | kg | python, lang en | hi | hg
+#   b27-run.sh rebuild-a          (when the AAB is not on the computer yet) the app's web build of the branch on this
+#                                 computer: vite build with DUETBLOX_TARGET=android (node_modules and the Scratch runtime
+#                                 entry of $HOME/b21 are only read)
+#   b27-run.sh rebuild-b          tools/android/app-pack.mjs on it + the live vendor files of $HOME/b21/site (each checked
+#                                 against the live pack) → $HOME/b27/vmpack; its content id (every file but the AGPL source
+#                                 zip, whose bytes carry the time it was zipped) must be the AAB's: c1dee7817b426fe3d84d
+#                                 (ROOT=$HOME/b27/vmpack for e2e then tests exactly the AAB's web files)
 #   b27-run.sh clean              delete this build's own VM temp folders ($HOME/b27, /tmp/claude-0/b27)
 # Every browser aborts requests that are not to 127.0.0.1; /licences.json is the test's own list (a random test code that
 # exists only inside one run – never printed, never saved, never a real school code).
@@ -55,6 +62,12 @@ PYEOF
   e2e)
     SECONDS=0; ROOT=$B/app PART=$2 APPLANG=$3 SHOTS=$B/shots PORT=${PORT:-8996} timeout 42 node $B/repo/tests/android/jugnu-app.cjs 2>&1 | grep -E "${GREP:-^FAIL|passed|PASS}" | cut -c1-200
     echo "[e2e $2 $3] ${SECONDS}s" ;;
+  rebuild-a)
+    cd $B/repo && ln -sfn $HOME/b21/repo/node_modules node_modules && mkdir -p public/scratch && cp $HOME/b21/site/duetblox/scratch/runtime-entry.json public/scratch/
+    rm -rf $T/dist && SECONDS=0 && DUETBLOX_TARGET=android DUETBLOX_BASE_PATH=/duetblox/ timeout 42 node node_modules/vite/bin/vite.js build --outDir $T/dist --emptyOutDir > $T/vite.log 2>&1; echo "vite (android): exit $? in ${SECONDS}s $(grep -m1 -o 'built in [0-9.]*s' $T/vite.log) · $(ls $T/dist/assets 2>/dev/null | wc -l) assets" ;;
+  rebuild-b)
+    curl -sS -m 30 -o $B/live-pack.json https://duetpower.in/duetblox/offline-manifest.json && cd $B/repo && SECONDS=0 && timeout 42 node tools/android/app-pack.mjs . $T/dist $HOME/b21/site $B/live-pack.json $B/vmpack > $T/pack.out 2>&1; echo "app-pack: exit $? in ${SECONDS}s"; grep -E '"(version|files|MiB|vendorFromLive)"' $T/pack.out | tr -d '\n '; echo
+    node -e "const d=require('$B/vmpack/app-pack.json');const c=require('crypto');const l=d.files.filter(f=>f.path!=='source/duetblox-source.zip');const id=c.createHash('sha256').update(JSON.stringify(l)).digest('hex').slice(0,20);console.log('content id', id, l.length, 'files', id==='c1dee7817b426fe3d84d'?'= THE AAB\'S (c1dee7817b426fe3d84d)':'DIFFERS from the AAB (c1dee7817b426fe3d84d)')" ;;
   clean) rm -rf "${B:?}" "${T:?}"; echo "removed $B and $T (this build's own VM temp files)"; df -h $HOME | tail -1 ;;
   *) echo "usage: b27-run.sh df|sync|sums|unpack|static|jvm|e2e <part> <lang>|clean" ;;
 esac
