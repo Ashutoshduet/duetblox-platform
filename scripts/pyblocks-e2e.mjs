@@ -239,9 +239,10 @@ if (want('phone')) {
     const tabOutcome = await runAndWait(tab);
     check(`${name} (${viewport.width}×${viewport.height}) rainbow solution passes`, tabOutcome.pass);
     check(`${name} shows blocks and the drawing together`, await tab.locator('.pyb-pane-blocks').isVisible() && await tab.locator('.pyb-stage-canvas').isVisible());
-    await tab.locator('.pyb-tabs button[data-tab="code"]').locator('visible=true').first().click().catch(() => {});
+    // (a 1920 px panel has no tab bar: the click is skipped after a short wait – Build 21, so a section fits one call)
+    await tab.locator('.pyb-tabs button[data-tab="code"]').locator('visible=true').first().click({timeout: 3000}).catch(() => {});
     check(`${name} shows the Python text`, /turtle\.circle\(r, 180\)/.test(await pythonText(tab)) && await tab.locator('.pyb-code-pre').isVisible());
-    await tab.locator('.pyb-tabs button[data-tab="stage"]').locator('visible=true').first().click().catch(() => {});
+    await tab.locator('.pyb-tabs button[data-tab="stage"]').locator('visible=true').first().click({timeout: 3000}).catch(() => {});
     await tab.screenshot({path: path.join(SHOTS, `${name}-rainbow.png`)});
     check(`${name} has no horizontal page scroll`, await noHorizontalScroll(tab));
     check(`${name} has no console errors`, tabSeen.problems.length === 0, tabSeen.problems.slice(0, 3).join(' | '));
