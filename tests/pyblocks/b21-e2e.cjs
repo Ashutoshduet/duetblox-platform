@@ -203,9 +203,12 @@ const inkOnCanvas = (page) => page.evaluate(() => { const c = document.querySele
       ok('phone: every debugger button is at least 44 px', sizes.every((s) => s >= 44), sizes.join(','));
       ok('phone: the current line is shown in the panel (no need to switch tabs)', (await page.locator('.pyb-debug-line').innerText()).trim().length > 4);
       ok('phone: no horizontal page scroll', await noHScroll(page));
+      const runOnScreen = () => page.evaluate(() => {const r = document.querySelector('.pyb-tabs .pyb-run').getBoundingClientRect(), bar = document.querySelector('.pyb-tabs').getBoundingClientRect(); return r.width > 40 && r.right <= Math.min(innerWidth, bar.right) + 1;});
+      ok('phone: Run and Steps both fit in the tab bar', await runOnScreen());
       await page.setViewportSize({width: 360, height: 740});
       await sleep(300);
       ok('360 px: no horizontal page scroll', await noHScroll(page));
+      ok('360 px: Run still fits in the tab bar', await runOnScreen());
       await shot(page, 'debug-phone-en');
     }
     if (PART === 'panel') {

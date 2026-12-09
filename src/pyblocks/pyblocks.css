@@ -210,7 +210,9 @@
  .pyb-tabs>button[aria-pressed=true]{background:#dcefe4;color:#0f5a43;box-shadow:inset 0 0 0 1px #8fc0a6}
  .pyb-tabs>.pyb-run{flex:none;background:var(--pyb-green);color:#fff;padding:4px 14px}
  .pyb-tabs>.pyb-run.is-stop{background:#b3261e}
- .pyb-tabs>.pyb-steps-tab{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:42px;border-radius:9px;background:#e8f0ff;color:#1d4ed8;font-size:12px;font-weight:700;padding:4px 10px}
+ .pyb-tabs>.pyb-steps-tab{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:42px;border-radius:9px;background:#e8f0ff;color:#1d4ed8;font-size:12px;font-weight:700;padding:4px 10px}
+ .pyb-tabs>.pyb-steps-tab span{display:none}
+ .pyb-tabs>button{min-width:0}
  .pyb-run-bar .pyb-debug-start{display:none}
  .pyb-debug-button span{display:none}
  .pyb-debug-button.is-main span{display:inline}
@@ -225,6 +227,12 @@
  .pyb-speed{margin-left:0;flex:1;justify-content:flex-end}
  .pyb-speed input{flex:1;max-width:180px}
  .pyb-drawer{width:100%}
+}
+/* Build 21: with the Steps button the phone tab bar keeps Run on screen: the three view tabs show their icons only
+   (their words stay for screen readers). */
+@media (max-width:520px){
+ .pyb-tabs>button[data-tab]{font-size:0;gap:0}
+ .pyb-tabs>button[data-tab] svg{width:20px;height:20px}
 }
 @media (max-width:420px){
  .pyb-activities-button span{display:none}
