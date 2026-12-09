@@ -40,7 +40,10 @@ export async function loadPython() {
     py.runPython(`import sys, random\nsys.modules.pop('turtle', None)\nimport turtle as _duet_turtle\n_duet_turtle._begin(${JSON.stringify(PROGRAM_NAME)})\n${seed === null ? 'random.seed()' : `random.seed(${seed})`}`);
     const globals = py.toPy({__name__: '__main__'});
     let error = null, limited = false;
-    if (trace) py.runPython(`import _duet_debug\n_duet_debug.start(_duet_turtle._events, ${JSON.stringify(PROGRAM_NAME)}, ${limit})`);
+    if (trace) {
+      py.globals.set('_duet_debug_source', code);
+      py.runPython(`import _duet_debug\n_duet_debug.start(_duet_turtle._events, ${JSON.stringify(PROGRAM_NAME)}, ${limit}, _duet_debug_source)\ndel _duet_debug_source`);
+    }
     try {await py.runPythonAsync(code, {globals, filename: PROGRAM_NAME});}
     catch (problem) {error = describeError(problem.message);}
     finally {if (trace) limited = py.runPython('_duet_debug.stop()') === true; globals.destroy();}

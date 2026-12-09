@@ -55,7 +55,10 @@ self.onmessage = async ({data}) => {
     const globals = runtime.toPy({__name__: '__main__'});
     const started = performance.now();
     let error = null, limited = false;
-    if (steps) runtime.runPython(`import _duet_debug\n_duet_debug.start(_duet_turtle._events, ${JSON.stringify(PROGRAM_NAME)}, ${limit})`);
+    if (steps) {
+      runtime.globals.set('_duet_debug_source', code);
+      runtime.runPython(`import _duet_debug\n_duet_debug.start(_duet_turtle._events, ${JSON.stringify(PROGRAM_NAME)}, ${limit}, _duet_debug_source)\ndel _duet_debug_source`);
+    }
     try {
       const result = await runtime.runPythonAsync(code, {globals, filename: PROGRAM_NAME});
       result?.destroy?.();

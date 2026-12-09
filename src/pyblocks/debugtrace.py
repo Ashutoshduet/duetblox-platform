@@ -13,6 +13,7 @@ A value is [short_text, kind, length]: kind n number, s text, b True/False, l li
 globals_changed holds only the names whose value changed since the last step (null: the name is gone).
 """
 
+import ast as _ast
 import sys as _sys
 import types as _types
 
@@ -20,7 +21,7 @@ LIMIT = 2000
 MAX_NAMES = 30
 _SKIP = (_types.ModuleType, _types.FunctionType, _types.BuiltinFunctionType, _types.MethodType, type)
 _state = {'program': 'my_drawing.py', 'events': None, 'steps': 0, 'limit': LIMIT, 'last': {}, 'globals': None,
-          'limited': False}
+          'limited': False, 'spans': None, 'positions': {}}
 
 
 class StepLimit(BaseException):
@@ -93,7 +94,26 @@ def _changed(now):
     return delta
 
 
+def _real(frame):
+    """True when the instruction about to run comes from the student's own text.  The runtime that runs the program
+    adds a few instructions of its own (reported on line 1); their source positions match no part of the program."""
+    spans = _state['spans']
+    if spans is None:
+        return True
+    code = frame.f_code
+    positions = _state['positions'].get(code)
+    if positions is None:
+        positions = list(code.co_positions())
+        _state['positions'][code] = positions
+    k = frame.f_lasti // 2
+    if k < 0 or k >= len(positions) or positions[k][0] is None:
+        return True
+    return tuple(positions[k]) in spans
+
+
 def _step(frame):
+    if not _real(frame):
+        return
     _state['steps'] += 1
     if _state['steps'] > _state['limit']:
         _state['limited'] = True
@@ -124,10 +144,23 @@ def _tracer(frame, event, arg):
     return _local
 
 
-def start(events, program, limit=LIMIT):
+def _spans(source):
+    try:
+        tree = _ast.parse(source)
+    except (SyntaxError, ValueError):
+        return None
+    spans = set()
+    for node in _ast.walk(tree):
+        if getattr(node, 'end_col_offset', None) is not None and getattr(node, 'lineno', None) is not None:
+            spans.add((node.lineno, node.end_lineno, node.col_offset, node.end_col_offset))
+    return spans
+
+
+def start(events, program, limit=LIMIT, source=None):
     """Called by the worker just before the student's program runs."""
     _state.update({'program': program, 'events': events, 'steps': 0, 'limit': max(10, min(int(limit), 20000)),
-                   'last': {}, 'globals': None, 'limited': False})
+                   'last': {}, 'globals': None, 'limited': False, 'spans': _spans(source) if source else None,
+                   'positions': {}})
     _sys.settrace(_tracer)
 
 
@@ -139,5 +172,5 @@ def stop():
     if _state['events'] is not None:
         _state['events'].append(['E', -1, delta, 0])
     limited = _state['limited']
-    _state.update({'events': None, 'globals': None, 'last': {}})
+    _state.update({'events': None, 'globals': None, 'last': {}, 'spans': None, 'positions': {}})
     return limited
