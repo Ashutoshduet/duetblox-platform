@@ -54,7 +54,7 @@
 .zuni-welcome-block-peach {right: 0; bottom: 10%; background: #f3b67c; transform: rotate(15deg);}
 .zuni-welcome-copy {grid-area: copy; align-self: end; min-width: 0;}
 .zuni-welcome-eyebrow {display: block; margin-bottom: 9px; font-size: 10px; font-weight: 750; letter-spacing: 1.1px; line-height: 1.5; color: #705682;}
-.zuni-welcome h2 {margin: 0; font-size: clamp(23px, 2.1vw, 29px); font-weight: 800; line-height: 1.2; letter-spacing: -.7px; color: #49305f;}
+.zuni-welcome h2 {margin: 0; font-size: clamp(23px, calc(2.1vw / var(--z, 1)), 29px); font-weight: 800; line-height: 1.2; letter-spacing: -.7px; color: #49305f;}
 .home-intro .zuni-welcome-copy p {margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #665372;}
 .zuni-welcome-action {grid-area: action; align-self: start; min-width: 0;}
 .zuni-welcome-start {

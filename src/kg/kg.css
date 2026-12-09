@@ -1,6 +1,6 @@
 /* the KG course takes the whole screen (no DUETBlox sidebar or top bar for small children) */
 .app.kg-focus .sidebar,.app.kg-focus .topbar,.app.kg-focus .statusbar{display:none}
-.app.kg-focus .app-main{margin-left:0;width:100%;min-height:100vh}
+.app.kg-focus .app-main{margin-left:0;width:100%;min-height:calc(100vh / var(--z, 1))}
 /* DUETBlox KG picture course. Big touch targets, no reading for children, calm animations (transform/opacity only,
    so low-end tablets stay smooth). Sizes follow --b (one picture block). */
 .kg-root{--b:84px;--ink:#3d2c4e;--cream:#fff7ea;position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--cream);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -489,3 +489,9 @@
 .kg-ctl small{font-size:12px;font-weight:700;color:#495057;white-space:nowrap}
 .kg-undo{background:#f08c00}
 @media (max-width:640px),(max-height:520px){.kg-back-btn b{font-size:14px}.kg-back-btn{padding:4px 12px 4px 6px}.kg-ctl small{font-size:11px}}
+
+/* Build 28: big classroom panels – the page zoom (fit-zoom.js) is cancelled here (the course measures children's fingers
+   itself) and the course grows with its own block size instead */
+.kg-root{zoom:calc(1 / var(--z, 1))}
+@media (min-width:2300px) and (min-height:1250px){.kg-root{--b:150px}}
+@media (min-width:3200px) and (min-height:1750px){.kg-root{--b:200px}}

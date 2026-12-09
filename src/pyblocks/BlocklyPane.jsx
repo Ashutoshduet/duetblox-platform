@@ -7,10 +7,20 @@ import * as Hi from 'blockly/msg/hi';
 import {appPath} from '../app-paths.js';
 import {applyLocale, defineBlocks, generatePython, countBlocks, toolbox, makeTheme, codeFromState} from './blocks.js';
 import {pythonToBlocks} from './pyparse.js';
+import {pageZoom} from '../fit-zoom.js';
 
 export const Blockly = BlocklyModule.default?.setLocale ? BlocklyModule.default : BlocklyModule;
 let theme = null;
+// Build 28: on a zoomed classroom panel (fit-zoom.js) Blockly does its own pointer maths, so its area cancels the page
+// zoom (CSS) and grows with its own scale instead; its pop-ups (dropdowns, tooltips, menus) live in a layer that also
+// cancels the zoom, so they open where the finger is.
+function blocklyLayer() {
+  let layer = document.getElementById('duet-blockly-layer');
+  if (!layer) {layer = document.createElement('div'); layer.id = 'duet-blockly-layer'; document.body.appendChild(layer);}
+  return layer;
+}
 export function prepareBlockly(locale) {
+  try {Blockly.common.setParentContainer?.(blocklyLayer());} catch {}
   applyLocale(Blockly, locale, {en: En, hi: Hi});
   defineBlocks(Blockly, pythonGenerator, Order);
   theme ||= makeTheme(Blockly);
@@ -74,7 +84,7 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
     emit(true);
   };
   const inject = () => {
-    const width = host.current.getBoundingClientRect().width || 800;
+    const zoom = pageZoom(), width = (host.current.getBoundingClientRect().width || 800) / zoom;
     const saved = workspace.current ? Blockly.serialization.workspaces.save(workspace.current) : pendingState.current;
     workspace.current?.dispose();
     prepareBlockly(localeRef.current);
@@ -82,7 +92,7 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
     const ws = Blockly.inject(host.current, {
       toolbox: toolbox(), theme, renderer: 'zelos', media: appPath('/pyblocks/media/'), sounds: false,
       trashcan: true, horizontalLayout: layout.current === 'top', toolboxPosition: 'start',
-      zoom: {controls: true, wheel: true, startScale: scaleFor(width), maxScale: 2.2, minScale: 0.4, scaleSpeed: 1.15, pinch: true},
+      zoom: {controls: true, wheel: true, startScale: scaleFor(width) * zoom, maxScale: 2.2 * zoom, minScale: 0.4, scaleSpeed: 1.15, pinch: true},
       move: {scrollbars: true, drag: true, wheel: false},
       grid: {spacing: 28, length: 2, colour: '#dbe7df', snap: false},
       maxTrashcanContents: 30
@@ -127,7 +137,7 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
     inject();
     const observer = new ResizeObserver(() => {
       if (!host.current || !workspace.current) return;
-      const width = host.current.getBoundingClientRect().width;
+      const width = host.current.getBoundingClientRect().width / pageZoom();
       if (width > 0 && layoutFor(width) !== layout.current) inject();
       else Blockly.svgResize(workspace.current);
       placeChipsSoon();

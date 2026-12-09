@@ -1,6 +1,6 @@
 /* DUETBlox Python Blocks. Layout: 3 columns on wide screens, 2 on tablets,
    tabs on phones. Every control is at least 38 px tall for touch panels. */
-.pyb{--pyb-green:#146956;--pyb-green-dark:#0f4f40;--pyb-line:#dbe6de;--pyb-soft:#f3f8f4;--pyb-ink:#213a31;--pyb-muted:#5d7368;display:flex;flex-direction:column;height:calc(100vh - 87px);height:calc(100dvh - 87px);min-height:540px;color:var(--pyb-ink);background:#f7f9f6;overflow:hidden}
+.pyb{--pyb-green:#146956;--pyb-green-dark:#0f4f40;--pyb-line:#dbe6de;--pyb-soft:#f3f8f4;--pyb-ink:#213a31;--pyb-muted:#5d7368;display:flex;flex-direction:column;height:calc(calc(100vh / var(--z, 1)) - 87px);height:calc(calc(100dvh / var(--z, 1)) - 87px);min-height:540px;color:var(--pyb-ink);background:#f7f9f6;overflow:hidden}
 .pyb button{font:inherit}
 .pyb button:focus-visible,.pyb input:focus-visible,.pyb textarea:focus-visible{outline:3px solid #256dba;outline-offset:2px}
 .pyb-head{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--pyb-line);flex-wrap:wrap}
@@ -18,7 +18,7 @@
 .pyb-icon-button:hover:not(:disabled){background:var(--pyb-soft)}
 .pyb-help-toggle{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 11px;border-radius:9px;background:#fff8e6;border:1px solid #efdca7;color:#6f5718;font-size:12px;font-weight:600}
 .pyb-help-toggle.open svg:last-child{transform:rotate(180deg)}
-.pyb-help{padding:10px 16px 12px;background:#fffdf6;border-bottom:1px solid #efe5c4;font-size:13px;line-height:1.6;color:#4a4632;max-height:26vh;overflow:auto}
+.pyb-help{padding:10px 16px 12px;background:#fffdf6;border-bottom:1px solid #efe5c4;font-size:13px;line-height:1.6;color:#4a4632;max-height:calc(26vh / var(--z, 1));overflow:auto}
 .pyb-help>p{max-width:1100px}
 .pyb-idea{font-weight:700;color:#7a5a07}
 .pyb-hints{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px}
@@ -73,7 +73,7 @@
 .pyb-speed{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#3c5c4d;margin-left:auto}
 .pyb-speed input{width:110px;accent-color:var(--pyb-green);height:30px}
 .pyb-speed b{min-width:44px;font-size:11px;color:#2b5544}
-.pyb-stage-box{position:relative;margin:10px auto 0;width:calc(100% - 20px);max-width:max(260px,calc(100dvh - 330px))}
+.pyb-stage-box{position:relative;margin:10px auto 0;width:calc(100% - 20px);max-width:max(260px,calc(calc(100dvh / var(--z, 1)) - 330px))}
 .pyb-stage-canvas{position:relative;width:100%;aspect-ratio:1/1;border-radius:11px;overflow:hidden;border:1px solid #d3e1d8;background:#fff;touch-action:manipulation}
 .pyb-stage-canvas canvas{position:absolute;left:0;top:0}
 .pyb-stage-tools{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -187,11 +187,11 @@
  .pyb:not([data-tab=code]) .pyb-pane-code{display:none}
  .pyb-run-bar .pyb-run-main{display:none}
  .pyb-speed{margin-left:0}
- .pyb-help{max-height:22vh}
+ .pyb-help{max-height:calc(22vh / var(--z, 1))}
 }
 /* Phones and portrait tablets: one view at a time, with a tab bar and a Run button. */
 @media (max-width:820px){
- .pyb{height:auto;min-height:calc(100dvh - 87px);overflow:visible}
+ .pyb{height:auto;min-height:calc(calc(100dvh / var(--z, 1)) - 87px);overflow:visible}
  .pyb-head{padding:9px 12px;gap:8px}
  .pyb-title{order:3;flex-basis:100%;min-width:0}
  .pyb-title h1{font-size:17px}
@@ -219,8 +219,8 @@
  .pyb-main{display:block;padding:8px}
  .pyb-pane{display:none}
  .pyb[data-tab=blocks] .pyb-pane-blocks,.pyb[data-tab=code] .pyb-pane-code,.pyb[data-tab=stage] .pyb-pane-stage{display:flex}
- .pyb-pane-blocks{height:calc(100dvh - 87px - 64px);min-height:430px}
- .pyb-pane-code{height:calc(100dvh - 87px - 64px);min-height:380px}
+ .pyb-pane-blocks{height:calc(calc(100dvh / var(--z, 1)) - 87px - 64px);min-height:430px}
+ .pyb-pane-code{height:calc(calc(100dvh / var(--z, 1)) - 87px - 64px);min-height:380px}
  .pyb-pane-stage{overflow:visible}
  .pyb-run-bar{position:static}
  .pyb-run-bar .pyb-run-main{display:none}
@@ -261,7 +261,7 @@
 .pyb-title-line .pyb-goal{flex:1 1 0;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .pyb-help-toggle{position:relative}
 .pyb-help-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e8a400;color:#fff;font-size:11px;font-weight:700;line-height:1}
-.pyb-head>.pyb-help{position:absolute;top:calc(100% + 6px);right:14px;width:min(600px,calc(100% - 28px));max-height:min(62vh,460px);overflow:auto;z-index:40;border:1px solid #efdca7;border-radius:14px;box-shadow:0 18px 44px #1b3a2e38;padding:10px 16px 14px;background:#fffdf6}
+.pyb-head>.pyb-help{position:absolute;top:calc(100% + 6px);right:14px;width:min(600px,calc(100% - 28px));max-height:min(calc(62vh / var(--z, 1)),460px);overflow:auto;z-index:40;border:1px solid #efdca7;border-radius:14px;box-shadow:0 18px 44px #1b3a2e38;padding:10px 16px 14px;background:#fffdf6}
 .pyb-help-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pyb-help-top strong{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:#5c4a10}
 .pyb-help-top .pyb-icon-button{min-width:34px;min-height:34px;border:0;background:transparent}
@@ -282,7 +282,7 @@
  .pyb-run-bar{position:static;flex:none;flex-wrap:nowrap;min-height:58px}
  .pyb-run-bar .pyb-small-button{flex:none}
  .pyb-speed{min-width:0}
- .pyb-speed input{width:clamp(56px,7vw,110px);flex:0 1 auto;min-width:40px}
+ .pyb-speed input{width:clamp(56px,calc(7vw / var(--z, 1)),110px);flex:0 1 auto;min-width:40px}
  .pyb-slot{height:46px}
  .pyb-stage-area{flex:1 1 0;min-height:96px;container-type:size;display:grid;place-items:center;padding:8px 8px 0}
  .pyb-stage-area>.pyb-stage-box{margin:0;width:min(100cqw,100cqh);max-width:none}
@@ -325,4 +325,12 @@
  .pyb-stage-lower{grid-column:2;grid-row:3;border-top:0;padding-bottom:6px}
  .pyb-stage-lower .pyb-console{margin:6px 6px 0}
 }
-@media (max-width:820px){.pyb-head>.pyb-help{right:8px;width:calc(100% - 16px);max-height:62vh;padding:9px 12px}}
+@media (max-width:820px){.pyb-head>.pyb-help{right:8px;width:calc(100% - 16px);max-height:calc(62vh / var(--z, 1));padding:9px 12px}}
+
+/* Build 28: big classroom panels (fit-zoom.js). Blockly cancels the page zoom and grows with its own scale; its category
+   list grows by the same zoom so it stays easy to tap. */
+.pyb-blockly,.pyb-chips{zoom:calc(1 / var(--z, 1))}
+#duet-blockly-layer{position:fixed;left:0;top:0;width:0;height:0;zoom:calc(1 / var(--z, 1));z-index:100000}
+.pyb .blocklyTreeRow,.pyb .blocklyToolboxCategory{min-height:calc(38px * var(--z, 1))}
+.pyb .blocklyTreeLabel,.pyb .blocklyToolboxCategoryLabel{font-size:calc(13px * var(--z, 1))}
+.pyb-value-chip{font-size:calc(12px * var(--z, 1))}

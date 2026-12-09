@@ -37,7 +37,7 @@ export default function CodeView({code, editable = false, onChange, onRun, runni
     const row = scroller.current.querySelector(`[data-line="${line}"]`);
     if (!row) return;
     const box = scroller.current.getBoundingClientRect(), rect = row.getBoundingClientRect();
-    if (rect.top < box.top + 8 || rect.bottom > box.bottom - 8) scroller.current.scrollTop += rect.top - box.top - box.height / 3;
+    if (rect.top < box.top + 8 || rect.bottom > box.bottom - 8) scroller.current.scrollTop += (rect.top - box.top - box.height / 3) / (scroller.current.currentCSSZoom || 1);
   }, [runningLine, errorLine]);
 
   const replaceSelection = (text, start, end, caret) => {

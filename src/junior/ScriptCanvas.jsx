@@ -65,7 +65,8 @@ export default function ScriptCanvas({scripts, selectedId, renderScript, onSelec
   function pointerPosition(event) {
     const element=viewport.current;if(!element)return null;
     const bounds=element.getBoundingClientRect();
-    return juniorCanvasPoint({clientX:event.clientX,clientY:event.clientY,left:bounds.left+element.clientLeft,top:bounds.top+element.clientTop,scrollLeft:element.scrollLeft,scrollTop:element.scrollTop,zoom});
+    const page=element.currentCSSZoom||1; // Build 28: a zoomed classroom panel – pointer and box are on screen, the canvas is in page pixels
+    return juniorCanvasPoint({clientX:event.clientX,clientY:event.clientY,left:bounds.left+element.clientLeft*page,top:bounds.top+element.clientTop*page,scrollLeft:element.scrollLeft*page,scrollTop:element.scrollTop*page,zoom:zoom*page});
   }
   function dragOverCanvas(event) {
     if(!onCanvasDrop||!event.dataTransfer.types.includes(JUNIOR_DRAG_TYPE)||event.target.closest('.junior-canvas-stack'))return;
@@ -80,13 +81,14 @@ export default function ScriptCanvas({scripts, selectedId, renderScript, onSelec
   function start(event,script,position) {
     if(event.button!==0)return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current={id:script.id,pointerId:event.pointerId,x:event.clientX,y:event.clientY,position,zoom,scrollLeft:viewport.current?.scrollLeft||0,scrollTop:viewport.current?.scrollTop||0,moved:false};
+    const page=viewport.current?.currentCSSZoom||1;
+    drag.current={id:script.id,pointerId:event.pointerId,x:event.clientX,y:event.clientY,position,zoom:zoom*page,page,scrollLeft:(viewport.current?.scrollLeft||0)*page,scrollTop:(viewport.current?.scrollTop||0)*page,moved:false};
     suppressClick.current=false;
   }
   function movedPosition(active,event) {
     return moveJuniorScriptPosition(active.position,
-      (event.clientX-active.x+(viewport.current?.scrollLeft||0)-active.scrollLeft)/active.zoom,
-      (event.clientY-active.y+(viewport.current?.scrollTop||0)-active.scrollTop)/active.zoom);
+      (event.clientX-active.x+(viewport.current?.scrollLeft||0)*(active.page||1)-active.scrollLeft)/active.zoom,
+      (event.clientY-active.y+(viewport.current?.scrollTop||0)*(active.page||1)-active.scrollTop)/active.zoom);
   }
   function move(event) {
     const active=drag.current;if(!active||event.pointerId!==active.pointerId)return;

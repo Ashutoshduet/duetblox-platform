@@ -1,5 +1,6 @@
 import React, {forwardRef, useCallback, useEffect, useImperativeHandle, useRef} from 'react';
 import {TurtleMachine, finalPicture, makeView, drawItem, drawPicture, drawTurtleSprite, WORLD} from './machine.js';
+import {zoomOf} from '../fit-zoom.js';
 
 // Slider 1–10 multiplies the turtle's own speed; 10 draws instantly.
 export const SPEED_FACTORS = [0.3, 0.45, 0.65, 0.85, 1.1, 1.5, 2.2, 3.4, 6, Infinity];
@@ -92,8 +93,11 @@ const TurtleStage = forwardRef(function TurtleStage({targetEvents, showTarget, s
   const resize = useCallback(() => {
     const box = wrap.current?.getBoundingClientRect();
     if (!box) return;
-    const size = Math.max(120, Math.floor(Math.min(box.width, box.height || box.width)));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    // Build 28: on a zoomed classroom panel the box is measured on screen; the canvas is sized in the page's own pixels and
+    // drawn with the zoom added to its sharpness
+    const zoom = zoomOf(wrap.current);
+    const size = Math.max(120, Math.floor(Math.min(box.width, box.height || box.width) / zoom));
+    const dpr = Math.min((window.devicePixelRatio || 1) * zoom, 4);
     if (size === state.current.size && dpr === state.current.dpr) return;
     state.current.size = size; state.current.dpr = dpr;
     state.current.view = makeView(size, size);
