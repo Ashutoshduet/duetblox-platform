@@ -22,3 +22,19 @@
 .dcb-card{max-width:760px;margin:0 auto;background:#fff;border:1px solid #dbe6de;border-radius:14px;padding:20px}
 .dcb-card h1{display:flex;align-items:center;gap:8px;font-size:22px;margin:0 0 6px}
 @media (min-width:1800px){.dcb-brief,.dcb-list{font-size:16px}.dcb-actions .button{min-height:52px;font-size:17px}.dcb-result strong{font-size:26px}}
+
+/* Build 28: the Challenge fits one screen. On laptops and panels the task brief (story, goal, Check, results,
+   messages) is a column of its own beside the panes and scrolls inside itself, so results never push the panes. */
+.dcb .dcb-time{margin:0;flex:none;white-space:nowrap}
+@media (min-width:821px){
+ .pyb.dcb{display:grid;grid-template-columns:clamp(250px,22vw,380px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+ .dcb>.pyb-head{grid-column:1/-1;grid-row:1}
+ .dcb>.dcb-brief,.dcb>.dcb-list{grid-column:1;grid-row:2/4;position:static;width:auto;max-height:none;min-height:0;overflow:auto;box-shadow:none;border:0;border-right:1px solid #efe5c4;border-radius:0;z-index:auto;padding:12px 14px}
+ .dcb>.pyb-tabs{grid-column:2;grid-row:2}
+ .dcb>.pyb-main{grid-column:2;grid-row:3;min-height:0}
+ .dcb .pyb-main{grid-template-columns:minmax(0,1.1fr) minmax(200px,.6fr) minmax(250px,.8fr)}
+ .dcb .pyb-stage-lower{flex-basis:clamp(92px,30%,240px)}
+}
+@media (min-width:821px) and (max-width:1180px){
+ .dcb .pyb-main{grid-template-columns:minmax(0,1fr) minmax(260px,.9fr)}
+}

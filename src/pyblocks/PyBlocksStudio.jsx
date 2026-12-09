@@ -84,7 +84,9 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     if (event.shiftKey && document.activeElement === first) {event.preventDefault(); last.focus();}
     else if (!event.shiftKey && document.activeElement === last) {event.preventDefault(); first.focus();}
   };
-  const [helpOpen, setHelpOpen] = useState(() => !(saved.stars > 0));
+  // Build 28: "How it works" (the description, the key idea and the hints) opens over the work area and starts
+  // closed, so the panes never move when it opens or closes.
+  const [helpOpen, setHelpOpen] = useState(false);
   const [replaced, setReplaced] = useState(null);
   const [copied, setCopied] = useState(false);
   // Build 21: the step debugger – {steps, events, lineBlocks, lines, index, here, playing, limited, problem} or null
@@ -108,6 +110,13 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     return () => {flushSave(); runner.current?.dispose(); runner.current = null;};
   }, []);
   useEffect(() => {if (!active) stopAll();}, [active]);
+  // "How it works" floats over the panes: a tap or click anywhere else closes it (nothing under it moves).
+  useEffect(() => {
+    if (!helpOpen) return undefined;
+    const outside = event => {if (!event.target.closest?.('.pyb-help, .pyb-help-toggle')) setHelpOpen(false);};
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [helpOpen]);
   useEffect(() => {
     const changed = event => {if (event.storageArea === storage && (event.key === PROGRESS_KEY || event.key === null)) store.refresh(event.key === null ? null : event.newValue);};
     window.addEventListener('storage', changed);
@@ -124,7 +133,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     setTextCode(entry.text || '');
     setAnswers(entry.input ?? activity.input ?? '');
     setProblem(null); setResult(null); setOutput([]); setShowDiff(false); setRunningLine(null); setReplaced(null); setMessage(null);
-    setHelpOpen(!(entry.stars > 0) && window.innerWidth > 820);
+    setHelpOpen(false);
     blocks.current?.load(entry.workspace || activity.starter);
     stage.current?.reset();
     if (!activity.solution) {setTarget(null); return;}
@@ -278,7 +287,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     const runSize = blockMode ? (fresh?.blocks ?? blockCode.blocks) : codeLines(runCode);
     const runMode = blockMode ? 'blocks' : 'text', id = activity.id;
     setProblem(null); setResult(null); setShowDiff(false); setOutput([]); outputBuffer.current = [];
-    if (window.innerHeight < 900) setHelpOpen(false);
+    setHelpOpen(false);
     blocks.current?.warn(null);
     if (window.innerWidth <= 1180) setTab('stage');
     setRunState('running');
@@ -404,30 +413,31 @@ export default function PyBlocksStudio({active = true, onStatus}) {
 
   return <div className="pyb" data-tab={tab} lang={locale === 'hg' ? 'hi-Latn' : locale}>
     <header className="pyb-head">
-      <button ref={activitiesButton} className="pyb-activities-button" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer}><List size={18}/><span>{L('activities')}</span><small>{stats.done}/{stats.total}</small></button>
+      <button ref={activitiesButton} className="pyb-activities-button" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer} aria-label={`${L('activities')} ${stats.done}/${stats.total}`}><List size={18}/><span>{L('activities')}</span><small>{stats.done}/{stats.total}</small></button>
       <div className="pyb-title">
         <div className="pyb-eyebrow">{activity.level ? `${L('level', {n: activity.level})} · ${tr(level?.title, locale)} · ${L('activityNumber', {n: activity.number})}` : L('freePlay')}</div>
-        <h1>{tr(activity.title, locale)} {saved.stars > 0 && <Stars count={saved.stars} size={15} label={`${saved.stars} / 3`}/>}</h1>
-        <p className="pyb-goal">{tr(activity.goal, locale)}</p>
+        <div className="pyb-title-line"><h1>{tr(activity.title, locale)}</h1>{saved.stars > 0 && <Stars count={saved.stars} size={15} label={`${saved.stars} / 3`}/>}<p className="pyb-goal" title={tr(activity.goal, locale)}>{tr(activity.goal, locale)}</p></div>
       </div>
       <div className="pyb-head-actions">
         <button className="pyb-icon-button pyb-step" onClick={() => step(-1)} disabled={index <= 0} aria-label={L('previous')} title={L('previous')}><ArrowLeft size={18}/></button>
         <button className="pyb-icon-button pyb-step" onClick={() => step(1)} disabled={index >= ALL.length - 1} aria-label={L('next')} title={L('next')}><ArrowRight size={18}/></button>
-        <button className={`pyb-help-toggle ${helpOpen ? 'open' : ''}`} aria-expanded={helpOpen} aria-controls={ids.help} onClick={() => setHelpOpen(value => !value)}><Lightbulb size={16}/><span>{L('explain')}</span><ChevronDown size={15}/></button>
+        <button className={`pyb-help-toggle ${helpOpen ? 'open' : ''}`} aria-expanded={helpOpen} aria-controls={ids.help} onClick={() => setHelpOpen(value => !value)}><Lightbulb size={16}/><span>{L('explain')}</span>{hintsShown < activity.hints.length && <small className="pyb-help-count" aria-hidden="true">{activity.hints.length - hintsShown}</small>}<ChevronDown size={15}/></button>
         <div className="learn-languages pyb-languages" role="group" aria-label="Language / भाषा">
           {[['en', 'en', 'English', 'EN'], ['hi', 'hi', 'हिन्दी', 'हिं'], ['hg', 'hi-Latn', 'Hinglish', 'Hing']].map(([id, lang, full, short]) => <button key={id} lang={lang} aria-pressed={locale === id} aria-label={full} onClick={() => setLessonLocale(id)}><span className="pyb-lang-full">{full}</span><span className="pyb-lang-short" aria-hidden="true">{short}</span></button>)}
         </div>
       </div>
+      {helpOpen && <section className="pyb-help" id={ids.help} aria-label={L('explain')} onKeyDown={event => {if (event.key === 'Escape') {event.stopPropagation(); setHelpOpen(false);}}}>
+        <div className="pyb-help-top"><strong><Lightbulb size={16}/> {tr(activity.title, locale)}</strong><button className="pyb-icon-button" onClick={() => setHelpOpen(false)} aria-label={L('close')} title={L('close')} autoFocus><X size={16}/></button></div>
+        <p className="pyb-help-goal">{tr(activity.goal, locale)}</p>
+        <p>{tr(activity.explain, locale)}{ideaLabel && <span className="pyb-idea"> {L('keyIdea', {idea: ideaLabel})}</span>}</p>
+        {activity.hints.length > 0 && <div className="pyb-hints">
+          {activity.hints.slice(0, hintsShown).map((hint, i) => <p key={i} className="pyb-hint"><Lightbulb size={14}/> {tr(hint, locale)}</p>)}
+          {hintsShown < activity.hints.length ? <button className="pyb-text-button" onClick={() => store.useHint(activity.id)}>{hintsShown ? L('anotherHint') : L('showHint')} ({hintsShown}/{activity.hints.length})</button>
+            : <span className="pyb-muted">{L('noMoreHints')}</span>}
+          {hintsShown >= activity.hints.length && activity.solution && <button className="pyb-text-button" onClick={() => {if (window.confirm(L('solutionConfirm'))) replaceBlocks(activity.solution, 'solution');}}><Wand2 size={14}/> {L('showSolution')}</button>}
+        </div>}
+      </section>}
     </header>
-    {helpOpen && <section className="pyb-help" id={ids.help}>
-      <p>{tr(activity.explain, locale)}{ideaLabel && <span className="pyb-idea"> {L('keyIdea', {idea: ideaLabel})}</span>}</p>
-      {activity.hints.length > 0 && <div className="pyb-hints">
-        {activity.hints.slice(0, hintsShown).map((hint, i) => <p key={i} className="pyb-hint"><Lightbulb size={14}/> {tr(hint, locale)}</p>)}
-        {hintsShown < activity.hints.length ? <button className="pyb-text-button" onClick={() => store.useHint(activity.id)}>{hintsShown ? L('anotherHint') : L('showHint')} ({hintsShown}/{activity.hints.length})</button>
-          : <span className="pyb-muted">{L('noMoreHints')}</span>}
-        {hintsShown >= activity.hints.length && activity.solution && <button className="pyb-text-button" onClick={() => {if (window.confirm(L('solutionConfirm'))) replaceBlocks(activity.solution, 'solution');}}><Wand2 size={14}/> {L('showSolution')}</button>}
-      </div>}
-    </section>}
     {storageError && <p className="pyb-warning" role="status">{L('storageError')}</p>}
 
     <nav className="pyb-tabs" aria-label="Python Blocks views">
@@ -447,8 +457,8 @@ export default function PyBlocksStudio({active = true, onStatus}) {
             <button className="pyb-small-button" onClick={() => {if (window.confirm(L('startAgainConfirm'))) replaceBlocks(activity.starter, 'starter');}}><RotateCcw size={15}/> {L('startAgain')}</button>
           </span>
         </div>
-        {replaced && <div className="pyb-replaced" role="status">{L('replaced')} <button className="pyb-text-button" onClick={undoReplace}>{L('undoReplace')}</button><button className="pyb-icon-button" aria-label={L('close')} onClick={() => setReplaced(null)}><X size={15}/></button></div>}
         <div className={`pyb-blockly-wrap ${mode === 'text' ? 'is-text-mode' : ''}`}>
+          {replaced && <div className="pyb-replaced" role="status">{L('replaced')} <button className="pyb-text-button" onClick={undoReplace}>{L('undoReplace')}</button><button className="pyb-icon-button" aria-label={L('close')} onClick={() => setReplaced(null)}><X size={15}/></button></div>}
           <BlocklyPane ref={blocks} locale={locale} initialState={saved.workspace || activity.starter} onChange={onBlocksChange} onSelect={pickBlock} label={L('blocks')}/>
           {mode === 'text' && <div className="pyb-text-mode-cover"><Type size={28}/><p>{L('textNote')}</p><button className="button secondary" onClick={switchToBlocks}><Blocks size={16}/> {L('toBlocks')}</button></div>}
         </div>
@@ -485,24 +495,32 @@ export default function PyBlocksStudio({active = true, onStatus}) {
             <input id={ids.speed} type="range" min="1" max="10" step="1" value={progress.speed} onChange={event => store.setPrefs({speed: Number(event.target.value)})} aria-valuetext={progress.speed >= 10 ? L('instant') : String(progress.speed)}/>
             <b>{progress.speed >= 10 ? L('instant') : progress.speed}</b></label>
         </div>
-        {debug && <DebugPanel locale={locale} steps={debug.steps} index={debug.index} lineText={debug.lines[(debug.steps[debug.index].line || 1) - 1]} here={debug.here}
-          playing={debug.playing} limited={debug.limited ? L('stepLimit', {n: debug.limited}) : null} problem={Boolean(debug.problem)}
-          onFirst={() => goStep(0)} onBack={() => goStep(debug.index - 1)} onNext={() => goStep(debug.index + 1)}
-          onPlay={() => setDebug(value => value && {...value, playing: !value.playing})} onRunToHere={runToHere} onExit={closeDebug}/>}
-        {result && <Result part="summary" result={result} activity={activity} locale={locale} showDiff={showDiff} onToggleDiff={() => setShowDiff(value => !value)} onNext={index < ALL.length - 1 ? () => step(1) : null}/>}
-        <div className="pyb-stage-box">
-          <TurtleStage ref={stage} targetEvents={target?.events} showTarget={progress.showTarget && Boolean(activity.solution)} showGrid={progress.showGrid} diff={diff} speed={progress.speed} label={L('canvasLabel')}/>
-          <div className="pyb-stage-tools">
-            {activity.solution && <button className="pyb-chip" aria-pressed={progress.showTarget} onClick={() => store.setPrefs({showTarget: !progress.showTarget})} title={L('showTarget')}>{progress.showTarget ? <Eye size={15}/> : <EyeOff size={15}/>} {L('target')}</button>}
-            <button className="pyb-chip" aria-pressed={progress.showGrid} onClick={() => store.setPrefs({showGrid: !progress.showGrid})} title={L('showGrid')}><Grid3x3 size={15}/> {L('grid')}</button>
-            <button className="pyb-chip" onClick={savePng} title={L('savePng')}><ImageDown size={15}/> PNG</button>
+        {/* Build 28: the drawing fills the space it has (never pushed down); the status / result sits in one fixed slot
+            under it, and the step debugger, the reasons, errors, answers and Output scroll inside a fixed box below. */}
+        <div className="pyb-stage-area">
+          <div className="pyb-stage-box">
+            <TurtleStage ref={stage} targetEvents={target?.events} showTarget={progress.showTarget && Boolean(activity.solution)} showGrid={progress.showGrid} diff={diff} speed={progress.speed} label={L('canvasLabel')}/>
+            <div className="pyb-stage-tools">
+              {activity.solution && <button className="pyb-chip" aria-pressed={progress.showTarget} onClick={() => store.setPrefs({showTarget: !progress.showTarget})} title={L('showTarget')}>{progress.showTarget ? <Eye size={15}/> : <EyeOff size={15}/>} {L('target')}</button>}
+              <button className="pyb-chip" aria-pressed={progress.showGrid} onClick={() => store.setPrefs({showGrid: !progress.showGrid})} title={L('showGrid')}><Grid3x3 size={15}/> {L('grid')}</button>
+              <button className="pyb-chip" onClick={savePng} title={L('savePng')}><ImageDown size={15}/> PNG</button>
+            </div>
           </div>
         </div>
-        <p className={`pyb-status ${problem ? 'is-error' : ''}`} role="status" aria-live="polite">{(loadingPython || runState !== 'idle') && <span className="pyb-spinner"/>}{statusText}</p>
-        {result && <Result part="details" result={result} activity={activity} locale={locale}/>}
-        {problem && <div className="pyb-problem" role="alert"><strong>{problem.message}</strong>{errorHelp(problem.kind, locale) && <p>{errorHelp(problem.kind, locale)}</p>}{problem.detail && <pre translate="no">{problem.detail}</pre>}</div>}
-        {usesInput && <div className="pyb-answers"><label htmlFor={ids.input}>{L('answers')}</label><textarea id={ids.input} rows={2} value={answers} onChange={event => {setAnswers(event.target.value); saveSoon({input: event.target.value});}} placeholder="Asha"/><small>{L('answersHelp')}</small></div>}
-        <div className="pyb-console"><div className="pyb-console-head">{L('output')}</div><pre aria-label={L('output')} tabIndex={0}>{output.length ? output.map((entry, i) => <span key={i} className={entry.note ? 'note' : undefined}>{entry.text}</span>) : <span className="placeholder">{L('outputEmpty')}</span>}</pre></div>
+        <div className="pyb-slot">
+          {result ? <Result part="summary" result={result} activity={activity} locale={locale} showDiff={showDiff} onToggleDiff={() => setShowDiff(value => !value)} onNext={index < ALL.length - 1 ? () => step(1) : null}/>
+            : <p className={`pyb-status ${problem ? 'is-error' : ''}`} role="status" aria-live="polite">{(loadingPython || runState !== 'idle') && <span className="pyb-spinner"/>}<span>{statusText}</span></p>}
+        </div>
+        <div className="pyb-stage-lower">
+          {debug && <DebugPanel locale={locale} steps={debug.steps} index={debug.index} lineText={debug.lines[(debug.steps[debug.index].line || 1) - 1]} here={debug.here}
+            playing={debug.playing} limited={debug.limited ? L('stepLimit', {n: debug.limited}) : null} problem={Boolean(debug.problem)}
+            onFirst={() => goStep(0)} onBack={() => goStep(debug.index - 1)} onNext={() => goStep(debug.index + 1)}
+            onPlay={() => setDebug(value => value && {...value, playing: !value.playing})} onRunToHere={runToHere} onExit={closeDebug}/>}
+          {problem && <div className="pyb-problem" role="alert"><strong>{problem.message}</strong>{errorHelp(problem.kind, locale) && <p>{errorHelp(problem.kind, locale)}</p>}{problem.detail && <pre translate="no">{problem.detail}</pre>}</div>}
+          {usesInput && <div className="pyb-answers"><label htmlFor={ids.input}>{L('answers')}</label><textarea id={ids.input} rows={2} value={answers} onChange={event => {setAnswers(event.target.value); saveSoon({input: event.target.value});}} placeholder="Asha"/><small>{L('answersHelp')}</small></div>}
+          <div className="pyb-console"><div className="pyb-console-head">{L('output')}</div><pre aria-label={L('output')} tabIndex={0}>{output.length ? output.map((entry, i) => <span key={i} className={entry.note ? 'note' : undefined}>{entry.text}</span>) : <span className="placeholder">{L('outputEmpty')}</span>}</pre></div>
+          {result && <Result part="details" result={result} activity={activity} locale={locale}/>}
+        </div>
       </section>
     </div>
 

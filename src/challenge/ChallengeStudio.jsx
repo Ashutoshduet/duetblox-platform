@@ -308,8 +308,8 @@ export default function ChallengeStudio({active = true}) {
       {onSite() && <a className="pyb-activities-button" href="/lms/challenge/"><ArrowLeft size={18}/><span>{L(W.hub)}</span></a>}
       <div className="pyb-title">
         <div className="pyb-eyebrow"><Trophy size={12}/> {L(W.name)}{task ? ` · ${L(W.band[task.band])} · ${L(view ? W.view : rid ? W.round : W.practice)}` : ''}</div>
-        <h1>{task && !list ? L(task.title) : L(W.pick)}</h1>
-        {start && <p className="dcb-time" data-dc="time">{L(W.time, {t: mmss(used), l: mmss(start.limit)})}{bonus > 0 ? ` · ${L(W.bonusNow, {b: bonus})}` : ''} · {L(W.tries, {n: start.left})}</p>}
+        <div className="pyb-title-line"><h1>{task && !list ? L(task.title) : L(W.pick)}</h1>
+        {start && <p className="dcb-time" data-dc="time">{L(W.time, {t: mmss(used), l: mmss(start.limit)})}{bonus > 0 ? ` · ${L(W.bonusNow, {b: bonus})}` : ''} · {L(W.tries, {n: start.left})}</p>}</div>
       </div>
       <div className="pyb-head-actions">
         {!rid && !view && <button className="pyb-help-toggle" onClick={() => setList(v => !v)} data-dc="list"><List size={16}/> {L(W.tasks)}</button>}
@@ -365,10 +365,13 @@ export default function ChallengeStudio({active = true}) {
             : <button className="button primary pyb-run-main" data-dc="run" onClick={runNow} disabled={!active || !task}><Play size={16} fill="currentColor"/> {L(W.run)}</button>}
           {target && <span className="pyb-muted">{L(W.target)}</span>}
         </div>
-        <div className="pyb-stage-box"><TurtleStage ref={stage} targetEvents={target} showTarget={Boolean(target)} showGrid={false} diff={null} speed={8} label={L(W.drawing)}/></div>
-        {problem && <div className="pyb-problem" role="alert"><strong>{problem.message}</strong></div>}
-        {/\binput\s*\(/.test(code) && <div className="pyb-answers"><label htmlFor="dc-answers">{L(W.answers)}</label><textarea id="dc-answers" rows={2} value={answers} onChange={e => setAnswers(e.target.value)}/></div>}
-        <div className="pyb-console"><div className="pyb-console-head">{L(W.output)}</div><pre data-dc="output" tabIndex={0}>{output.map((o, i) => <span key={i}>{o.text}</span>)}</pre></div>
+        {/* Build 28: the drawing fills its space; errors, answers and Output scroll in a fixed box under it (nothing moves) */}
+        <div className="pyb-stage-area"><div className="pyb-stage-box"><TurtleStage ref={stage} targetEvents={target} showTarget={Boolean(target)} showGrid={false} diff={null} speed={8} label={L(W.drawing)}/></div></div>
+        <div className="pyb-stage-lower">
+          {problem && <div className="pyb-problem" role="alert"><strong>{problem.message}</strong></div>}
+          {/\binput\s*\(/.test(code) && <div className="pyb-answers"><label htmlFor="dc-answers">{L(W.answers)}</label><textarea id="dc-answers" rows={2} value={answers} onChange={e => setAnswers(e.target.value)}/></div>}
+          <div className="pyb-console"><div className="pyb-console-head">{L(W.output)}</div><pre data-dc="output" tabIndex={0}>{output.map((o, i) => <span key={i}>{o.text}</span>)}</pre></div>
+        </div>
       </section>
     </div>
   </div>;
