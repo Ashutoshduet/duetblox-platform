@@ -318,7 +318,9 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       await page.waitForSelector('[data-kg-screen="map"]');
       await page.waitForLoadState('networkidle').catch(() => {});
       const before = h.requests.length;
-      for (const L of LESSONS.filter((l) => units.includes(l.unit))) {
+      // Build 21: KGLESSONS=u2-1,u2-2,… runs only those lessons, so a unit fits in short calls on the owner's computer
+      const pick = process.env.KGLESSONS ? new Set(process.env.KGLESSONS.split(',')) : null;
+      for (const L of LESSONS.filter((l) => units.includes(l.unit) && (!pick || pick.has(l.id)))) {
         const t0 = Date.now();
         await openStone(page, L.id);
         if (L.scene.card) {
