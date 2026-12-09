@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
 const BASE = `http://127.0.0.1:${PORT}/duetblox/`;
 const KG = (lang, stars = {}) => JSON.stringify({version: 1, profiles: {'owl-1': {animal: 'owl', color: 1, stars, created: 1}, 'tiger-3': {animal: 'tiger', color: 3, stars: {w1: 3, w2: 2}, created: 2}, 'parrot-4': {animal: 'parrot', color: 4, stars: {w1: 3}, created: 3}}, current: 'owl-1', settings: {lang, voiceOn: false, voiceLang: 'app', sound: false, openAll: false}});
 const WARM = {w1: 3, w2: 3, w3: 2, 'u1-1': 3, 'u1-2': 2};
-const SIZES = {phone: {viewport: {width: 405, height: 720}, scale: 1080 / 405, touch: true}, 'tablet-7in': {viewport: {width: 960, height: 600}, scale: 2, touch: true}, 'tablet-10in': {viewport: {width: 1280, height: 800}, scale: 2, touch: true}};
+const SIZES = {phone: {viewport: {width: 405, height: 720}, scale: 1080 / 405, touch: true}, feature: {viewport: {width: 405, height: 720}, scale: 1080 / 405, touch: true}, 'tablet-7in': {viewport: {width: 960, height: 600}, scale: 2, touch: true}, 'tablet-10in': {viewport: {width: 1280, height: 800}, scale: 2, touch: true}};
 const SHOTS = [
   ['phone', '01-home-en', 'en', 'demo', '#/'],
   ['phone', '02-titli-en', 'en', 'demo', '#/junior'],
@@ -42,6 +42,9 @@ const SHOTS = [
   ['tablet-10in', '02-kg-lesson-hi', 'hi', 'demo', '#/kg', async (p) => { await p.click('[data-kg-stone="u1-2"]'); await sleep(2500); }, KG('hi', WARM)],
   ['tablet-10in', '03-titli-hg', 'hg', 'demo', '#/junior'],
   ['tablet-10in', '04-circuits-en', 'en', 'full', '#/circuits', async (p) => { await sleep(2000); }],
+  // Build 28: the phone screens inside the feature graphics (not store screenshots): Titli Blocks' code view with Zuni
+  ['feature', 'titli-code-en', 'en', 'demo', '#/junior'],
+  ['feature', 'titli-code-hi', 'hi', 'demo', '#/junior'],
 ];
 (async () => {
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
