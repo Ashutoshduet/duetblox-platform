@@ -47,6 +47,7 @@ const KEYS = {
   projects: [['projects', '.projects-page .page-heading, .projects-page']],
   kgmap: [['map', '.kg-map'], ['back', '.kg-exit, .kg-back-btn']],
   kgpicker: [['picker', '.kg-picker'], ['back', '.kg-exit, .kg-back-btn']],
+  kgstories: [['back', '.kg-back-btn']],
   kglesson: [['stage', '.kg-stage-main'], ['play', '.kg-play'], ['palette', '.kg-palette'], ['strip', '.kg-strips'], ['back', '.kg-map-btn, .kg-back-btn'], ['undo', '.kg-undo'], ['restart', '.kg-reset'], ['bin', '.kg-bin']],
   'ml-sound': [['tabs', '.ml-mode-tabs']], 'ml-pose': [['tabs', '.ml-mode-tabs']], 'ml-text': [['tabs', '.ml-mode-tabs']], 'ml-numbers': [['tabs', '.ml-mode-tabs']], 'ml-objects': [['tabs', '.ml-mode-tabs']],
 };
@@ -93,7 +94,8 @@ async function newPage(w, h) {
 const STATES = {
   'ml-sound': ['ml', '.ml-mode-tabs button:nth-child(2)'], 'ml-pose': ['ml', '.ml-mode-tabs button:nth-child(3)'], 'ml-text': ['ml', '.ml-mode-tabs button:nth-child(4)'],
   'ml-numbers': ['ml', '.ml-mode-tabs button:nth-child(5)'], 'ml-objects': ['ml', '.ml-mode-tabs button:nth-child(6)'],
-  kgpicker: ['kg'], kgmap: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]'], kglesson: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]', '.kg-stone:not([disabled])'],
+  kgpicker: ['kg'], kgmap: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]'], kglesson: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]', '.kg-stone:not([disabled])', '.kg-goal-ok', '.kg-goal-ok'],
+  kgstories: ['kg', '[data-kg-add]', '[data-kg-animal]', '[data-kg-color]', '[data-kg-stories]'],
 };
 async function go(page, route0, first) {
   const [route, ...clicks] = STATES[route0] || [route0];

@@ -59,7 +59,7 @@ function ProfilePicker({data, onPick, onAdult, onPair, onLeave, say}) {
   };
   return <div className="kg-screen kg-picker" data-kg-screen="picker">
     <div className="kg-screen-top">
-      {onLeave && !adding && <button className="kg-back-btn kg-exit" aria-label={t(lang, 'a_leaveKG')} data-kg-leave {...press(onLeave)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/><b>{t(lang, 'a_back')}</b></button>}
+      {onLeave && (!adding || profiles.length === 0) && <button className="kg-back-btn kg-exit" aria-label={t(lang, 'a_leaveKG')} data-kg-leave {...press(onLeave)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/><b>{t(lang, 'a_back')}</b></button>}
       <img className="kg-logo-zuni" alt="" src={artURL(zuniPose('hello'))}/>
       <span className="kg-grow"/>
       {!adding && profiles.length >= 2 && <button className={`kg-round kg-pair-btn ${pair ? 'kg-on' : ''}`} aria-label={t(lang, 'a_pair')} aria-pressed={Boolean(pair)} data-kg-pair {...press(() => { unlockAudio(); if (pair) setPair(null); else { setPair([]); say('p.choose'); } })}><span dangerouslySetInnerHTML={{__html: PAIR}}/></button>}
