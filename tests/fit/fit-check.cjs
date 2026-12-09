@@ -6,6 +6,7 @@
 //                      without any scrolling, part/cut = partly / not on screen, inner = only by scrolling inside a pane,
 //              cut   = buttons / fields / canvases below the window that only a page scroll reaches (or nothing: clip).
 //              SHOTS + TAG: a picture per size and screen (TAG-<size>-<route>.png).
+//   TOUCH=1: a touch screen (pointer: coarse), as on classroom panels and tablets
 //   PART=jump  ROUTE=pyblocks SIZE=1470x690 – watches the panes of a screen every 50 ms (and Chromium's own layout-shift
 //              entries) for 10 s of doing nothing, then during and after Run, a hint, a language switch, Save, and
 //              the screen's own messages. Any change of a pane's place or size is a jump (must be 0).
@@ -84,7 +85,7 @@ const measure = (keys) => {
 
 async function newPage(w, h) {
   const browser = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
-  const ctx = await browser.newContext({viewport: {width: w, height: h}, serviceWorkers: 'block', acceptDownloads: true, hasTouch: w < 1000, deviceScaleFactor: 1});
+  const ctx = await browser.newContext({viewport: {width: w, height: h}, serviceWorkers: 'block', acceptDownloads: true, hasTouch: w < 1000 || process.env.TOUCH === '1', isMobile: process.env.TOUCH === '1' && w < 1000, deviceScaleFactor: 1});
   const blocked = [];
   await ctx.route('**/*', route => { const u = new URL(route.request().url()); if (u.hostname === '127.0.0.1' || u.protocol === 'data:' || u.protocol === 'blob:') return route.continue(); blocked.push(u.href); return route.abort(); });
   const page = await ctx.newPage(); const errors = [];
