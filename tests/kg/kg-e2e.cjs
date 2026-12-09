@@ -866,6 +866,8 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       await page.locator('[data-kg-close]').click();
       await page.waitForSelector('[data-kg-screen="map"]');
 
+      // Build 21: KGREVIEW=a runs r3–r10b, KGREVIEW=b runs r11–r15 (each after the same setup), so each fits in a short call
+      if (process.env.KGREVIEW !== 'b') {
       // u6-3: tapping the parrot twice before the cow is not a mistake
       await openStone(page, 'u6-3');
       await solve(page, byId('u6-3'), {run: false});
@@ -964,6 +966,8 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       ok('r10b a drag with one finger + Play with the other hand: Play waits, the block lands, the next Play runs and finishes (not stuck)', ranDuringDrag === 0 && added === 1 && Boolean(settled), JSON.stringify([ranDuringDrag, added]));
       await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
 
+      }
+      if (process.env.KGREVIEW !== 'a') {
       // class mode: "show the hand hint", then Next – the next lesson starts with its own big goal picture
       await passGate(page);
       await page.locator('[data-kg-tabbtn="class"]').click();
@@ -1014,6 +1018,7 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       ok('r14 grown-up gate: wrong answer, cancel, open again – still the 10 second wait (no answers to press)', await page.locator('.kg-gate-wait').isVisible() && await page.locator('[data-kg-answer]').count() === 0);
       await sleep(10500);
       ok('r15 …after 10 seconds the questions come back', await page.locator('[data-kg-answer]').count() === 4);
+      }
       ok('r16 no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, h.blocked.concat(h.errors).slice(0, 3).join(' '));
     }
   } catch (e) { ok('part ' + PART + ' ran to the end', false, e && e.stack); if (h?.page) await shot(h.page, 'b18-error-' + PART.replace(/[^a-z0-9]/gi, '_')); }
