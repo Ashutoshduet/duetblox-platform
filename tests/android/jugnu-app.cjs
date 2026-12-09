@@ -144,6 +144,10 @@ async function typeCode(page, c) {
       ok('Python Blocks opens with the code', !(await gateUp(page)) && (await page.evaluate(() => location.hash)).includes('pyblocks'));
       await page.evaluate(() => { location.hash = '#/blocks'; }); await sleep(800);
       ok('Blocks opens with the code (the Scratch-based editor frame is there)', !(await gateUp(page)) && (await page.locator('iframe[data-duet-editor="normal"]').count()) === 1);
+      await page.waitForSelector('.editor-loading', {state: 'detached', timeout: 40000}).catch(() => {});
+      const fr = page.frames().find((f) => f !== page.mainFrame() && f.url().includes('/scratch/'));
+      const fm = fr ? await fr.evaluate(() => navigator.mediaDevices.getUserMedia({audio: true}).then(() => 'granted', (e) => e.name + '|' + e.message)).catch((e) => 'eval ' + e.message) : 'no frame';
+      ok('the Blocks editor (its own frame) gets the same microphone note', fm.startsWith('NotAllowedError|') && has(fm, W.mic), fm.slice(0, 120));
       await page.goto(fresh('#/')); await sleep(2500);
       ok('after a restart the code is still active (no code screen)', !(await gateUp(page)) && (await page.locator('.nav-item.nav-locked').count()) === 0);
       withdrawn = true; await page.goto(fresh('#/')); await page.waitForFunction(() => { const g = document.getElementById('duet-gate'); return g && g.style.display !== 'none'; }, null, {timeout: 15000}).catch(() => {});
