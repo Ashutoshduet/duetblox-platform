@@ -104,6 +104,20 @@ export function ifElse(condition, thenStatements, elseStatements) {
   if (elseStatements) withBody(result, 'ELSE', elseStatements);
   return result;
 }
+// Build 21 (Data and AI level): if / else if / else, "and", rounding, and the two data blocks.
+export function ifChain(branches, elseStatements) {
+  const result = {type: 'controls_if', inputs: {}};
+  branches.forEach(([condition, statements], i) => {result.inputs[`IF${i}`] = {block: condition}; withBody(result, `DO${i}`, statements);});
+  const extra = {};
+  if (branches.length > 1) extra.elseIfCount = branches.length - 1;
+  if (elseStatements) {extra.hasElse = true; withBody(result, 'ELSE', elseStatements);}
+  if (Object.keys(extra).length) result.extraState = extra;
+  return result;
+}
+export const and = (a, b) => ({type: 'logic_operation', fields: {OP: 'AND'}, inputs: {A: {block: a}, B: {block: b}}});
+export const roundOf = n => block('math_round', {NUM: n}, {OP: 'ROUND'});
+export const append = (name, item) => ({type: 'py_list_append', inputs: {ITEM: typeof item === 'number' ? {shadow: num(item)} : {block: typeof item === 'object' ? item : str(item)}, LIST: {block: v(name)}}});
+export const listMath = (op, listValue) => ({type: 'py_list_math', fields: {OP: op}, inputs: {LIST: {block: listValue}}});
 function argInputs(args) {
   return Object.fromEntries(args.map((arg, i) => [`ARG${i}`, typeof arg === 'object' ? {block: arg} : typeof arg === 'number' ? {block: num(arg)} : {block: colour(arg)}]));
 }

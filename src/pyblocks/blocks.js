@@ -44,7 +44,12 @@ const M = {
     SPEED_FASTEST: 'fastest', SPEED_FAST: 'fast', SPEED_NORMAL: 'normal', SPEED_SLOW: 'slow',
     TIP_FORWARD: 'Walk forward this many steps (pixels).', TIP_TURN: 'Turn on the spot by this many degrees.', TIP_PEN: 'Lift the pen to move without drawing, or put it down to draw.',
     TIP_GOTO: 'Move straight to a point. The centre is x 0, y 0.', TIP_CIRCLE: 'Draw a circle to the turtle’s left. A negative radius draws to the right.', TIP_FILL: 'Shapes drawn inside this block are filled with the colour.',
-    TIP_COLOUR: 'Choose a colour.', TIP_WRITE: 'Write text where the turtle is.', TIP_DOT: 'Draw a round dot where the turtle is.', TIP_LIST_ITEM: 'Python counts list positions from 0.'
+    TIP_COLOUR: 'Choose a colour.', TIP_WRITE: 'Write text where the turtle is.', TIP_DOT: 'Draw a round dot where the turtle is.', TIP_LIST_ITEM: 'Python counts list positions from 0.',
+    APPEND: 'add %1 to the end of %2', LIST_MATH: '%1 of %2', LIST_SUM: 'total', LIST_MIN: 'smallest', LIST_MAX: 'largest',
+    TIP_APPEND: 'Puts a value at the end of the list (Python: list.append).', TIP_LIST_MATH: 'Adds up all the numbers in a list, or finds the smallest or the largest.',
+    RAW_LABEL: 'Python as you typed it', NOTE_LABEL: 'Note', RAW_MORE: '… %1 more lines',
+    TIP_RAW: 'Text-only block: this Python could not become blocks, so it is kept exactly as you typed it, and it still runs. Switch to text to change it.',
+    TIP_NOTE: 'A note (# comment). Python skips it.'
   },
   hi: {
     CAT_TURTLE: 'कछुआ', CAT_PEN: 'पेन और रंग', CAT_LOOPS: 'लूप', CAT_LOGIC: 'फ़ैसले', CAT_MATH: 'संख्याएँ', CAT_TEXT: 'टेक्स्ट और print', CAT_LISTS: 'सूचियाँ', CAT_VARIABLES: 'वेरिएबल', CAT_FUNCTIONS: 'फ़ंक्शन',
@@ -56,7 +61,12 @@ const M = {
     SPEED_FASTEST: 'सबसे तेज़', SPEED_FAST: 'तेज़', SPEED_NORMAL: 'सामान्य', SPEED_SLOW: 'धीमा',
     TIP_FORWARD: 'इतने कदम (पिक्सेल) आगे चलो।', TIP_TURN: 'अपनी जगह पर इतने डिग्री मुड़ो।', TIP_PEN: 'पेन ऊपर: बिना लकीर चलो। पेन नीचे: लकीर बनाओ।',
     TIP_GOTO: 'सीधे इस बिंदु पर जाओ। बीच का बिंदु x 0, y 0 है।', TIP_CIRCLE: 'कछुए के बाएँ गोला बनता है। उल्टी (ऋण) त्रिज्या से दाएँ बनता है।', TIP_FILL: 'इस ब्लॉक के अंदर बनी आकृति इस रंग से भरेगी।',
-    TIP_COLOUR: 'एक रंग चुनो।', TIP_WRITE: 'कछुए की जगह पर लिखो।', TIP_DOT: 'कछुए की जगह पर गोल बिंदु बनाओ।', TIP_LIST_ITEM: 'Python सूची की गिनती 0 से करता है।'
+    TIP_COLOUR: 'एक रंग चुनो।', TIP_WRITE: 'कछुए की जगह पर लिखो।', TIP_DOT: 'कछुए की जगह पर गोल बिंदु बनाओ।', TIP_LIST_ITEM: 'Python सूची की गिनती 0 से करता है।',
+    APPEND: '%2 के अंत में %1 जोड़ो', LIST_MATH: '%2 का %1', LIST_SUM: 'जोड़', LIST_MIN: 'सबसे छोटा', LIST_MAX: 'सबसे बड़ा',
+    TIP_APPEND: 'सूची के अंत में एक मान जोड़ता है (Python: list.append)।', TIP_LIST_MATH: 'सूची की सारी संख्याएँ जोड़ता है, या सबसे छोटी या सबसे बड़ी ढूँढता है।',
+    RAW_LABEL: 'जैसा लिखा, वैसा Python', NOTE_LABEL: 'नोट', RAW_MORE: '… %1 पंक्तियाँ और',
+    TIP_RAW: 'सिर्फ़-टेक्स्ट ब्लॉक: यह Python ब्लॉक नहीं बन सका, इसलिए जैसा लिखा था वैसा ही रखा है, और यह चलता भी है। बदलने के लिए टेक्स्ट में जाओ।',
+    TIP_NOTE: 'एक नोट (# टिप्पणी)। Python इसे छोड़ देता है।'
   },
   hg: {
     CAT_TURTLE: 'Kachhua', CAT_PEN: 'Pen aur rang', CAT_LOOPS: 'Loops', CAT_LOGIC: 'Faisle', CAT_MATH: 'Numbers', CAT_TEXT: 'Text aur print', CAT_LISTS: 'Lists', CAT_VARIABLES: 'Variables', CAT_FUNCTIONS: 'Functions',
@@ -68,7 +78,12 @@ const M = {
     SPEED_FASTEST: 'sabse tez', SPEED_FAST: 'tez', SPEED_NORMAL: 'normal', SPEED_SLOW: 'dheema',
     TIP_FORWARD: 'Itne kadam (pixels) aage chalo.', TIP_TURN: 'Apni jagah par itne degree mudo.', TIP_PEN: 'Pen upar: bina line ke chalo. Pen neeche: line banao.',
     TIP_GOTO: 'Seedhe is point par jao. Beech ka point x 0, y 0 hai.', TIP_CIRCLE: 'Kachhue ke left mein gola banta hai. Minus radius se right mein.', TIP_FILL: 'Is block ke andar bani shape is rang se bharegi.',
-    TIP_COLOUR: 'Ek rang chuniye.', TIP_WRITE: 'Kachhue ki jagah par likho.', TIP_DOT: 'Kachhue ki jagah par gol dot banao.', TIP_LIST_ITEM: 'Python list ki ginti 0 se karta hai.'
+    TIP_COLOUR: 'Ek rang chuniye.', TIP_WRITE: 'Kachhue ki jagah par likho.', TIP_DOT: 'Kachhue ki jagah par gol dot banao.', TIP_LIST_ITEM: 'Python list ki ginti 0 se karta hai.',
+    APPEND: '%1 ko %2 ke end mein jodo', LIST_MATH: '%2 ka %1', LIST_SUM: 'total', LIST_MIN: 'sabse chhota', LIST_MAX: 'sabse bada',
+    TIP_APPEND: 'List ke end mein ek value jodta hai (Python: list.append).', TIP_LIST_MATH: 'List ke saare numbers jodta hai, ya sabse chhota ya sabse bada dhoondhta hai.',
+    RAW_LABEL: 'Jaisa likha, waisa Python', NOTE_LABEL: 'Note', RAW_MORE: '… %1 lines aur',
+    TIP_RAW: 'Sirf-text block: ye Python block nahi ban saka, isliye jaisa likha tha waisa hi rakha hai, aur ye chalta bhi hai. Badalne ke liye text mein jaiye.',
+    TIP_NOTE: 'Ek note (# comment). Python ise chhod deta hai.'
   }
 };
 
@@ -142,7 +157,10 @@ export const BLOCK_JSON = [
   statement('turtle_bgcolor', 'BGCOLOR', [colour('COLOUR')], 'pen_blocks', 'COLOUR'),
   statement('turtle_write', 'WRITE', [{type: 'input_value', name: 'TEXT'}, {type: 'field_dropdown', name: 'SIZE', options: [['12', '12'], ['18', '18'], ['24', '24'], ['36', '36'], ['48', '48']]}], 'pen_blocks', 'WRITE'),
   {type: 'turtle_random_colour', message0: '%{BKY_DUET_RANDOM_COLOUR}', output: 'String', style: 'pen_blocks'},
-  {type: 'py_list_item', message0: '%{BKY_DUET_LIST_ITEM}', args0: [{type: 'input_value', name: 'LIST', check: 'Array'}, {type: 'input_value', name: 'INDEX', check: 'Number'}], output: null, inputsInline: true, style: 'list_blocks', tooltip: '%{BKY_DUET_TIP_LIST_ITEM}'}
+  {type: 'py_list_item', message0: '%{BKY_DUET_LIST_ITEM}', args0: [{type: 'input_value', name: 'LIST', check: 'Array'}, {type: 'input_value', name: 'INDEX', check: 'Number'}], output: null, inputsInline: true, style: 'list_blocks', tooltip: '%{BKY_DUET_TIP_LIST_ITEM}'},
+  // Build 21: data blocks for the Data and AI level (Python: marks.append(x), sum(marks), min(marks), max(marks))
+  {type: 'py_list_append', message0: '%{BKY_DUET_APPEND}', args0: [{type: 'input_value', name: 'ITEM'}, {type: 'input_value', name: 'LIST', check: 'Array'}], previousStatement: null, nextStatement: null, inputsInline: true, style: 'list_blocks', tooltip: '%{BKY_DUET_TIP_APPEND}'},
+  {type: 'py_list_math', message0: '%{BKY_DUET_LIST_MATH}', args0: [{type: 'field_dropdown', name: 'OP', options: [['%{BKY_DUET_LIST_SUM}', 'sum'], ['%{BKY_DUET_LIST_MIN}', 'min'], ['%{BKY_DUET_LIST_MAX}', 'max']]}, {type: 'input_value', name: 'LIST', check: 'Array'}], output: 'Number', inputsInline: true, style: 'list_blocks', tooltip: '%{BKY_DUET_TIP_LIST_MATH}'}
 ];
 
 const PYTHON_CALLS = {
@@ -172,6 +190,7 @@ export function defineBlocks(Blockly, pythonGenerator, Order) {
     },
     saveExtraState: () => null
   };
+  defineTextOnlyBlocks(Blockly);
   const gen = pythonGenerator.forBlock;
   const turtleImport = generator => {generator.definitions_.import_turtle = 'import turtle';};
   for (const [type, [method, ...inputs]] of Object.entries(PYTHON_CALLS)) {
@@ -202,6 +221,29 @@ export function defineBlocks(Blockly, pythonGenerator, Order) {
   gen.turtle_random_colour = (block, generator) => {
     generator.definitions_.import_random = 'import random';
     return [`random.choice([${RANDOM_COLOURS.map(pythonString).join(', ')}])`, Order.FUNCTION_CALL];
+  };
+  gen.py_list_append = (block, generator) => {
+    const list = generator.valueToCode(block, 'LIST', Order.MEMBER) || '[]';
+    const item = generator.valueToCode(block, 'ITEM', Order.NONE) || 'None';
+    return `${list}.append(${item})\n`;
+  };
+  gen.py_list_math = (block, generator) => {
+    const op = ['sum', 'min', 'max'].includes(block.getFieldValue('OP')) ? block.getFieldValue('OP') : 'sum';
+    return [`${op}(${generator.valueToCode(block, 'LIST', Order.NONE) || '[]'})`, Order.FUNCTION_CALL];
+  };
+  // Build 21: text-only blocks write their Python exactly as it was typed; each line keeps this block's line marker,
+  // so the running line and the step debugger point at the block.
+  gen.py_raw = (block, generator) => {
+    const code = String(block.code_ || '').replace(/\s+$/, '');
+    if (!code) return '';
+    rawImports(code, generator);
+    const marker = generator.STATEMENT_PREFIX ? generator.injectId(generator.STATEMENT_PREFIX, block) : '';
+    return code.split('\n').map((line, k) => k && marker && line.trim() ? `${/^\s*/.exec(line)[0]}${marker}${line}` : line).join('\n') + '\n';
+  };
+  gen.py_raw_value = (block, generator) => {
+    const code = String(block.code_ || '').trim() || 'None';
+    rawImports(code, generator);
+    return [code, Number.isFinite(block.order_) ? block.order_ : Order.NONE];
   };
   gen.py_list_item = (block, generator) => {
     const list = generator.valueToCode(block, 'LIST', Order.MEMBER) || '[]';
@@ -234,6 +276,66 @@ export function defineBlocks(Blockly, pythonGenerator, Order) {
     if (!/^def /m.test(result)) result = result.replace(/\n{3,}/g, '\n\n');
     if (usesTurtle) result = result.replace(/\n*$/, '\n') + '\nturtle.done()\n';
     return result;
+  };
+}
+
+// Imports that text-only Python needs (import turtle / random / math lines become blocks' own imports).
+function rawImports(code, generator) {
+  if (/\bturtle\s*\./.test(code)) generator.definitions_.import_turtle = 'import turtle';
+  if (/\brandom\s*\./.test(code)) generator.definitions_.import_random = 'import random';
+  if (/\bmath\s*\./.test(code)) generator.definitions_.import_math = 'import math';
+}
+
+// Build 21: "text-only" blocks keep Python that could not become blocks (py_raw: whole lines; py_raw_value: a value
+// inside a block). They show the text and write it back unchanged. A block of # lines is a note.
+export const RAW_SHOWN_LINES = 10;
+const RAW_SHOWN_CHARS = 64;
+const shownLine = line => {
+  const text = line.length > RAW_SHOWN_CHARS ? `${line.slice(0, RAW_SHOWN_CHARS - 1)}…` : line;
+  return text.replace(/^[ \t]+/, lead => '\u00a0'.repeat(lead.replace(/\t/g, '    ').length)) || '\u00a0';
+};
+export const isNoteCode = code => String(code).split('\n').every(line => !line.trim() || /^\s*#/.test(line));
+function defineTextOnlyBlocks(Blockly) {
+  const Msg = () => Blockly.Msg;
+  Blockly.Blocks.py_raw = {
+    init() {
+      this.code_ = '';
+      this.setPreviousStatement(true, null);
+      this.setNextStatement(true, null);
+      this.renderCode_();
+    },
+    saveExtraState() {return {code: this.code_};},
+    loadExtraState(state) {this.code_ = typeof state?.code === 'string' ? state.code.slice(0, 200000) : ''; this.renderCode_();},
+    renderCode_() {
+      for (const input of [...this.inputList]) this.removeInput(input.name, true);
+      const note = isNoteCode(this.code_) && this.code_.trim() !== '';
+      this.setStyle(note ? 'note_blocks' : 'raw_blocks');
+      this.setTooltip(note ? Msg().DUET_TIP_NOTE || '' : Msg().DUET_TIP_RAW || '');
+      const lines = this.code_.split('\n');
+      if (!note) this.appendDummyInput('HEAD').appendField(new Blockly.FieldLabel(Msg().DUET_RAW_LABEL || 'Python', 'pyb-raw-head'));
+      lines.slice(0, RAW_SHOWN_LINES).forEach((line, k) => this.appendDummyInput(`L${k}`).appendField(new Blockly.FieldLabel(shownLine(line), 'pyb-raw-code')));
+      if (lines.length > RAW_SHOWN_LINES) this.appendDummyInput('MORE').appendField(new Blockly.FieldLabel(String(Msg().DUET_RAW_MORE || '… %1').replace('%1', lines.length - RAW_SHOWN_LINES), 'pyb-raw-head'));
+    }
+  };
+  Blockly.Blocks.py_raw_value = {
+    init() {
+      this.code_ = '';
+      this.order_ = 99;
+      this.setOutput(true, null);
+      this.setStyle('raw_blocks');
+      this.setTooltip(() => Msg().DUET_TIP_RAW || '');
+      this.renderCode_();
+    },
+    saveExtraState() {return {code: this.code_, order: this.order_};},
+    loadExtraState(state) {
+      this.code_ = typeof state?.code === 'string' ? state.code.slice(0, 20000) : '';
+      this.order_ = Number.isFinite(state?.order) && state.order >= 0 && state.order <= 99 ? state.order : 99;
+      this.renderCode_();
+    },
+    renderCode_() {
+      if (this.getInput('CODE')) this.removeInput('CODE');
+      this.appendDummyInput('CODE').appendField(new Blockly.FieldLabel(shownLine(this.code_.replace(/\s*\n\s*/g, ' ')), 'pyb-raw-code'));
+    }
   };
 }
 
@@ -282,7 +384,7 @@ export function generatePython(workspace, pythonGenerator) {
     if (!/^\s*(for|while|if|elif|else|def)\b.*:\s*$/.test(code[i])) continue;
     const indent = code[i].length - code[i].trimStart().length;
     let next = i + 1;
-    while (next < code.length && !code[next].trim()) next++;
+    while (next < code.length && (!code[next].trim() || /^\s*#/.test(code[next]))) next++;
     if (next < code.length && code[next].length - code[next].trimStart().length > indent) continue;
     code.splice(i + 1, 0, `${' '.repeat(indent)}${pythonGenerator.INDENT}pass`);
     lineBlocks.splice(i + 2, 0, lineBlocks[i + 1]);
@@ -345,7 +447,8 @@ export function toolbox() {
       ]},
       {kind: 'category', name: '%{BKY_DUET_CAT_LISTS}', categorystyle: 'list_category', contents: [
         b('lists_create_with'), b('py_list_item', {INDEX: shadowNumber(0)}), b('lists_length'),
-        {kind: 'block', type: 'lists_getIndex', fields: {MODE: 'GET', WHERE: 'RANDOM'}}, b('controls_forEach')
+        {kind: 'block', type: 'lists_getIndex', fields: {MODE: 'GET', WHERE: 'RANDOM'}}, b('controls_forEach'),
+        b('py_list_append', {ITEM: shadowNumber(10)}), b('py_list_math')
       ]},
       {kind: 'category', name: '%{BKY_DUET_CAT_VARIABLES}', categorystyle: 'variable_category', custom: 'VARIABLE'},
       {kind: 'category', name: '%{BKY_DUET_CAT_FUNCTIONS}', categorystyle: 'procedure_category', custom: 'PROCEDURE'}
@@ -353,7 +456,7 @@ export function toolbox() {
   };
 }
 
-export const BLOCK_COLOURS = {turtle: '#0f9a76', pen: '#e0603a', loop: '#e39b12', logic: '#4d6fd6', math: '#2f93d1', text: '#7b5cc4', list: '#c64382', variable: '#ef7f1a', procedure: '#a54bbd'};
+export const BLOCK_COLOURS = {turtle: '#0f9a76', pen: '#e0603a', loop: '#e39b12', logic: '#4d6fd6', math: '#2f93d1', text: '#7b5cc4', list: '#c64382', variable: '#ef7f1a', procedure: '#a54bbd', raw: '#5f6f69', note: '#9a7a22'};
 
 export function makeTheme(Blockly) {
   const style = colour => ({colourPrimary: colour});
@@ -362,7 +465,8 @@ export function makeTheme(Blockly) {
     base: Blockly.Themes.Classic,
     blockStyles: {
       turtle_blocks: style(c.turtle), pen_blocks: style(c.pen), loop_blocks: style(c.loop), logic_blocks: style(c.logic), math_blocks: style(c.math),
-      text_blocks: style(c.text), list_blocks: style(c.list), variable_blocks: style(c.variable), variable_dynamic_blocks: style(c.variable), procedure_blocks: style(c.procedure)
+      text_blocks: style(c.text), list_blocks: style(c.list), variable_blocks: style(c.variable), variable_dynamic_blocks: style(c.variable), procedure_blocks: style(c.procedure),
+      raw_blocks: style(c.raw), note_blocks: style(c.note)
     },
     categoryStyles: {
       turtle_category: {colour: c.turtle}, pen_category: {colour: c.pen}, loop_category: {colour: c.loop}, logic_category: {colour: c.logic}, math_category: {colour: c.math},
