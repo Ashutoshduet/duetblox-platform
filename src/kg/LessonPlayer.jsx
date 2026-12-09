@@ -104,7 +104,11 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   const lang = useLang(); // the one DUET Jugnu language (settings.lang follows it)
   const palette = useMemo(() => (free && !story ? freePalette(lesson) : lesson.palette), [lesson, free, story]);
   const numbers = Boolean(lesson.numbers);
-  const [program, setProgram] = useState(() => programWithIds(initialProgram ? normalizeProgram(lesson, initialProgram) : starterProgram(lesson)));
+  // Build 28: a saved draft that no longer fits the lesson falls back to the lesson's own start
+  const [program, setProgram] = useState(() => { try { return programWithIds(initialProgram ? normalizeProgram(lesson, initialProgram) : starterProgram(lesson)); } catch { return programWithIds(starterProgram(lesson)); } });
+  // Build 28: Undo – every change of the blocks (add, move, number, bin) can be taken back, one step at a time
+  const past = useRef([]);
+  const [undoCount, setUndoCount] = useState(0);
   const [view, setView] = useState(() => initialView(lesson));
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState(null);
@@ -146,7 +150,8 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   const cancelDrag = () => { if (dragRef.current) { dragRef.current.cleanup?.(); dragRef.current = null; setDrag(null); } };
   const reset = useCallback(() => { token.current++; clearHintTimer(); cancelDrag(); tryDone.current = false; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); }, [lesson]);
   // a change to the program stops anything still running or waiting from the last run (e.g. a hint for the old program)
-  const commit = (next) => { setProgram(next); onProgramChange?.(next); setHint(null); clearHintTimer(); token.current++; tryDone.current = false; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); };
+  const commit = (next, {undoing = false} = {}) => { if (!undoing) { past.current.push(program); if (past.current.length > 40) past.current.shift(); } setUndoCount(past.current.length); setProgram(next); onProgramChange?.(next); setHint(null); clearHintTimer(); token.current++; tryDone.current = false; events.current = []; seen.current = new Set(); setRunning(false); setView(initialView(lesson)); setResult(null); };
+  const undo = () => { if (!past.current.length) return; unlockAudio(); cancelDrag(); commit(past.current.pop(), {undoing: true}); play('pop'); };
   const later = (fn, ms) => { clearHintTimer(); hintTimer.current = setTimeout(() => { hintTimer.current = null; fn(); }, ms); };
 
   // ---------- running ----------
@@ -364,7 +369,7 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
   return <div ref={root} className={`kg-player kg-mode-${mode} ${tapLesson ? 'kg-taplesson' : ''}`} data-kg-lesson={lesson.id} data-kg-running={running ? '1' : '0'} data-kg-result={result ? (result.pass ? 'pass' : 'try') : ''}>
     <div className="kg-topbar">
       {classBar || <>
-        <button className="kg-round kg-map-btn" aria-label={t(lang, 'a_map')} {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.home}}/></button>
+        <button className="kg-back-btn kg-map-btn" aria-label={t(lang, 'a_back')} data-kg-back {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/><b>{t(lang, 'a_back')}</b></button>
         {avatar && !topExtra && <span className="kg-mini-avatar" style={{background: AVATAR_COLORS[avatar.color]}}><img alt="" src={artURL(AVATARS[avatar.animal])}/></span>}
         {topExtra}
         <span className="kg-lesson-dots" aria-hidden="true">{free && !story ? <span className="kg-free-badge" dangerouslySetInnerHTML={{__html: ICONS.paint}}/> : null}</span>
@@ -383,9 +388,12 @@ export default function LessonPlayer({lesson, mode = 'child', settings, avatar, 
         {(!tapLesson && flagLesson) ? <button className={`kg-play ${running ? 'kg-stop' : ''}`} aria-label={t(lang, running ? 'a_stop' : 'a_play')} {...press(pressPlay)} data-kg-play>
           <span dangerouslySetInnerHTML={{__html: running ? '<svg viewBox="0 0 64 64"><rect x="18" y="18" width="28" height="28" rx="5" fill="#fff"/></svg>' : '<svg viewBox="0 0 64 64"><path d="M22 14l30 18-30 18Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>'}}/>
         </button> : null}
-        <button className="kg-round kg-reset" aria-label={t(lang, 'a_startAgain')} {...press(() => { unlockAudio(); reset(); })} data-kg-reset>
+<div className="kg-ctl-row">
+          {!tapLesson && <span className="kg-ctl"><button className="kg-round kg-undo" aria-label={t(lang, 'a_undo')} disabled={!undoCount || running} data-kg-undo {...press(undo)}><span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 14 10 28l14 14"/><path d="M12 28h26a14 14 0 0 1 0 28H30"/></svg>'}}/></button><small aria-hidden="true">{t(lang, 'a_undo')}</small></span>}
+          <span className="kg-ctl"><button className="kg-round kg-reset" aria-label={t(lang, 'a_startAgain')} {...press(() => { unlockAudio(); reset(); })} data-kg-reset>
           <span dangerouslySetInnerHTML={{__html: '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 30a17 17 0 1 0 6-14"/><path d="M14 8v12h12"/></svg>'}}/>
-        </button>
+        </button><small aria-hidden="true">{t(lang, 'a_doAgain')}</small></span>
+        </div>
         {!tapLesson && <div key={'pal' + wiggle} className={`kg-palette ${wiggle ? 'kg-wig' : ''}`} aria-label={t(lang, 'a_palette')}>
           {palette.map((tpl) => <div key={tplKey(tpl)} className="kg-block kg-pal" role="button" aria-label={t(lang, 'a_block', {b: blockLabel(tpl, lang)})} data-kg-pal={tplKey(tpl)}
             onPointerDown={(e) => onPress(e, {source: 'palette', tpl})}>

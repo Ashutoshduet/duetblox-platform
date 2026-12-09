@@ -460,7 +460,7 @@ export default function JuniorEditor({project, onProjectChange, onStatus, onExit
 
   return <section className="junior-editor" data-mobile-view={mobileView} aria-label={jt('editorLabel')} lang={lang==='hg'?'hi-Latn':lang}>
     <header className="junior-topbar">
-      {onExit&&<button className="junior-home-button" onClick={onExit} aria-label={jt('workspace')} title={jt('backWorkspace')}><ArrowLeft size={21}/></button>}
+      {onExit&&<button className="junior-home-button" onClick={onExit} aria-label={jt('workspace')} title={jt('backWorkspace')}><ArrowLeft size={21}/><span className="junior-home-label">{jt('back')}</span></button>}
       <div className="junior-brand"><img src={appPath('favicon.svg')} alt=""/><strong>DUET<span> {st('wordJugnu')}</span></strong><span className="junior-mode-badge">{st('nav_junior')}</span></div>
       {onNavigate&&<details className="junior-explore"><summary>{jt('explore')} <ChevronDown size={14}/></summary><div>{['blocks','ml','boards','learn','offline'].map(id=><button key={id} onClick={()=>onNavigate(id)}>{st('nav_'+id)}</button>)}{onOpenWorkspace&&<button disabled={workspaceBusy} onClick={onOpenWorkspace}>{jt('openProject')}</button>}</div></details>}
       <div className="junior-project-heading"><input aria-label={jt('projectTitle')} value={current.title} maxLength={80} onChange={event=>change({...current,title:event.target.value})}/></div>

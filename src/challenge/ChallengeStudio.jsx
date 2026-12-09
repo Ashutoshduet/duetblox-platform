@@ -5,7 +5,7 @@
 //   ?dcview=<submission>                                  a submission opened again (the student, their teacher, organisers)
 //   ?dcverify=<round>                                     organisers: re-verify the round's DUETBlox work with the server's seeds
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowLeft, Blocks, Check, Code2, Lightbulb, List, Play, Send, Square, Trophy, Turtle, Type, X} from 'lucide-react';
+import {ArrowLeft, Blocks, Check, Code2, Lightbulb, List, Play, Redo2, RotateCcw, Send, Square, Trophy, Turtle, Type, Undo2, X} from 'lucide-react';
 import {useLessonLocale, setLessonLocale} from '../learn/LearnCenter.jsx';
 import {langFromCode} from '../i18n/lang.js';
 import {serverText} from './errors.js';
@@ -30,6 +30,9 @@ const W = {
   check: t3('Check my work', 'मेरा काम जाँचिए', 'Mera kaam jaanchiye'), checkAgain: t3('Check again (same seed)', 'फिर जाँचिए (वही बीज)', 'Phir jaanchiye (wahi seed)'),
   checking: t3('Checking… (hidden tests run your program)', 'जाँच हो रही है… (छिपे टेस्ट आपका प्रोग्राम चलाते हैं)', 'Jaanch ho rahi hai… (chhupe test aapka program chalate hain)'),
   send: t3('Submit', 'जमा कीजिए', 'Submit kijiye'), sending: t3('Sending…', 'भेज रहे हैं…', 'Bhej rahe hain…'),
+  // Build 28: the same controls as Python Blocks – Undo, Redo, Start again (with a question first)
+  undo: t3('Undo', 'वापस लो', 'Wapas lo'), redo: t3('Redo', 'फिर करो', 'Phir karo'), again: t3('Start again', 'फिर से शुरू करो', 'Phir se shuru karo'),
+  againAsk: t3('Go back to the start of this task? Your changes in this task will be replaced.', 'इस काम की शुरुआत पर लौटें? इस काम में आपके बदलाव हट जाएँगे।', 'Is task ki shuruaat par lautein? Is task ke aapke badlav hat jaayenge.'),
   tasks: t3('Tasks', 'काम', 'Tasks'), hub: t3('Challenge page', 'चैलेंज पेज', 'Challenge page'),
   allPass: t3('Every test passes. Well done!', 'सारे टेस्ट पास। शाबाश!', 'Saare test pass. Shabaash!'), some: t3('{k} of {n} tests pass.', '{n} में से {k} टेस्ट पास।', '{n} mein se {k} test pass.'),
   best: t3('best {s}', 'सबसे अच्छा {s}', 'best {s}'),
@@ -312,7 +315,7 @@ export default function ChallengeStudio({active = true}) {
         {start && <p className="dcb-time" data-dc="time">{L(W.time, {t: mmss(used), l: mmss(start.limit)})}{bonus > 0 ? ` · ${L(W.bonusNow, {b: bonus})}` : ''} · {L(W.tries, {n: start.left})}</p>}</div>
       </div>
       <div className="pyb-head-actions">
-        {!rid && !view && <button className="pyb-help-toggle" onClick={() => setList(v => !v)} data-dc="list"><List size={16}/> {L(W.tasks)}</button>}
+        {!rid && !view && <button className="pyb-help-toggle" onClick={() => setList(v => !v)} data-dc="list" aria-pressed={Boolean(list || !task)}>{task && !list ? <ArrowLeft size={16}/> : <List size={16}/>} {L(W.tasks)}</button>}
         <div className="learn-languages pyb-languages" role="group" aria-label="Language / भाषा">
           {[['en', 'en', 'English', 'EN'], ['hi', 'hi', 'हिन्दी', 'हिं'], ['hg', 'hi-Latn', 'Hinglish', 'Hing']].map(([id, lang, full, short]) => <button key={id} lang={lang} aria-pressed={locale === id} aria-label={full} onClick={() => setLessonLocale(id)}><span className="pyb-lang-full">{full}</span><span className="pyb-lang-short" aria-hidden="true">{short}</span></button>)}
         </div>
@@ -348,14 +351,17 @@ export default function ChallengeStudio({active = true}) {
     </nav>
     <div className="pyb-main">
       <section className="pyb-pane pyb-pane-blocks" aria-label={L(W.blocks)}>
-        <div className="pyb-pane-bar"><strong><Blocks size={16}/> {L(W.blocks)}</strong></div>
+        <div className="pyb-pane-bar"><strong><Blocks size={16}/> {L(W.blocks)}</strong>{task?.mode === 'blocks' && !view && <span className="pyb-bar-actions">
+          <button className="pyb-icon-button" onClick={() => blocks.current?.undo()} aria-label={L(W.undo)} title={L(W.undo)} data-dc="undo"><Undo2 size={17}/></button>
+          <button className="pyb-icon-button" onClick={() => blocks.current?.redo()} aria-label={L(W.redo)} title={L(W.redo)}><Redo2 size={17}/></button>
+          <button className="pyb-small-button" data-dc="again" onClick={() => {if (window.confirm(L(W.againAsk))) blocks.current?.load(task.starter);}}><RotateCcw size={15}/> {L(W.again)}</button></span>}</div>
         <div className={`pyb-blockly-wrap ${task?.mode === 'text' ? 'is-text-mode' : ''}`}>
           <BlocklyPane ref={blocks} locale={locale} initialState={task?.mode === 'blocks' ? task.starter : undefined} onChange={onBlocksChange} label={L(W.blocks)}/>
           {task?.mode === 'text' && <div className="pyb-text-mode-cover"><Type size={28}/><p>{L(W.textTask)}</p></div>}
         </div>
       </section>
       <section className="pyb-pane pyb-pane-code" aria-label={L(W.python)}>
-        <div className="pyb-pane-bar"><strong><Code2 size={16}/> {L(W.python)}</strong></div>
+        <div className="pyb-pane-bar"><strong><Code2 size={16}/> {L(W.python)}</strong>{task?.mode === 'text' && !view && <span className="pyb-bar-actions"><button className="pyb-small-button" data-dc="again" onClick={() => {if (window.confirm(L(W.againAsk))) {setTextCode(task.text); setProblem(null); keep({text: task.text});}}}><RotateCcw size={15}/> {L(W.again)}</button></span>}</div>
         <CodeView code={code} editable={task?.mode === 'text' && !view} onChange={value => {setTextCode(value); setProblem(null); keep({text: value});}} onRun={runNow}
           runningLine={null} errorLine={problem?.line || null} label={L(W.python)} onLineClick={() => {}}/>
       </section>

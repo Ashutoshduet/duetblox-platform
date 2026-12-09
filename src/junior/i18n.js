@@ -160,7 +160,7 @@ export const JT = {
   start: ['Start', 'शुरू', 'Shuru'], duplicated: ['Duplicated {b}.', '{b} की कॉपी बन गई।', '{b} ki copy ban gayi.'],
   addNext: ['Add the next block', 'अगला ब्लॉक जोड़ो', 'Agla block jodo'], findFirst: ['Find your first block', 'अपना पहला ब्लॉक ढूँढो', 'Apna pehla block dhoondho'],
   editorLabel: ['Titli Blocks coding editor', 'तितली ब्लॉक्स कोडिंग एडिटर', 'Titli Blocks coding editor'], workspace: ['Workspace', 'वर्कस्पेस', 'Workspace'],
-  backWorkspace: ['Back to Workspace', 'वर्कस्पेस पर वापस', 'Workspace par wapas'], explore: ['Explore', 'और देखो', 'Aur dekho'],
+  backWorkspace: ['Back to Workspace', 'वर्कस्पेस पर वापस', 'Workspace par wapas'], back: ['Back', 'वापस', 'Wapas'], explore: ['Explore', 'और देखो', 'Aur dekho'],
   openProject: ['Open project', 'प्रोजेक्ट खोलो', 'Project kholo'], projectTitle: ['Titli Blocks project title', 'तितली ब्लॉक्स प्रोजेक्ट का नाम', 'Titli Blocks project ka naam'],
   kgCourseTitle: ['KG picture course: 43 lessons for Nursery, LKG and UKG', 'KG चित्र कोर्स: नर्सरी, LKG और UKG के 43 पाठ', 'KG picture course: Nursery, LKG aur UKG ke 43 lessons'],
   kgCourse: ['KG course', 'KG कोर्स', 'KG course'], kgCourseAria: ['KG picture course', 'KG चित्र कोर्स', 'KG picture course'],

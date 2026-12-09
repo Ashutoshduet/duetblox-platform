@@ -161,6 +161,11 @@ export const KG_TEXT = {
   a_freePlay: ['Free play', 'खुला खेल', 'Khula khel'],
   a_goalPicture: ['Goal picture', 'लक्ष्य का चित्र', 'Goal ka picture'],
   a_stage: ['Stage', 'मंच', 'Stage'],
+  // Build 28: the same five controls on every children's screen (shown as words under the pictures too)
+  a_undo: ['Undo', 'एक कदम पीछे', 'Ek kadam peeche'],
+  a_resume: ['Continue', 'आगे खेलो', 'Aage khelo'],
+  a_leaveKG: ['Back to DUET Jugnu', 'DUET Jugnu पर वापस', 'DUET Jugnu par wapas'],
+  a_doAgain: ['Do it again', 'फिर से करो', 'Phir se karo'],
 };
 // things shown on a counting card (lessons.js scene.card; always 2 or more, so the words are plural)
 export const ITEM_TEXT = {flower: ['flowers', 'फूल', 'phool'], mango: ['mangoes', 'आम', 'aam']};

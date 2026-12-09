@@ -12,6 +12,7 @@ import {AVATARS, AVATAR_COLORS, ICONS, MARKS, ITEMS, ACTORS, ROCKS, artURL, zuni
 import {setSoundEnabled, setVoiceWanted, unlockAudio, play} from './sound.js';
 import {speak, stopSpeaking, voiceLang} from './voice.js';
 import {planFor} from './plans.js';
+import {kgDrafts} from './drafts.js';
 import {t, htmlLang, animalName} from './i18n.js';
 import {useLang} from '../i18n/lang.js';
 // Build 27: in the Android app's free demo the warm-up and Unit 1 are open; the other units, the story maker and turn-taking
@@ -39,7 +40,7 @@ function Avatar({profile, size = 'm'}) {
   return <span className={`kg-avatar kg-avatar-${size}`} style={{background: AVATAR_COLORS[profile.color]}}><img alt="" src={artURL(AVATARS[profile.animal])}/></span>;
 }
 
-function ProfilePicker({data, onPick, onAdult, onPair, say}) {
+function ProfilePicker({data, onPick, onAdult, onPair, onLeave, say}) {
   const lang = useLang();
   const [adding, setAdding] = useState(Object.keys(data.profiles).length === 0);
   const [animal, setAnimal] = useState(null);
@@ -58,6 +59,7 @@ function ProfilePicker({data, onPick, onAdult, onPair, say}) {
   };
   return <div className="kg-screen kg-picker" data-kg-screen="picker">
     <div className="kg-screen-top">
+      {onLeave && !adding && <button className="kg-back-btn kg-exit" aria-label={t(lang, 'a_leaveKG')} data-kg-leave {...press(onLeave)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/><b>{t(lang, 'a_back')}</b></button>}
       <img className="kg-logo-zuni" alt="" src={artURL(zuniPose('hello'))}/>
       <span className="kg-grow"/>
       {!adding && profiles.length >= 2 && <button className={`kg-round kg-pair-btn ${pair ? 'kg-on' : ''}`} aria-label={t(lang, 'a_pair')} aria-pressed={Boolean(pair)} data-kg-pair {...press(() => { unlockAudio(); if (pair) setPair(null); else { setPair([]); say('p.choose'); } })}><span dangerouslySetInnerHTML={{__html: PAIR}}/></button>}
@@ -93,6 +95,7 @@ function LessonStone({lesson, stars, open, current, onOpen, gated = false}) {
 }
 
 function UnitMap({data, profileId, onOpen, onSwitch, onAdult, onStories, say}) {
+  // Build 28: Back (to the children's pictures) and Continue (the lesson this child played last, with its blocks)
   const lang = useLang();
   useFull(); // the demo's locks follow the school code
   const profile = data.profiles[profileId];
@@ -100,12 +103,15 @@ function UnitMap({data, profileId, onOpen, onSwitch, onAdult, onStories, say}) {
   useEffect(() => { const id = setTimeout(() => say('m.map', true), 2200); return () => clearTimeout(id); }, []);
   const open = unlockedLessons(LESSONS, profile, data.settings.openAll);
   const firstOpenNotDone = LESSONS.find((l) => open.has(l.id) && !profile.stars[l.id])?.id;
+  const resumeId = profile.last && open.has(profile.last) && kgLessonAllowed(lessonById(profile.last)) ? profile.last : firstOpenNotDone;
   useEffect(() => { document.querySelector(`[data-kg-stone="${firstOpenNotDone}"]`)?.scrollIntoView?.({block: 'center', behavior: 'instant'}); }, []);
   return <div className="kg-screen kg-map" data-kg-screen="map">
     <div className="kg-screen-top">
+      <button className="kg-back-btn" aria-label={t(lang, 'a_back')} data-kg-map-back {...press(onSwitch)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/><b>{t(lang, 'a_back')}</b></button>
       <button className="kg-avatar-switch" aria-label={t(lang, 'a_changeChild')} {...press(onSwitch)}><Avatar profile={profile}/><span dangerouslySetInnerHTML={{__html: SWITCH}}/></button>
       <span className="kg-total" aria-label={t(lang, 'a_stars', {n: totalStars(profile)})}><i dangerouslySetInnerHTML={{__html: ICONS.star}}/><b data-kg-total>{totalStars(profile)}</b></span>
       <span className="kg-grow"/>
+      {resumeId && <button className="kg-back-btn kg-resume-btn" aria-label={t(lang, 'a_resume')} data-kg-resume={resumeId} {...press(() => { unlockAudio(); play('pop'); onOpen(resumeId); })}><span dangerouslySetInnerHTML={{__html: ICONS.right}}/><b>{t(lang, 'a_resume')}</b></button>}
       <button className="kg-round kg-story-btn" aria-label={t(lang, 'a_story')} data-kg-stories {...press(() => { unlockAudio(); play('pop'); onStories(); })}><span dangerouslySetInnerHTML={{__html: THEATRE}}/></button>
       <button className="kg-adult-btn" aria-label={t(lang, 'a_grownups')} {...press(onAdult)}><span dangerouslySetInnerHTML={{__html: LOCK}}/></button>
     </div>
@@ -170,6 +176,7 @@ export default function KGCourse({onExit, onOpenJunior}) {
   } else if (screen === 'lesson' && lesson && profileId) {
     const next = nextOf(lesson.id);
     body = <LessonPlayer key={`${lesson.id}-${runKey}`} lesson={lesson} mode="child" settings={settings} avatar={data.profiles[profileId]}
+      initialProgram={kgDrafts.get(profileId, lesson.id) || undefined} onProgramChange={(program) => kgDrafts.put(profileId, lesson.id, program)}
       onPass={(stars) => kgStore.record(profileId, lesson.id, stars)} onExit={() => setScreen('map')}
       onNext={next ? () => openLesson(next.id) : () => setScreen('map')} onFree={(prog) => { setFreeProgram(prog); setScreen('free'); }}/>;
   } else if (screen === 'free' && lesson && profileId) {
@@ -182,7 +189,7 @@ export default function KGCourse({onExit, onOpenJunior}) {
   } else if (screen === 'map' && profileId) {
     body = <UnitMap data={data} profileId={profileId} onOpen={openLesson} onSwitch={() => { kgStore.select(null); setScreen('picker'); say('m.pick'); }} onAdult={() => setGate(true)} onStories={() => { if (requireFull()) setScreen('stories'); }} say={say}/>;
   } else {
-    body = <ProfilePicker data={data} onPick={(id) => { kgStore.select(id); setScreen('map'); }} onAdult={() => setGate(true)} say={say}
+    body = <ProfilePicker data={data} onPick={(id) => { kgStore.select(id); setScreen('map'); }} onAdult={() => setGate(true)} say={say} onLeave={onExit}
       onPair={(ids) => { if (!requireFull()) { setPair(null); return; } setPair(ids); setScreen('turns'); }}/>;
   }
   return <div className={`kg-root ${screen === 'class' ? 'kg-class' : ''} ${screen === 'turns' ? 'kg-class kg-turnmode' : ''}`} lang={htmlLang(lang)} data-kg-root>

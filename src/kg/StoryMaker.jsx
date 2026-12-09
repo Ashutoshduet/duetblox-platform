@@ -41,7 +41,7 @@ export default function StoryMaker({profileId, profile, store, settings, onExit}
   const latest = useRef(draft); latest.current = draft;
 
   const top = (extra) => <div className="kg-screen-top">
-    <button className="kg-round kg-map-btn" aria-label={t(lang, 'a_map')} {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.home}}/></button>
+    <button className="kg-back-btn kg-map-btn" aria-label={t(lang, 'a_back')} data-kg-back {...press(onExit)}><span dangerouslySetInnerHTML={{__html: ICONS.left}}/><b>{t(lang, 'a_back')}</b></button>
     <span className="kg-mini-avatar" style={{background: AVATAR_COLORS[profile.color]}}><img alt="" src={artURL(AVATARS[profile.animal])}/></span>
     <span className="kg-story-mark" aria-hidden="true" dangerouslySetInnerHTML={{__html: THEATRE}}/>
     <span className="kg-grow"/>

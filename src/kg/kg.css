@@ -475,3 +475,17 @@
 
 /* Build 27 (Android app demo): a lesson of the full version keeps its picture, with a small orange lock */
 .kg-gated .kg-stone-lock{background:#e07b39;top:auto;bottom:4px;right:4px;width:30px;height:30px}
+
+/* Build 28: the same big, labelled controls on every children's screen – Back (top left: lesson → map → children's
+   pictures → DUET Jugnu), Continue (the last lesson, with its blocks), Undo (one step back), Do it again, and the bin */
+.kg-back-btn{display:inline-flex;align-items:center;gap:8px;min-height:calc(var(--b)*.62);padding:6px 18px 6px 10px;border-radius:999px;background:#12b886;color:#fff;font-weight:800;font-size:clamp(15px,calc(var(--b)*.2),22px);line-height:1.1;box-shadow:inset 0 -5px 0 #0002,0 3px 0 #0001;flex:none;white-space:nowrap}
+.kg-back-btn>span{width:calc(var(--b)*.4);height:calc(var(--b)*.4);display:grid;place-items:center;flex:none}
+.kg-back-btn>span svg{width:100%;height:100%}
+.kg-back-btn.kg-map-btn{width:auto;height:auto;border-radius:999px}
+.kg-exit{background:#495057}
+.kg-resume-btn{background:#2fb55d;flex-direction:row-reverse;padding:6px 10px 6px 18px}
+.kg-ctl-row{display:flex;gap:12px;justify-content:center;flex:none}
+.kg-ctl{display:flex;flex-direction:column;align-items:center;gap:3px}
+.kg-ctl small{font-size:12px;font-weight:700;color:#495057;white-space:nowrap}
+.kg-undo{background:#f08c00}
+@media (max-width:640px),(max-height:520px){.kg-back-btn b{font-size:14px}.kg-back-btn{padding:4px 12px 4px 6px}.kg-ctl small{font-size:11px}}

@@ -288,3 +288,6 @@
  .junior-script-heading{min-height:40px;padding:4px 10px}
 }
 @media (max-width:800px){.junior-stage-more{display:contents}}
+/* Build 28: Back is a labelled button (not only an arrow) */
+.junior-topbar .junior-home-button{display:flex;align-items:center;gap:5px;width:auto;flex:0 0 auto;padding:0 12px 0 8px;font-weight:700;font-size:13px}
+@media (max-width:480px){.junior-home-label{display:none}.junior-topbar .junior-home-button{padding:0;width:40px;justify-content:center}}
