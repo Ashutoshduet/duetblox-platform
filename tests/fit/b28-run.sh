@@ -66,6 +66,7 @@ case "$1" in
     serve $B/site $P $T/serve-kg.log; SECONDS=0
     BASE=http://127.0.0.1:$P/duetblox/ PART=$2 PROFILE=${PROFILE:-$T/prof-kg} SHOTS=$B/shots SRC=$R timeout ${TMO:-40} node $R/tests/kg/kg-e2e.cjs 2>&1 | tr -d '\000' | grep -E "${GREP:-^FAIL|^PASS|passed|crash|error}" | cut -c1-330
     echo "[kg $2] ${SECONDS}s" ;;
+  controls) SECONDS=0; ROOT=$B/site PART=$2 PORT=8992 timeout 43 node $R/tests/fit/controls.cjs 2>&1 | cut -c1-260; echo "[controls $2] ${SECONDS}s" ;;
   guard) (cd $R && node tools/originality/originality-guard.mjs | tail -2; timeout 40 node --test tools/i18n/i18n-guard.test.mjs 2>&1 | grep -E "^# (tests|pass|fail)|^not ok|^\s+[+-] |problems" | head -40) ;;
   pyb)
     serve $B/site $P $T/serve-pyb.log; SECONDS=0

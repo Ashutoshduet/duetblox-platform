@@ -116,7 +116,7 @@ async function solve(page, L, {touch = false, blocks = null, expectReward = true
   return r ? Number(await r.getAttribute('data-kg-stars')) : null;
 }
 async function mapTotal(page) { return Number(await page.locator('[data-kg-total]').textContent()); }
-async function toMap(page) { const m = page.locator('.kg-reward [aria-label="Map"]'); if (await m.count()) await m.click(); else await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]'); }
+async function toMap(page) { const m = page.locator('.kg-reward [aria-label="Map"]'); if (await m.count()) await m.click(); else await page.locator('.kg-topbar [data-kg-back]').click(); await page.waitForSelector('[data-kg-screen="map"]'); }
 async function openStone(page, id) { await tap(page, `[data-kg-stone="${id}"]`); await page.waitForSelector(`[data-kg-lesson="${id}"]`); }
 async function passGate(page) {
   await page.locator('.kg-adult-btn').first().click();
@@ -342,6 +342,45 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       ok(`l no network request during the lessons but our own voice clips (${h.requests.length - before - other.length} clips, ${other.length} other)`, other.length === 0, other.slice(0, 3).join(' '));
       ok('l no page errors', h.errors.length === 0, h.errors.join(' | '));
     }
+    if (PART === 'controls') {
+      // Build 28: the five controls of every children's screen – Back, Delete (the bin) with Undo, Do it again,
+      // Continue (Resume) after going back and after a reload
+      h = await open();
+      const {page} = h;
+      await gotoKG(page);
+      await page.waitForSelector('[data-kg-screen="map"]');
+      ok('k1 the map has a big labelled Back and a Continue button', await page.locator('[data-kg-map-back]').isVisible() && await page.locator('[data-kg-resume]').isVisible());
+      await openStone(page, 'u1-2');
+      await page.waitForSelector('[data-kg-lesson="u1-2"]'); await closeGoal(page);
+      const L = byId('u1-2'), first = L.solution[0][0];
+      for (let si = 0; si < L.strips.length; si++) while (await page.locator(`[data-kg-strip="${si}"] [data-kg-blk="${si}:0"]`).count()) await mouseDrag(page, `[data-kg-strip="${si}"] [data-kg-blk="${si}:0"]`, '[data-kg-bin]');
+      const count = () => page.locator('[data-kg-strip="0"] [data-kg-blk]').count();
+      await mouseDrag(page, `[data-kg-pal="${palKey(first)}"]`, '[data-kg-slot="0"]');
+      const one = await count();
+      await page.locator('[data-kg-undo]').click(); await sleep(200);
+      ok('k2 Undo takes back the block just added', one === 1 && await count() === 0, `${one} → ${await count()}`);
+      await mouseDrag(page, `[data-kg-pal="${palKey(first)}"]`, '[data-kg-slot="0"]');
+      await mouseDrag(page, `[data-kg-pal="${palKey(first)}"]`, '[data-kg-slot="0"]');
+      await mouseDrag(page, '[data-kg-strip="0"] [data-kg-blk="0:1"]', '[data-kg-bin]');
+      const afterBin = await count();
+      await page.locator('[data-kg-undo]').click(); await sleep(200);
+      ok('k3 Delete (into the bin) and Undo brings the block back', afterBin === 1 && await count() === 2, `${afterBin} → ${await count()}`);
+      await tap(page, '[data-kg-play]'); await page.waitForSelector('[data-kg-running="0"][data-kg-result]', {timeout: 30000});
+      await page.locator('[data-kg-reset]').click(); await sleep(300);
+      ok('k4 Do it again puts the friends back to the start (the last try is cleared)', await page.locator('[data-kg-result=""]').count() === 1 && await count() === 2);
+      ok('k5 Undo, Do it again and Back carry words under / beside their pictures', /Undo/.test(await page.locator('.kg-ctl').first().innerText()) && /Back/.test(await page.locator('.kg-topbar [data-kg-back]').innerText()));
+      await page.locator('.kg-topbar [data-kg-back]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await page.locator('[data-kg-resume]').click(); await page.waitForSelector('[data-kg-lesson]'); await closeGoal(page);
+      ok('k6 Back goes to the map, Continue opens the last lesson with the blocks the child left', await page.locator('[data-kg-lesson="u1-2"]').count() === 1 && await count() === 2, await count());
+      await page.reload(); await page.waitForSelector('[data-kg-screen="map"]', {timeout: 30000});
+      await page.locator('[data-kg-resume]').click(); await page.waitForSelector('[data-kg-lesson]'); await closeGoal(page);
+      ok('k7 after a reload, Continue still opens that lesson with its blocks', await page.locator('[data-kg-lesson="u1-2"]').count() === 1 && await count() === 2, await count());
+      await page.locator('.kg-topbar [data-kg-back]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await page.locator('[data-kg-map-back]').click(); await page.waitForSelector('[data-kg-screen="picker"]');
+      await page.locator('[data-kg-leave]').click(); await sleep(800);
+      ok('k8 Back on the map → the children\'s pictures; Back there → DUET Jugnu\'s Workspace', /#\/home$/.test(page.url()) && !(await page.locator('[data-kg-root]').count()), page.url());
+      ok('k9 no request left this computer, no page errors', h.blocked.length === 0 && h.errors.length === 0, [...h.blocked, ...h.errors].slice(0, 2).join(' | '));
+    }
     if (PART === 'mistakes') {
       h = await open();
       const {page} = h;
@@ -517,7 +556,7 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       await tap(page, '[data-kg-play]');
       await page.waitForSelector('[data-kg-running="0"][data-kg-result="try"]', {timeout: 30000});
       ok('v5 a try that is not right yet (w2 as given): "Almost! Try again." (never "wrong")', await heard(page, 'clip:t.again:en'));
-      await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await page.locator('.kg-topbar [data-kg-back]').click(); await page.waitForSelector('[data-kg-screen="map"]');
       ok('v6 every clip came from this website\'s own kg-voice folder, all found (200)', got.length >= 5 && got.every(([u, st]) => /^\/duetblox\/kg-voice\/(en|hi)\/[0-9a-f]{16}\.mp3$/.test(u) && st === 200), JSON.stringify(got.slice(0, 4)));
       // हिन्दी and Hinglish (the Hindi voice; Hinglish has its own words)
       await passGate(page); await setLang(page, 'hi'); await page.locator('[data-kg-close]').click(); await page.waitForSelector('[data-kg-screen="map"]');
@@ -887,7 +926,7 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       const tried = await page.locator('[data-kg-result="try"]').count() === 1;
       await tap(page, actor('parrot')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(300);
       ok('r4b u6-3 part-right program: parrot + cow → "think again"; the next try waits for both taps again (parrot alone is not judged)', tried && await page.locator('[data-kg-result="try"]').count() === 0 && await page.locator('.kg-reward').count() === 0);
-      await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await page.locator('.kg-topbar [data-kg-back]').click(); await page.waitForSelector('[data-kg-screen="map"]');
 
       // u6-1: an excited extra tap right after passing does not lose the reward
       await openStone(page, 'u6-1');
@@ -932,7 +971,7 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       await tap(page, actor('parrot')); await page.waitForSelector('[data-kg-running="0"]'); await sleep(200);
       const afterTap = await heroAt();
       ok('r8b u7-4 after "think again": Play, then tap the parrot – Zuni stays where Play took her', thought && afterPlay === afterTap && !/translate\(0px/.test(afterTap), JSON.stringify([thought, afterPlay, afterTap]));
-      await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await page.locator('.kg-topbar [data-kg-back]').click(); await page.waitForSelector('[data-kg-screen="map"]');
 
       }
       if (!half || half === 'a2') {
@@ -967,7 +1006,7 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
       await tap(page, '[data-kg-play]');
       const settled = await page.waitForSelector('[data-kg-running="0"][data-kg-result="try"]', {timeout: 20000}).catch(() => null);
       ok('r10b a drag with one finger + Play with the other hand: Play waits, the block lands, the next Play runs and finishes (not stuck)', ranDuringDrag === 0 && added === 1 && Boolean(settled), JSON.stringify([ranDuringDrag, added]));
-      await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+      await page.locator('.kg-topbar [data-kg-back]').click(); await page.waitForSelector('[data-kg-screen="map"]');
 
       }
       if (!half || half === 'b') {
@@ -1004,7 +1043,7 @@ const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('.kg
         ok(`r12 phone portrait ${id}: the big goal picture is fully on the screen`, b && b.y >= 0 && b.x >= 0 && b.y + b.height <= 844 && b.x + b.width <= 390, JSON.stringify(b));
         if (id === 'u1-1') ok('r13 one sky picture id per stage (the goal picture and the stage do not share ids)', await page.evaluate(() => { const ids = [...document.querySelectorAll('[id^="kgsky"]')].map((e) => e.id); return ids.length >= 2 && new Set(ids).size === ids.length; }));
         await closeGoal(page);
-        await page.locator('.kg-topbar [aria-label="Map"]').click(); await page.waitForSelector('[data-kg-screen="map"]');
+        await page.locator('.kg-topbar [data-kg-back]').click(); await page.waitForSelector('[data-kg-screen="map"]');
       }
       await page.setViewportSize({width: 1280, height: 800});
 
