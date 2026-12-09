@@ -299,3 +299,4 @@
  .junior-project-heading>input{width:100%;min-width:90px}
  .junior-topbar{gap:8px}
 }
+@media (min-width:801px) and (max-height:440px){.junior-stage-frame{width:min(100%,max(170px,calc((calc(100dvh / var(--z, 1)) - 262px) * 4 / 3)))}.junior-stage-more .junior-characters,.junior-stage-more .junior-scene-strip{min-height:76px}}

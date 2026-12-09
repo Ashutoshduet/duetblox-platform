@@ -266,3 +266,13 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 @media (max-width:1100px){.app.fit-screen .circuit-body{grid-template-columns:minmax(0,1fr) 230px}}
 @media (max-height:560px){.app.fit-screen .circuit-main>.circuit-work-area{min-height:140px}.app.fit-screen .circuit-toolbar label{font-size:11px}}
 @media (max-width:1000px){.app.fit-screen .circuit-body{grid-template-columns:minmax(0,1fr) 210px}}
+/* Build 28: phones turned sideways (about 915 × 412) */
+@media (max-height:440px){
+ .app.fit-screen .training-card>h2,.app.fit-screen .training-card>p{display:none}
+ .app.fit-screen .training-card{padding:10px}
+ .app.fit-screen .circuit-body{display:block;overflow:auto;overscroll-behavior:contain}
+ .app.fit-screen .circuit-main{height:100%;overflow:hidden}
+ .app.fit-screen .circuit-side{overflow:visible;border-left:0;border-top:1px solid var(--circuit-line)}
+ .app.fit-screen .classroom-card input{padding:7px 10px}
+ .app.fit-screen .classroom-card p{line-height:1.45;font-size:13px}
+}
