@@ -247,3 +247,5 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
  .app.fit-screen .editor-panel .block-startbar>span,.app.fit-screen .coding-live-label{display:none}
  .app.fit-screen .editor-panel.visible>iframe{min-height:150px}
 }
+/* Build 28: "Save project" ↔ "Saving…" does not shift the top bar */
+.topbar .topbar-actions>.button.primary{min-width:128px}

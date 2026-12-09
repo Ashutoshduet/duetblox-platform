@@ -9,6 +9,7 @@
 //   PART=jump  ROUTE=pyblocks SIZE=1470x690 – watches the panes of a screen every 50 ms (and Chromium's own layout-shift
 //              entries) for 10 s of doing nothing, then during and after Run, a hint, a language switch, Save, and
 //              the screen's own messages. Any change of a pane's place or size is a jump (must be 0).
+// (A pane that is shown or hidden – a tab switch – is not a move; one that changes place or size while shown is.)
 // One part per run, each well under 45 s. Exit 1 when a check fails (STRICT=1).
 const {chromium} = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -152,7 +153,7 @@ async function jump() {
     window.__jump = {phase: 'idle', moves: [], shifts: []};
     const rects = () => sels.flatMap(sel => [...document.querySelectorAll(sel)].slice(0, 4).map((e, i) => { const r = e.getBoundingClientRect(); return [`${sel}#${i}`, r.width || r.height ? [r.left, r.top, r.width, r.height].map(n => Math.round(n)).join(',') : 'hidden']; }));
     let last = new Map(rects());
-    setInterval(() => { for (const [k, v] of rects()) { if (last.has(k) && last.get(k) !== v) window.__jump.moves.push(`${window.__jump.phase}: ${k} ${last.get(k)} -> ${v}`); last.set(k, v); } }, 50);
+    setInterval(() => { for (const [k, v] of rects()) { if (last.has(k) && last.get(k) !== v && v !== 'hidden' && last.get(k) !== 'hidden') window.__jump.moves.push(`${window.__jump.phase}: ${k} ${last.get(k)} -> ${v}`); last.set(k, v); } }, 50);
     try { new PerformanceObserver(list => { for (const e of list.getEntries()) if (e.value > 0.0001) window.__jump.shifts.push(`${window.__jump.phase}: ${e.value.toFixed(4)} ${e.hadRecentInput ? '(after input)' : ''} ${(e.sources || []).map(s => s.node ? (s.node.className || s.node.nodeName).toString().slice(0, 30) : '?').join(' ')}`); }).observe({type: 'layout-shift', buffered: false}); } catch {}
   }, PANES[route] || ['main']);
   const phase = name => page.evaluate(n => { window.__jump.phase = n; }, name);
