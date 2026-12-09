@@ -121,8 +121,8 @@ older version ({len(j["dropped"])} files the new pack no longer lists).
 {rows}
 
 AFTER UPLOAD: open https://duetpower.in/duetblox/update.html once (or wait for the "new version" notice). Then open
-https://duetpower.in/duetblox/#/pyblocks: the activity list ends with Level 12 "Data and AI"; "Step" next to Run opens
-the step debugger; "Back to blocks" in text mode turns the Python back into blocks.
+https://duetpower.in/duetblox/#/pyblocks: the activity list ends with Level 12 "Data and AI"; "Step through" next to Run
+("Steps" on a phone) opens the step debugger; "Back to blocks" in text mode turns the Python back into blocks.
 """)
 print('duetblox deploy:', len(order), 'files, pack', j['version'])
 PYEOF
