@@ -9,7 +9,7 @@
 #   b27-run.sh static             bundletool validate, aapt2 badging / manifest, apksigner v2 + v3 + certificate,
 #                                 the APK's asset list against its own offline list and app-pack.json
 #   b27-run.sh jvm                LinksTest (javac + java) on the jugnu-android shell sources
-#   b27-run.sh e2e <part> <lang>  tests/android/jugnu-app.cjs: part start | code | notes | kg, lang en | hi | hg
+#   b27-run.sh e2e <part> <lang>  tests/android/jugnu-app.cjs: part start | code | notes | kg | python, lang en | hi | hg
 #   b27-run.sh clean              delete this build's own VM temp folders ($HOME/b27, /tmp/claude-0/b27)
 # Every browser aborts requests that are not to 127.0.0.1; /licences.json is the test's own list (a random test code that
 # exists only inside one run – never printed, never saved, never a real school code).

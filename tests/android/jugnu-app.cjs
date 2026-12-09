@@ -4,7 +4,7 @@
 // time (a random test code that exists only inside this run: never printed, never written to disk, never a real school
 // code). Every request that is not to 127.0.0.1 is aborted and counted: nothing may leave.
 //   env ROOT  (folder that holds duetblox/: e.g. the AAB's webcontent/assets/app unpacked as ROOT/duetblox)
-//       PART  start | code | notes | kg | shots      LANG en | hi | hg     SHOTS (folder for pictures)  CHROME (optional)
+//       PART  start | code | notes | kg | python     APPLANG en | hi | hg     SHOTS (folder for pictures)  CHROME (optional)
 //       PROFILE (optional browser profile folder)   PORT (default 8996)
 // One part per run, each well under 45 s. Exit 1 when a check fails.
 const {chromium} = require('playwright');
@@ -178,6 +178,20 @@ async function typeCode(page, c) {
       await page.locator('.sidebar-bottom .nav-item[aria-label]').last().click(); await sleep(400);
       const help = await page.locator('#about-title').locator('..').innerText().catch(() => '');
       ok('Help says what the demo has and where the microphone and boards work', has(help, {en: 'Free demo', hi: 'मुफ़्त डेमो', hg: 'Free demo'}[LANG]) && has(help, 'Chrome'), help.slice(0, 120));
+      ok('nothing left 127.0.0.1', o.blocked.length === 0, o.blocked.slice(0, 3).join(' '));
+      ok('no page errors', o.errors.length === 0, o.errors.slice(0, 2).join(' | '));
+    }
+    if (PART === 'python') {
+      // the full version (the test code typed on the code screen), then Python Blocks runs real Python from the app's own files
+      o = await open({viewport: {width: 1280, height: 800}, touch: false}); const {page} = o;
+      await page.goto(BASE + '#/');
+      await page.waitForSelector('#duet-gate input', {timeout: 30000});
+      ok('the test code is activated', has(await typeCode(page, CODES.good), W.ok)); await sleep(1800);
+      await page.evaluate(() => { location.hash = '#/pyblocks'; });
+      await page.waitForSelector('.pyb-run-main', {timeout: 30000});
+      await page.locator('.pyb-run-main').first().click();
+      const done = await page.waitForFunction(() => document.querySelector('.pyb-result') || document.querySelector('.pyb-problem'), null, {timeout: 30000}).then(() => true, () => false);
+      ok('Python Blocks: Run gives a checked result (Python ran on the device, from the app\'s own runtime)', done, await page.evaluate(() => document.querySelector('.pyb-status, .pyb-message')?.textContent || ''));
       ok('nothing left 127.0.0.1', o.blocked.length === 0, o.blocked.slice(0, 3).join(' '));
       ok('no page errors', o.errors.length === 0, o.errors.slice(0, 2).join(' | '));
     }
