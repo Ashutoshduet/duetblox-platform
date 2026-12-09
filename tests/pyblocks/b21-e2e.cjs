@@ -104,6 +104,7 @@ const inkOnCanvas = (page) => page.evaluate(() => { const c = document.querySele
       for (let i = 0; i < 3; i++) await page.locator('[data-debug="next"]').click();
       ok('next step moves on', /^Step 4 of /.test(await where(page)), await where(page));
       ok('the variable box shows the list short with its length', /^\[8, 9, 7, 8, 10, 6, …\]$/.test(await varText(page, 'sleep') || '') && /8 items/.test(await page.locator('.pyb-vars tr[data-var="sleep"]').innerText()), await varText(page, 'sleep'));
+      await page.waitForFunction(() => document.querySelectorAll('.pyb-chips .pyb-value-chip').length >= 2, null, {timeout: 3000}).catch(() => {});
       ok('value chips sit beside the blocks', (await page.locator('.pyb-chips .pyb-value-chip').count()) >= 2);
       ok('name = value notes sit beside the Python lines', (await page.locator('.pyb-line-note').count()) >= 2);
       await page.locator('.pyb-debug-button[aria-label="Step back"]').click();
