@@ -287,7 +287,7 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 /* Build 28: touch panels and tablets (a finger, not a mouse) – every main control is at least 48 px. On 1920-px and bigger
    panels the page zoom (fit-zoom.js) already makes them 52 px or more. */
 @media (pointer:coarse){
- .app.fit-screen :is(.pyb-icon-button,.pyb-small-button,.pyb-help-toggle,.pyb-run-main,.pyb-chip,.pyb-activities-button,.pyb-head-actions .learn-languages button){min-height:48px;min-width:48px}
+ .app.fit-screen :is(.pyb-icon-button,.pyb-small-button,.pyb-help-toggle,.pyb-run-main,.pyb-activities-button,.pyb-head-actions .learn-languages button){min-height:48px;min-width:48px}
  .app.fit-screen :is(.python-toolbar .button,.spice-toolbar .button,.ml-mode-tabs .button,.classroom-card .button,.circuit-toolbar button,.circuit-zoom-controls button){min-height:48px}
  .topbar :is(.button,.lang-switch,select){min-height:48px}
  .junior-editor :is(.junior-control-button,.junior-run,.junior-file-actions button,.junior-home-button,.junior-help-button,.junior-canvas-tools button){min-height:48px;min-width:48px}

@@ -300,3 +300,8 @@
  .junior-topbar{gap:8px}
 }
 @media (min-width:801px) and (max-height:440px){.junior-stage-frame{width:min(100%,max(170px,calc((calc(100dvh / var(--z, 1)) - 262px) * 4 / 3)))}.junior-stage-more .junior-characters,.junior-stage-more .junior-scene-strip{min-height:76px}}
+/* Build 28: the project name keeps its room on 1280-px tablets (the logo stays, the words "DUET Jugnu" give way), and a
+   locked category (free demo of the app) shows its small lock on the picture instead of under it */
+@media (min-width:801px) and (max-width:1400px){.junior-brand>strong{display:none}}
+.junior-category{position:relative}
+.junior-category .junior-lock{position:absolute;top:0;right:2px;margin:0;width:15px;height:15px;padding:2px;background:#fff;color:#65318e;border-radius:50%;opacity:1;box-shadow:0 1px 3px #0003}
