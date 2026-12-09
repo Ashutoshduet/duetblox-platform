@@ -305,3 +305,5 @@
 @media (min-width:801px) and (max-width:1400px){.junior-brand>strong{display:none}}
 .junior-category{position:relative}
 .junior-category .junior-lock{position:absolute;top:0;right:2px;margin:0;width:15px;height:15px;padding:2px;background:#fff;color:#65318e;border-radius:50%;opacity:1;box-shadow:0 1px 3px #0003}
+/* Build 28: on phones the Explore menu sits at the right of the purple bar, so it opens towards the left (it was cut off). */
+@media (max-width:800px){.junior-explore>div{left:auto;right:0}}
