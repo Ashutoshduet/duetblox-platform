@@ -264,3 +264,5 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
  .app.fit-screen .circuit-toolbar{padding:6px 12px;gap:6px}
 }
 @media (max-width:1100px){.app.fit-screen .circuit-body{grid-template-columns:minmax(0,1fr) 230px}}
+@media (max-height:560px){.app.fit-screen .circuit-main>.circuit-work-area{min-height:140px}.app.fit-screen .circuit-toolbar label{font-size:11px}}
+@media (max-width:1000px){.app.fit-screen .circuit-body{grid-template-columns:minmax(0,1fr) 210px}}
