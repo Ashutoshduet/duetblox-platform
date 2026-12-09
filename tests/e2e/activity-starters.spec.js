@@ -85,7 +85,7 @@ test('quiz answers produce an actual score and stop cleanly',async({page})=>{
 
 test('decision story opens editable branches and traffic light includes three resistor-protected outputs',async({page})=>{
   await lesson(page,'Choose between two actions','Open decision story');
-  await expect(page.getByLabel('Titli Blocks project title')).toHaveValue('Two ways for Fox');
+  await expect(page.getByLabel('Titli Blocks project title')).toHaveValue('Two ways for Zuni');
   await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
   await page.getByRole('button',{name:'Play story',exact:true}).click();
   await page.getByRole('button',{name:'Stop story',exact:true}).click();

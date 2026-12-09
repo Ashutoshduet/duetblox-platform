@@ -158,10 +158,12 @@ async function jump() {
   }, PANES[route] || ['main']);
   const phase = name => page.evaluate(n => { window.__jump.phase = n; }, name);
   const click = async (sel, name) => { const l = page.locator(sel).filter({visible: true}).first(); if (await l.count()) { await l.click({timeout: 3000}).catch(() => {}); return true; } console.log(`  (no ${name} here)`); return false; };
+  if (route === 'challenge') { await page.locator('[data-dc-open]').first().click().catch(() => {}); await sleep(1500); }
   await phase('idle'); await sleep(Number(process.env.IDLE || 10000));
   if (route === 'pyblocks' || route === 'challenge') {
     await phase('run'); await click('.pyb-run-main, .pyb-tabs .pyb-run', 'Run'); await sleep(7000);
-    await phase('hint'); if (await click('.pyb-help-toggle', 'How it works')) { await sleep(600); await click('.pyb-help .pyb-text-button', 'hint'); await sleep(800); await click('.pyb-help-toggle', 'How it works'); await sleep(600); }
+    if (route === 'challenge') { await phase('check'); await click('[data-dc="check"]', 'Check'); await sleep(5000); await phase('hint'); await click('[data-dc="hint"]', 'hint'); await sleep(1000); }
+    else { await phase('hint'); if (await click('.pyb-help-toggle', 'How it works')) { await sleep(600); await click('.pyb-help .pyb-text-button', 'hint'); await sleep(800); await click('.pyb-help-toggle', 'How it works'); await sleep(600); } }
     await phase('next activity'); await click('.pyb-step >> nth=1', 'next'); await sleep(1500); await click('.pyb-step >> nth=0', 'previous'); await sleep(1200);
     await phase('language'); await click('.pyb-languages button:nth-child(2)', 'हिन्दी'); await sleep(1200); await click('.pyb-languages button:nth-child(3)', 'Hinglish'); await sleep(1200); await click('.pyb-languages button:nth-child(1)', 'English'); await sleep(1200);
     await phase('error message'); await page.evaluate(() => {}); await click('.pyb-code-input', 'code');

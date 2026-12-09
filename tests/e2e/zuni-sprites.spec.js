@@ -53,8 +53,10 @@ test('Titli Blocks Zuni has six named costumes, programmable changes, independen
  await page.goto('./#/junior');
  await expect(page.getByRole('button',{name:'Play story',exact:true})).toBeEnabled({timeout:60000});
  await page.getByRole('button',{name:'Add character',exact:true}).click();
- await page.locator('.junior-character-picker').getByRole('button',{name:'Zuni',exact:true}).click();
+ // Build 28: Zuni is already the first character of a new story; a robot is added beside it
+ await page.locator('.junior-character-picker').getByRole('button',{name:'robot',exact:true}).click();
  const characters=page.locator('.junior-characters');
+ await characters.getByRole('button',{name:'Zuni',exact:true}).click();
  await expect(characters.getByRole('button',{name:'Zuni',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.getByLabel('Titli Blocks project title',{exact:true}).fill('Zuni costume story');
  await page.locator('.junior-properties summary').click();
@@ -78,7 +80,7 @@ test('Titli Blocks Zuni has six named costumes, programmable changes, independen
  await page.getByRole('tab',{name:/Looks/}).click();
  await page.getByRole('button',{name:'Add Costume block',exact:true}).click();
  await page.getByRole('combobox',{name:'Costume choice',exact:true}).last().selectOption({label:'Cheer'});
- await characters.getByRole('button',{name:'Fox',exact:true}).click();
+ await characters.getByRole('button',{name:'Robot',exact:true}).click();
  await expect(page.getByRole('combobox',{name:'Costume choice',exact:true})).toHaveCount(0);
  await characters.getByRole('button',{name:'Zuni',exact:true}).click();
  await expect(page.getByRole('combobox',{name:'Costume choice',exact:true})).toHaveCount(2);

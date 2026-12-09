@@ -19,7 +19,7 @@ test('a first story opens in one click, runs, and preserves existing Titli Block
   await page.getByRole('spinbutton', {name: 'Move pixels', exact: true}).fill('121');
   await page.getByRole('button', {name: 'Workspace', exact: true}).click();
   await page.getByRole('button', {name: 'Start my first story', exact: true}).click();
-  await expect(page.getByLabel('Titli Blocks project title')).toHaveValue('Hello from Fox');
+  await expect(page.getByLabel('Titli Blocks project title')).toHaveValue('Hello from Zuni');
   await expect(page.getByRole('complementary', {name: 'Lesson guide', exact: true})).toBeVisible();
   await expect.poll(async () => (await read(page, 'workspace-recovery'))?.length).toBe(1);
   const saved = await read(page, 'current-workspace');
@@ -69,7 +69,7 @@ test('failed recovery blocks a starter and a persistent save warning offers a va
 test('the lesson page can open the protected starter without a file round trip', async ({page}) => {
   await page.goto('./#/learn');
   await page.getByRole('button', {name: 'Open starter story', exact: true}).click();
-  await expect(page.getByLabel('Titli Blocks project title')).toHaveValue('Hello from Fox');
+  await expect(page.getByLabel('Titli Blocks project title')).toHaveValue('Hello from Zuni');
   await expect(page.getByRole('button', {name: 'Play story', exact: true})).toBeEnabled({timeout: 60000});
   expect((await read(page, 'workspace-recovery')).length).toBe(1);
 });

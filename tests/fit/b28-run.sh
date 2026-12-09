@@ -28,6 +28,13 @@ serve() {   # $1 root, $2 port, $3 log
   for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:$2/duetblox/ && return 0; sleep 0.3; done; echo "server did not start"; exit 1
 }
 packver() { node -e "console.log(require('$1').version)"; }
+# npm test's files, in parts that each finish in one call
+UNIT_1="src/pyblocks/pyblocks.test.js src/pyblocks/debug.test.js"
+UNIT_2="src/pyblocks/activities.test.js src/pyblocks/data.test.js"
+UNIT_3="src/pyblocks/pyparse.test.js"
+UNIT_4="src/kg/*.test.js src/ct/*.test.js src/handin/*.test.js tools/originality/originality-guard.test.mjs tools/i18n/i18n-guard.test.mjs"
+UNIT_5="src/save-feedback.test.js src/project-library.test.js src/app-paths.test.js src/ml/*.test.js src/ml/text/*.test.js src/ml/audio/waveform.test.js src/junior/*.test.js src/hardware/tests/*.test.mjs src/hardware/*.test.js tools/windows-bridge/server.test.mjs"
+UNIT_6="src/programming/*.test.js src/workspace.test.js src/offline/*.test.js src/learn/*.test.js src/python/*.test.js src/ml/numbers/*.test.js src/classroom/*.test.js tools/classroom-server/*.test.mjs src/ml/objects/*.test.js src/circuits/*.test.js src/spice/*.test.js src/celebrations/*.test.js"
 siteof() { [ "$1" = before ] && echo $LIVESITE || echo $B/site; }
 case "$1" in
   sync)
@@ -54,6 +61,11 @@ case "$1" in
   jump)
     SECONDS=0; ROOT=$(siteof $2) PART=jump ROUTE=$3 SIZE=${4:-1470x690} PORT=$P timeout 43 node $R/tests/fit/fit-check.cjs 2>&1 | cut -c1-${W:-300}; echo "[jump $2 $3] ${SECONDS}s" ;;
   test) shift; cd $R && SECONDS=0 && timeout ${TMO:-40} node --test "$@" 2>&1 | grep -E "^# (tests|pass|fail|skipped)|^not ok|AssertionError|Error:" | head -${N:-40}; echo "[test] ${SECONDS}s" ;;
+  unit) eval "FILES=\$UNIT_$2"; cd $R && SECONDS=0 && timeout 42 node --test $FILES 2>&1 | grep -E "^# (tests|pass|fail|skipped)|^not ok" | head -30; echo "[unit $2] ${SECONDS}s" ;;
+  kg)
+    serve $B/site $P $T/serve-kg.log; SECONDS=0
+    BASE=http://127.0.0.1:$P/duetblox/ PART=$2 PROFILE=${PROFILE:-$T/prof-kg} SHOTS=$B/shots SRC=$R timeout ${TMO:-40} node $R/tests/kg/kg-e2e.cjs 2>&1 | tr -d '\000' | grep -E "${GREP:-^FAIL|^PASS|passed|crash|error}" | cut -c1-330
+    echo "[kg $2] ${SECONDS}s" ;;
   guard) (cd $R && node tools/originality/originality-guard.mjs | tail -2; timeout 40 node --test tools/i18n/i18n-guard.test.mjs 2>&1 | grep -E "^# (tests|pass|fail)|^not ok|^\s+[+-] |problems" | head -40) ;;
   pyb)
     serve $B/site $P $T/serve-pyb.log; SECONDS=0

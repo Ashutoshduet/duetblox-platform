@@ -17,11 +17,13 @@ test('Zuni welcome starts an independent portable story with matching selected s
  assert.ok(Object.values(target.blocks).some(b=>b.opcode==='looks_sayforsecs'));
  assert.equal(target.x,0);assert.equal(target.y,-38);
 });
-test('generic first-story and downloadable lesson remain Fox without changing existing examples',()=>{
- const generic=juniorStarter(),download=starterFile('junior');
- assert.equal(generic.title,'Hello from Fox');assert.equal(generic.scenes[0].sprites[0].kind,'fox');
- assert.deepEqual(generic.scenes[0].sprites[0].scripts[0].blocks.map(b=>b.type),['right','say','hop']);
- assert.equal(download.name,'DUETBlox-Hello-Fox.junior.json');
- assert.equal(download.data.scenes[0].sprites[0].name,'Fox');
+test('Build 28: the generic first story and the downloadable lesson use Zuni; the older Fox starter still builds',()=>{
+ const generic=juniorStarter(),download=starterFile('junior'),fox=juniorStarter('fox');
+ assert.equal(generic.title,'Hello from Zuni');assert.equal(generic.scenes[0].sprites[0].kind,'zuni');
+ assert.deepEqual(generic.scenes[0].sprites[0].scripts[0].blocks.map(b=>b.type),['right','say','costume','hop','costume']);
+ assert.equal(download.name,'DUETBlox-Hello-Zuni.junior.json');
+ assert.equal(download.data.scenes[0].sprites[0].name,'Zuni');
+ assert.equal(fox.title,'Hello from Fox');assert.equal(fox.scenes[0].sprites[0].kind,'fox');
+ assert.deepEqual(fox.scenes[0].sprites[0].scripts[0].blocks.map(b=>b.type),['right','say','hop']);
  assert.throws(()=>juniorStarter('unknown'),/Choose Fox or Zuni/);
 });

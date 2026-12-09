@@ -70,7 +70,7 @@ test('full App Titli Blocks has directly editable parallel stacks, saved positio
   await expect(stacks).toHaveCount(2);await expect(stacks.nth(0)).toHaveCSS('left','107px');
   await expect(stacks.nth(0).getByRole('spinbutton',{name:'Move pixels',exact:true})).toHaveValue('31');
   await importStory(page,saved);await expect(stacks.nth(0)).toHaveCSS('top','57px');
-  await expect.poll(async()=>(await stageProject(page)).targets.find(t=>!t.isStage)?.name).toContain('Fox');
+  await expect.poll(async()=>(await stageProject(page)).targets.find(t=>!t.isStage)?.name).toContain('Zuni');
   await page.screenshot({path:info.outputPath('junior-full-app.png'),fullPage:true});
   await navigate(page,'Workspace');await navigate(page,'Titli Blocks');
   await expect(stacks).toHaveCount(2);expect(errors).toEqual([]);
@@ -190,7 +190,7 @@ test('character selection does not consume Undo, and separate character/scene pr
   await page.locator('.junior-character-picker').getByRole('button',{name:'robot',exact:true}).click();
   await page.getByRole('button',{name:'Add Go right block',exact:true}).click();
   await page.getByRole('spinbutton',{name:'Go right squares',exact:true}).fill('2');
-  await page.locator('.junior-characters').getByRole('button',{name:'Fox',exact:true}).click();
+  await page.locator('.junior-characters').getByRole('button',{name:'Zuni',exact:true}).click();
   await page.getByRole('button',{name:'Undo edit',exact:true}).click();
   await expect(page.getByRole('spinbutton',{name:'Go right squares',exact:true})).toHaveValue('1');
   await expect(page.locator('.junior-characters').getByRole('button',{name:'Robot',exact:true})).toHaveAttribute('aria-pressed','true');
