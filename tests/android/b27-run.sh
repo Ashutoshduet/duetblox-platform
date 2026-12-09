@@ -29,11 +29,13 @@ APK=$PACK/in.duetpower.stem.jugnu-1.0.0-1-test.apk; AAB=$PACK/in.duetpower.stem.
 CERT=a5709d8ebedf758a3da350fc15c5649a9c97cf014b92ea04b73b3cc54b7e7949
 mkdir -p $B $T
 tool() { for p in "$@"; do [ -e "$p" ] && { echo "$p"; return 0; }; done; return 1; }
+# Build 28: BRANCH=fit-screen (the branch whose web files the AAB carries); EXPECT = the AAB's content id for rebuild-b
+BR=${BRANCH:-jugnu-play}; EXPECT=${EXPECT:-c1dee7817b426fe3d84d}
 case "$1" in
   df) df -h $HOME | tail -1 ;;
   sync)
-    if [ -d $B/repo/.git ]; then git -C $B/repo fetch -q origin jugnu-play; else timeout 40 git clone -q --no-checkout https://github.com/Ashutoshduet/duetblox-platform $B/repo && git -C $B/repo fetch -q origin jugnu-play; fi
-    git -C $B/repo checkout -q --detach FETCH_HEAD && echo "repo: jugnu-play $(git -C $B/repo log -1 --format='%h %s' | cut -c1-80)"
+    if [ -d $B/repo/.git ]; then git -C $B/repo fetch -q origin $BR; else timeout 40 git clone -q --no-checkout https://github.com/Ashutoshduet/duetblox-platform $B/repo && git -C $B/repo fetch -q origin $BR; fi
+    git -C $B/repo checkout -q --detach FETCH_HEAD && echo "repo: $BR $(git -C $B/repo log -1 --format='%h %s' | cut -c1-80)"
     mkdir -p $B/shell && R=https://raw.githubusercontent.com/Ashutoshduet/duet-lms-media/jugnu-android/devtools/android
     for f in app/src/main/java/in/duetpower/stem/shell/{Links,CamRule,NetRule,FileTypes,MainActivity}.java app/src/main/AndroidManifest.xml test/jvm/LinksTest.java; do curl -sSf -m 20 -o $B/shell/$(basename $f) $R/$f || echo "could not fetch $f"; done
     echo "shell: $(ls $B/shell | tr '\n' ' ')" ;;
@@ -67,7 +69,7 @@ PYEOF
     rm -rf $T/dist && SECONDS=0 && DUETBLOX_TARGET=android DUETBLOX_BASE_PATH=/duetblox/ timeout 42 node node_modules/vite/bin/vite.js build --outDir $T/dist --emptyOutDir > $T/vite.log 2>&1; echo "vite (android): exit $? in ${SECONDS}s $(grep -m1 -o 'built in [0-9.]*s' $T/vite.log) · $(ls $T/dist/assets 2>/dev/null | wc -l) assets" ;;
   rebuild-b)
     curl -sS -m 30 -o $B/live-pack.json https://duetpower.in/duetblox/offline-manifest.json && cd $B/repo && SECONDS=0 && timeout 42 node tools/android/app-pack.mjs . $T/dist $HOME/b21/site $B/live-pack.json $B/vmpack > $T/pack.out 2>&1; echo "app-pack: exit $? in ${SECONDS}s"; grep -E '"(version|files|MiB|vendorFromLive)"' $T/pack.out | tr -d '\n '; echo
-    node -e "const d=require('$B/vmpack/app-pack.json');const c=require('crypto');const l=d.files.filter(f=>f.path!=='source/duetblox-source.zip');const id=c.createHash('sha256').update(JSON.stringify(l)).digest('hex').slice(0,20);console.log('content id', id, l.length, 'files', id==='c1dee7817b426fe3d84d'?'= THE AAB\'S (c1dee7817b426fe3d84d)':'DIFFERS from the AAB (c1dee7817b426fe3d84d)')" ;;
+    node -e "const d=require('$B/vmpack/app-pack.json');const c=require('crypto');const l=d.files.filter(f=>f.path!=='source/duetblox-source.zip');const id=c.createHash('sha256').update(JSON.stringify(l)).digest('hex').slice(0,20);console.log('content id', id, l.length, 'files', id==='$EXPECT'?'= THE AAB\'S ($EXPECT)':'DIFFERS from the AAB ($EXPECT)')" ;;
   clean) rm -rf "${B:?}" "${T:?}"; echo "removed $B and $T (this build's own VM temp files)"; df -h $HOME | tail -1 ;;
   *) echo "usage: b27-run.sh df|sync|sums|unpack|static|jvm|e2e <part> <lang>|clean" ;;
 esac
