@@ -65,7 +65,7 @@ export class TurtleRunner {
   // Runs are queued so a target-picture run and a student run never overlap.
   // Stop cancels every run that is still waiting (for Python to load or for an
   // earlier run) at once, and a cancelled run is never sent to the worker.
-  run(code, {input = '', seed = null} = {}) {
+  run(code, {input = '', seed = null, trace = false, limit = undefined} = {}) {
     const generation = this.generation;
     let cancel;
     const cancelled = new Promise((_, reject) => {cancel = reject;});
@@ -78,7 +78,7 @@ export class TurtleRunner {
       if (generation !== this.generation) throw stopped();
       this.setState('running');
       try {
-        return await this.send('run', {code, input, seed}, this.runTimeout, `Stopped after ${Math.round(this.runTimeout / 1000)} seconds. Is there a loop that never ends?`);
+        return await this.send('run', {code, input, seed, trace, limit}, this.runTimeout, `Stopped after ${Math.round(this.runTimeout / 1000)} seconds. Is there a loop that never ends?`);
       } finally {
         if (this.worker && this.state === 'running') this.setState('ready');
       }

@@ -129,6 +129,49 @@
 .pyb-activity-title{flex:1;line-height:1.35}
 .pyb[lang=hi] .pyb-goal,.pyb[lang=hi] .pyb-help,.pyb[lang=hi] .pyb-result{line-height:1.7}
 
+/* Build 21: Python text back to blocks (grey text-only blocks) and the step debugger. Buttons are at least 46 px
+   for fingers; on 65"/75" panels (1700 px and wider) they grow to 60 px. */
+.pyb .blocklyText.pyb-raw-code{fill:#fff;font-weight:600}
+.pyb .blocklyText.pyb-raw-head{fill:#e6efe9;font-weight:500;font-style:italic}
+.pyb-chips{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.pyb-value-chip{position:absolute;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:12px;background:#fffbe8;border:1px solid #e9c46a;color:#5a4300;font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;box-shadow:0 1px 3px #0b2a1e22}
+.pyb-value-chip.is-changed{background:#fff0b3;border-color:#d99a00;color:#4a3300}
+.pyb-line-note{margin-left:18px;padding:0 7px;border-radius:9px;background:#fff4c7;color:#6b4f00;font-size:.9em;font-weight:600}
+.pyb-gutter>.is-here{box-shadow:inset 3px 0 #2563eb;color:#1d4ed8;font-weight:700}
+.pyb-line.is-here{outline:2px dashed #2563eb88;outline-offset:-2px}
+.pyb-debug-start[aria-pressed=true]{background:#e8f0ff;border-color:#93b4f0;color:#1d4ed8}
+.pyb-steps-tab{display:none}
+.pyb-debug{margin:8px 10px 0;border:1px solid #c9d8f5;border-radius:12px;background:#f6f9ff;padding:8px 10px 10px}
+.pyb-debug-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pyb-debug-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:46px;min-height:46px;padding:6px 10px;border-radius:10px;background:#fff;border:1px solid #c3d3f0;color:#1e3a6e;font-size:13px;font-weight:700}
+.pyb-debug-button:hover:not(:disabled){background:#eaf1ff}
+.pyb-debug-button:disabled{opacity:.45}
+.pyb-debug-button.is-main{background:#1d4ed8;border-color:#1d4ed8;color:#fff;padding:6px 16px}
+.pyb-debug-button.is-main:hover:not(:disabled){background:#1e40af}
+.pyb-debug-button[aria-pressed=true]{background:#dbe7ff}
+.pyb-debug-button.is-close{margin-left:auto}
+.pyb-debug-where{margin-top:8px;font-size:13px;color:#24406f}
+.pyb-debug-func{color:#7c3aed;font-weight:600}
+.pyb-debug-line{margin:6px 0 0;padding:6px 9px;border-radius:8px;background:#fff0bf;border-left:3px solid #e7a500;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#3d2d00}
+.pyb-debug-line span{display:inline-block;min-width:26px;color:#9a7a22;font-weight:700}
+.pyb-debug-returned{margin-top:6px;font-size:12.5px;color:#5b21b6;font-weight:600}
+.pyb-debug-limit{margin-top:6px;padding:6px 9px;border-radius:8px;background:#fff0ed;border:1px solid #f1b9ae;color:#7d2416;font-size:12.5px}
+.pyb-debug-help{margin-top:6px;font-size:12px;color:#5b6b85}
+.pyb-debug-box{margin-top:8px;border:1px solid #d6e2f7;border-radius:10px;background:#fff;overflow:hidden}
+.pyb-debug-box-head{padding:5px 10px;background:#e8f0ff;color:#1e3a6e;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.pyb-vars-group{padding:4px 6px 6px}
+.pyb-vars-title{font-size:11px;font-weight:700;color:#5b6b85;margin:4px 4px 2px}
+.pyb-vars{width:100%;border-collapse:collapse;font-size:13px}
+.pyb-vars th{width:34%;text-align:left;padding:5px 6px;font:600 13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#1f3b5c;vertical-align:top;overflow-wrap:anywhere}
+.pyb-vars td{padding:5px 6px;vertical-align:top}
+.pyb-vars tr+tr{border-top:1px solid #eef2f8}
+.pyb-vars tr.is-changed{background:#fff8d6}
+.pyb-var-value{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#0f3d2e;overflow-wrap:anywhere}
+.pyb-var-value.kind-s{color:#a1401f}.pyb-var-value.kind-b{color:#8a2be2}.pyb-var-value.kind-z{color:#6b7280}
+.pyb-var-count{margin-left:6px;color:#6b7a90;font-size:11px}
+.pyb-var-changed{margin-left:6px;padding:0 6px;border-radius:8px;background:#f2c94c;color:#4a3300;font-size:10.5px;font-weight:700}
+.pyb-vars-empty{padding:8px 10px}
+
 /* Tablets and small laptops: blocks stay on the left; the right side switches
    between the drawing and the Python text with the tab bar. */
 @media (min-width:821px) and (max-width:1180px){
@@ -167,6 +210,10 @@
  .pyb-tabs>button[aria-pressed=true]{background:#dcefe4;color:#0f5a43;box-shadow:inset 0 0 0 1px #8fc0a6}
  .pyb-tabs>.pyb-run{flex:none;background:var(--pyb-green);color:#fff;padding:4px 14px}
  .pyb-tabs>.pyb-run.is-stop{background:#b3261e}
+ .pyb-tabs>.pyb-steps-tab{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:42px;border-radius:9px;background:#e8f0ff;color:#1d4ed8;font-size:12px;font-weight:700;padding:4px 10px}
+ .pyb-run-bar .pyb-debug-start{display:none}
+ .pyb-debug-button span{display:none}
+ .pyb-debug-button.is-main span{display:inline}
  .pyb-main{display:block;padding:8px}
  .pyb-pane{display:none}
  .pyb[data-tab=blocks] .pyb-pane-blocks,.pyb[data-tab=code] .pyb-pane-code,.pyb[data-tab=stage] .pyb-pane-stage{display:flex}
@@ -187,4 +234,6 @@
 }
 @media (min-width:1700px){
  .pyb-title h1{font-size:22px}.pyb-goal{font-size:15px}.pyb-code{font-size:15px;line-height:24px}.pyb-line,.pyb-gutter>div{height:24px}.pyb-code-input{line-height:24px}
+ .pyb-debug-button{min-width:60px;min-height:60px;font-size:15px}.pyb-debug-where,.pyb-vars,.pyb-vars th,.pyb-var-value{font-size:16px}.pyb-debug-line{font-size:16px}
+ .pyb-value-chip{font-size:14px}
 }

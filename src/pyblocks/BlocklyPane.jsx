@@ -6,6 +6,7 @@ import * as En from 'blockly/msg/en';
 import * as Hi from 'blockly/msg/hi';
 import {appPath} from '../app-paths.js';
 import {applyLocale, defineBlocks, generatePython, countBlocks, toolbox, makeTheme, codeFromState} from './blocks.js';
+import {pythonToBlocks} from './pyparse.js';
 
 export const Blockly = BlocklyModule.default?.setLocale ? BlocklyModule.default : BlocklyModule;
 let theme = null;
@@ -15,6 +16,16 @@ export function prepareBlockly(locale) {
   theme ||= makeTheme(Blockly);
 }
 export const headlessCode = state => codeFromState(Blockly, pythonGenerator, state);
+// Build 21: Python text back to blocks, with the generator's own list of names it would rename
+export const textToBlocks = code => pythonToBlocks(code, {reserved: pythonGenerator.RESERVED_WORDS_});
+
+// Build 21 (step debugger): the blocks a value chip sits beside, and the name it shows there
+const VALUE_BLOCKS = new Set(['variables_set', 'math_change', 'controls_for', 'controls_forEach']);
+function chipName(block) {
+  if (VALUE_BLOCKS.has(block.type)) return block.getField('VAR')?.getText?.() || null;
+  if (block.type === 'py_list_append') {const list = block.getInputTargetBlock('LIST'); return list?.type === 'variables_get' ? list.getField('VAR')?.getText?.() || null : null;}
+  return null;
+}
 
 // Scroll so the first blocks start near the top-left corner, beside the toolbox.
 function showTopLeft(ws) {
@@ -30,10 +41,13 @@ const IGNORED = new Set([Blockly.Events.UI, Blockly.Events.VIEWPORT_CHANGE, Bloc
 
 // Wraps one Blockly workspace.  The parent receives the saved blocks, the Python
 // text and the line→block map after every change.
-const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onChange, label}, ref) {
+const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onChange, onSelect, label}, ref) {
   const host = useRef(null), workspace = useRef(null), layout = useRef(null), timer = useRef(0), changeRef = useRef(onChange), localeRef = useRef(locale);
+  const chipLayer = useRef(null), chipValues = useRef(null), chipFrame = useRef(0);
   const pendingState = useRef(initialState);
   changeRef.current = onChange;
+  const selectRef = useRef(onSelect);
+  selectRef.current = onSelect;
 
   // programmatic: the workspace was loaded by the page (activity switch, undo of a
   // replace), not edited by the child, so the page must not treat it as new work.
@@ -76,11 +90,38 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
     workspace.current = ws;
     load(saved);
     ws.addChangeListener(event => {
+      if (chipValues.current && (event.type === Blockly.Events.VIEWPORT_CHANGE || event.type === Blockly.Events.BLOCK_MOVE)) placeChipsSoon();
+      if (event.type === Blockly.Events.SELECTED && event.newElementId) selectRef.current?.(event.newElementId);
       if (event.isUiEvent || IGNORED.has(event.type)) return;
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {timer.current = 0; emit(false);}, 120);
     });
   };
+
+  // Value chips: "= 40" beside every block that sets a variable, while the step debugger is open. They sit on a
+  // layer over the workspace that never catches a tap, and follow scrolling and zooming.
+  const placeChips = () => {
+    chipFrame.current = 0;
+    const layer = chipLayer.current, ws = workspace.current, values = chipValues.current;
+    if (!layer) return;
+    layer.replaceChildren();
+    if (!ws || !values) return;
+    const box = host.current.getBoundingClientRect();
+    for (const block of ws.getAllBlocks(false)) {
+      const name = chipName(block);
+      const value = name && values[name];
+      if (!value) continue;
+      const rect = block.getSvgRoot?.()?.getBoundingClientRect?.();
+      if (!rect || rect.bottom < box.top || rect.top > box.bottom) continue;
+      const chip = document.createElement('span');
+      chip.className = `pyb-value-chip${value.changed ? ' is-changed' : ''}`;
+      chip.textContent = `= ${value.text}`;
+      chip.style.left = `${Math.round(rect.right - box.left + 6)}px`;
+      chip.style.top = `${Math.round(rect.top - box.top + 3)}px`;
+      layer.appendChild(chip);
+    }
+  };
+  const placeChipsSoon = () => {if (!chipFrame.current) chipFrame.current = requestAnimationFrame(placeChips);};
 
   useEffect(() => {
     inject();
@@ -89,9 +130,10 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
       const width = host.current.getBoundingClientRect().width;
       if (width > 0 && layoutFor(width) !== layout.current) inject();
       else Blockly.svgResize(workspace.current);
+      placeChipsSoon();
     });
     observer.observe(host.current);
-    return () => {observer.disconnect(); clearTimeout(timer.current); workspace.current?.dispose(); workspace.current = null;};
+    return () => {observer.disconnect(); clearTimeout(timer.current); cancelAnimationFrame(chipFrame.current); workspace.current?.dispose(); workspace.current = null;};
   }, []);
 
   useEffect(() => {
@@ -129,13 +171,21 @@ const BlocklyPane = forwardRef(function BlocklyPane({locale, initialState, onCha
       workspace.current.centerOnBlock(id);
       try {Blockly.common.setSelected(block);} catch { /* selection is optional */ }
     },
+    // Build 21: value chips ({name: {text, changed}} or null to remove them) and the block the child picked
+    showValues(values) {chipValues.current = values || null; placeChipsSoon();},
+    selectedId() {
+      try {const picked = Blockly.common.getSelected?.(); return picked && picked.id && workspace.current?.getBlockById(picked.id) ? picked.id : null;} catch {return null;}
+    },
     undo: () => workspace.current?.undo(false),
     redo: () => workspace.current?.undo(true),
     cleanUp: () => workspace.current?.cleanUp(),
     resize: () => workspace.current && Blockly.svgResize(workspace.current)
   }));
 
-  return <div className="pyb-blockly" ref={host} aria-label={label} role="application"/>;
+  return <>
+    <div className="pyb-blockly" ref={host} aria-label={label} role="application"/>
+    <div className="pyb-chips" ref={chipLayer} aria-hidden="true"/>
+  </>;
 });
 
 export default BlocklyPane;

@@ -163,7 +163,7 @@ test('generated Python helpers keep globals tidy and quote text safely', () => {
 });
 
 test('interface text exists in all three languages', () => {
-  for (const key of ['run', 'stop', 'notYet', 'missing', 'toBlocksConfirm', 'rule_minDots']) {
+  for (const key of ['run', 'stop', 'notYet', 'missing', 'toBlocksSome', 'rule_minDots']) {   // Build 21: toBlocksConfirm became toBlocksSome
     const values = ['en', 'hi', 'hg'].map(locale => t(locale, key, {value: 1, need: 2}));
     assert.equal(new Set(values).size >= 2 || key === 'rule_minDots', true, key);
     for (const value of values) assert.ok(value && !value.includes('{value}'), key);

@@ -31,17 +31,20 @@ export async function loadPython() {
   const py = await loadPyodide({indexURL: runtimeDir, jsglobals: Object.freeze({})});
   py.FS.mkdirTree('/duetblox');
   py.FS.writeFile('/duetblox/turtle.py', await readFile(new URL('./turtle.py', import.meta.url), 'utf8'));
+  py.FS.writeFile('/duetblox/_duet_debug.py', await readFile(new URL('./debugtrace.py', import.meta.url), 'utf8'));
   py.runPython('import sys\nsys.path.insert(0, "/duetblox")\nsys.dont_write_bytecode = True');
-  return async (code, {input = '', seed = null} = {}) => {
+  return async (code, {input = '', seed = null, trace = false, limit = 2000} = {}) => {
     const answers = input.split('\n').filter((line, index, all) => index < all.length - 1 || line !== '');
     let next = 0;
     py.setStdin({stdin: () => next < answers.length ? answers[next++] : null, isatty: false});
     py.runPython(`import sys, random\nsys.modules.pop('turtle', None)\nimport turtle as _duet_turtle\n_duet_turtle._begin(${JSON.stringify(PROGRAM_NAME)})\n${seed === null ? 'random.seed()' : `random.seed(${seed})`}`);
     const globals = py.toPy({__name__: '__main__'});
-    let error = null;
+    let error = null, limited = false;
+    if (trace) py.runPython(`import _duet_debug\n_duet_debug.start(_duet_turtle._events, ${JSON.stringify(PROGRAM_NAME)}, ${limit})`);
     try {await py.runPythonAsync(code, {globals, filename: PROGRAM_NAME});}
     catch (problem) {error = describeError(problem.message);}
-    finally {globals.destroy();}
-    return {events: JSON.parse(py.runPython('_duet_turtle._finish()')), error};
+    finally {if (trace) limited = py.runPython('_duet_debug.stop()') === true; globals.destroy();}
+    if (limited) error = null;
+    return {events: JSON.parse(py.runPython('_duet_turtle._finish()')), error, limited};
   };
 }

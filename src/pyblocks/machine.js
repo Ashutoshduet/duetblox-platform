@@ -10,6 +10,7 @@
 //   S speed                  V visible 0/1            BG background colour
 //   TR tracer on/off         UP update                Z pause seconds
 //   O printed text (turtleId 0 = output, 1 = note)
+//   L / R / E  the step debugger's record (Build 21, debugtrace.py): a line about to run, a value given back, the end
 
 export const WORLD = 300;
 const fresh = id => ({id, x: 0, y: 0, heading: 0, down: true, pen: '#000000', fill: '#000000', width: 1, speed: 3, visible: true, filling: null});
@@ -36,6 +37,7 @@ export class TurtleMachine {
     if (kind === 'TR') {this.tracer = Boolean(event[2]); return {kind: 'state', line};}
     if (kind === 'UP') return {kind: 'state', line};
     if (kind === 'Z') return {kind: 'pause', seconds: event[2], line};
+    if (kind === 'L' || kind === 'R' || kind === 'E') return {kind: 'step', line: kind === 'E' ? null : line};
     const t = this.turtle(id);
     switch (kind) {
       case 'N': t.visible = Boolean(event[2]); return {kind: 'state', line, turtle: t};

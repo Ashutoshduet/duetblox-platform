@@ -215,6 +215,17 @@ const TurtleStage = forwardRef(function TurtleStage({targetEvents, showTarget, s
     stop,
     finish() {if (state.current.anim) state.current.anim.instant = true;},
     reset() {stop(); state.current.machine = new TurtleMachine(); clearLayer('draw'); clearLayer('diff'); paintBackground(); paintSprites();},
+    // Build 21 (step debugger): the picture as it is after the first `upto` recorded events, drawn at once
+    show(events, upto) {
+      stop();
+      const machine = new TurtleMachine(), end = Math.min(upto, events?.length || 0);
+      for (let i = 0; i < end; i++) machine.apply(events[i]);
+      state.current.machine = machine;
+      state.current.display.clear();
+      clearLayer('diff');
+      paintBackground(); paintDrawing(); paintSprites();
+      return machine;
+    },
     picture: () => state.current.machine,
     async exportPng() {
       const size = 1200, canvas = document.createElement('canvas');

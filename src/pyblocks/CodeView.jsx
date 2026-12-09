@@ -24,7 +24,8 @@ export function highlight(line) {
   return parts;
 }
 
-export default function CodeView({code, editable = false, onChange, onRun, runningLine = null, errorLine = null, onLineClick, label, helpId}) {
+// Build 21 (step debugger): notes = {line: 'size = 40'} shown beside the lines; here = the line "Run to here" goes to.
+export default function CodeView({code, editable = false, onChange, onRun, runningLine = null, errorLine = null, onLineClick, label, helpId, notes = null, here = null}) {
   const scroller = useRef(null), input = useRef(null), escape = useRef(false);
   const lines = useMemo(() => code.split('\n'), [code]);
   const rendered = useMemo(() => lines.map(line => highlight(line)), [lines]);
@@ -69,13 +70,13 @@ export default function CodeView({code, editable = false, onChange, onRun, runni
 
   return <div className={`pyb-code ${editable ? 'is-editable' : ''}`} ref={scroller}>
     <div className="pyb-code-inner">
-      <div className="pyb-gutter" aria-hidden="true">{lines.map((_, index) => <div key={index} className={index + 1 === runningLine ? 'is-running' : index + 1 === errorLine ? 'is-error' : undefined}>{index + 1}</div>)}</div>
+      <div className="pyb-gutter" aria-hidden="true">{lines.map((_, index) => <div key={index} className={`${index + 1 === runningLine ? 'is-running' : index + 1 === errorLine ? 'is-error' : ''}${index + 1 === here ? ' is-here' : ''}` || undefined}>{index + 1}</div>)}</div>
       <div className="pyb-code-area">
-        <pre className="pyb-code-pre" aria-hidden={editable ? 'true' : undefined} translate="no">{rendered.map((parts, index) => <div key={index} data-line={index + 1} className={`pyb-line ${index + 1 === runningLine ? 'is-running' : ''} ${index + 1 === errorLine ? 'is-error' : ''}`} {...(onLineClick && !editable ? {
+        <pre className="pyb-code-pre" aria-hidden={editable ? 'true' : undefined} translate="no">{rendered.map((parts, index) => <div key={index} data-line={index + 1} className={`pyb-line ${index + 1 === runningLine ? 'is-running' : ''} ${index + 1 === errorLine ? 'is-error' : ''} ${index + 1 === here ? 'is-here' : ''}`} {...(onLineClick && !editable ? {
           // Lines that point to a block work from the keyboard too (Enter or Space).
           role: 'button', tabIndex: 0, onClick: () => onLineClick(index + 1),
           onKeyDown: event => {if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); onLineClick(index + 1);}}
-        } : {})}>{parts.length ? parts : ' '}</div>)}</pre>
+        } : {})}>{parts.length ? parts : ' '}{notes?.[index + 1] && <span className="pyb-line-note" aria-hidden="true">{notes[index + 1]}</span>}</div>)}</pre>
         {editable && <textarea ref={input} className="pyb-code-input" value={code} onChange={event => onChange(event.target.value)} onKeyDown={keyDown} spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" wrap="off" aria-label={label} aria-describedby={helpId} translate="no"/>}
       </div>
     </div>

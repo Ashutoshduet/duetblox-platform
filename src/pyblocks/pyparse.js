@@ -576,7 +576,10 @@ class Converter {
   }
   raw(lines, why, keep = null) {
     this.raws++;
-    return {type: 'py_raw', extraState: {code: this.rawText(lines, keep)}, __why: why};
+    let code = this.rawText(lines, keep);
+    // an unclosed bracket or string runs to the end of the program, over the turtle.done() the blocks add again
+    if (/^unclosed/.test(why || '')) code = code.replace(/(?:\n\s*turtle\.(?:done|mainloop|exitonclick)\(\)\s*)+$/, '');
+    return {type: 'py_raw', extraState: {code}, __why: why};
   }
   rawValue(node) {
     const code = this.slice(node);

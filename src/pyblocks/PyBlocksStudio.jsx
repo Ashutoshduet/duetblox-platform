@@ -1,8 +1,10 @@
 import React, {useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore} from 'react';
-import {ArrowLeft, ArrowRight, Check, ChevronDown, Code2, Copy, Download, Eye, EyeOff, Grid3x3, ImageDown, Lightbulb, List, Play, Redo2, RotateCcw, Square, Star, Turtle, Undo2, Wand2, X, FastForward, Blocks, Type} from 'lucide-react';
+import {ArrowLeft, ArrowRight, Check, ChevronDown, Code2, Copy, Download, Eye, EyeOff, Grid3x3, ImageDown, Lightbulb, List, Play, Redo2, RotateCcw, Square, Star, Turtle, Undo2, Wand2, X, FastForward, Blocks, Type, Footprints} from 'lucide-react';
 import {downloadBlob} from '../storage.js';
 import {useLessonLocale, setLessonLocale} from '../learn/LearnCenter.jsx';
-import BlocklyPane, {headlessCode, prepareBlockly} from './BlocklyPane.jsx';
+import BlocklyPane, {headlessCode, prepareBlockly, textToBlocks} from './BlocklyPane.jsx';
+import DebugPanel from './DebugPanel.jsx';
+import {buildSteps, outputUpTo, valuesAt, runToLine, lineNotes, clampStep, STEP_LIMIT} from './debug.js';
 import CodeView from './CodeView.jsx';
 import TurtleStage from './TurtleStage.jsx';
 import {ACTIVITIES, LEVELS, FREE_PLAY, activityById, text as tr} from './activities.js';
@@ -85,6 +87,10 @@ export default function PyBlocksStudio({active = true, onStatus}) {
   const [helpOpen, setHelpOpen] = useState(() => !(saved.stars > 0));
   const [replaced, setReplaced] = useState(null);
   const [copied, setCopied] = useState(false);
+  // Build 21: the step debugger – {steps, events, lineBlocks, lines, index, here, playing, limited, problem} or null
+  const [debug, setDebugState] = useState(null);
+  const debugRef = useRef(null);
+  const setDebug = next => setDebugState(previous => {const value = typeof next === 'function' ? next(previous) : next; debugRef.current = value; return value;});
 
   const runner = useRef(null), stage = useRef(null), blocks = useRef(null), outputBuffer = useRef([]), saveTimer = useRef(0), pendingSave = useRef(null), targets = useRef(new Map()), activityRef = useRef(activity.id), lastRun = useRef(null);
   activityRef.current = activity.id;
@@ -113,6 +119,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     flushSave();
     const entry = store.snapshot().progress.activities[activity.id] || {};
     stopAll();
+    closeDebug();
     setMode(entry.mode === 'text' ? 'text' : 'blocks');
     setTextCode(entry.text || '');
     setAnswers(entry.input ?? activity.input ?? '');
@@ -169,6 +176,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     if (next.programmatic) return; // a load by the page is not new work
     if (modeRef.current === 'blocks') saveSoon({workspace: next.state, mode: 'blocks'});
     setProblem(null);
+    if (debugRef.current) closeDebug();   // the recorded steps belong to the program before this change
   }, []);
 
   function stopAll() {
@@ -182,8 +190,87 @@ export default function PyBlocksStudio({active = true, onStatus}) {
     setOutput(previous => [...previous, ...chunk].slice(-400));
   };
 
+  // Build 21 – the step debugger. Python runs once in the worker with the step recorder (a safe step limit), then
+  // the page walks through the record: the line and block light up, the drawing and printed output follow, and the
+  // variable box and the chips beside the blocks show every value.
+  function closeDebug() {
+    if (!debugRef.current) return;
+    setDebug(null);
+    setRunningLine(null);
+    blocks.current?.highlight(null);
+    blocks.current?.showValues(null);
+  }
+  const startDebug = async () => {
+    if (busy || !runner.current) return;
+    closeDebug();
+    const blockMode = modeRef.current === 'blocks';
+    const fresh = blockMode ? blocks.current?.flush?.() : null;
+    const runCode = blockMode ? (fresh?.code ?? blockCode.code) : textCode;
+    const lineBlocks = blockMode ? (fresh?.lineBlocks ?? blockCode.lineBlocks) : null, id = activity.id;
+    setProblem(null); setResult(null); setShowDiff(false); setOutput([]); outputBuffer.current = [];
+    blocks.current?.warn(null);
+    if (window.innerWidth <= 820) setTab('stage');
+    setRunState('running');
+    setMessage({key: runner.current.state === 'ready' ? 'debugPreparing' : 'loadingPython'});
+    let response;
+    try {
+      response = await runner.current.run(runCode, {input: answers, trace: true, limit: STEP_LIMIT});
+    } catch (error) {
+      setRunState('idle');
+      setMessage({key: error.reason === 'stopped' ? 'stopped' : error.reason === 'timeout' ? 'timeLimit' : 'pythonFailed'});
+      return;
+    }
+    setRunState('idle');
+    if (activityRef.current !== id) return;
+    const steps = buildSteps(response.events);
+    setDebug({steps, events: response.events, lineBlocks, lines: runCode.split('\n'), code: runCode, index: 0, here: null, playing: false,
+      limited: response.limited ? STEP_LIMIT : 0, problem: response.error || null});
+    setMessage({key: 'debugReady', values: {total: steps.length}});
+  };
+  const goStep = next => setDebug(value => value ? {...value, index: clampStep(value.steps, typeof next === 'function' ? next(value.index) : next), playing: typeof next === 'function' ? value.playing : false} : value);
+  const runToHere = () => setDebug(value => {
+    if (!value || !value.here) return value;
+    const target = runToLine(value.steps, value.index, [value.here]);
+    if (target < 0) {setMessage({key: 'notReached'}); return value;}
+    return {...value, index: target, playing: false};
+  });
+  const pickHere = line => setDebug(value => value ? {...value, here: line} : value);
+  // a block tapped while stepping: "Run to here" goes to its first line
+  const pickBlock = useCallback(id => {
+    const value = debugRef.current;
+    if (!value?.lineBlocks || !id) return;
+    const line = value.lineBlocks.findIndex(entry => entry === id);
+    if (line > 0) pickHere(line);
+  }, []);
+  // Showing a step: the drawing and output so far, the line, the block, and the values
+  useEffect(() => {
+    if (!debug) return;
+    const step = debug.steps[debug.index];
+    stage.current?.show(debug.events, step.index);
+    setOutput(outputUpTo(debug.events, step.index));
+    setRunningLine(step.end ? null : step.line);
+    blocks.current?.highlight(!step.end && step.line && debug.lineBlocks ? debug.lineBlocks[step.line] : null);
+    const before = debug.index > 0 ? valuesAt(debug.steps[debug.index - 1]) : {};
+    const chips = Object.fromEntries(Object.entries(valuesAt(step)).map(([name, value]) => [name, {text: value[0], changed: debug.index > 0 && before[name]?.[0] !== value[0]}]));
+    blocks.current?.showValues(chips);
+    if (step.end && debug.problem) {
+      setProblem(debug.problem);
+      if (debug.lineBlocks && debug.problem.line) blocks.current?.warn(debug.lineBlocks[debug.problem.line], debug.problem.message);
+    } else setProblem(null);
+  }, [debug?.index, debug?.steps]);
+  // Play: one step at a time at the speed of the slider, until the end
+  useEffect(() => {
+    if (!debug?.playing) return undefined;
+    if (debug.index >= debug.steps.length - 1) {setDebug(value => value && {...value, playing: false}); return undefined;}
+    const wait = progress.speed >= 10 ? 60 : Math.round(1100 / progress.speed);
+    const timer = setTimeout(() => setDebug(value => value && {...value, index: Math.min(value.steps.length - 1, value.index + 1)}), wait);
+    return () => clearTimeout(timer);
+  }, [debug?.playing, debug?.index, progress.speed]);
+  useEffect(() => {if (!active) closeDebug();}, [active]);
+
   const run = async () => {
     if (busy || !runner.current) return;
+    closeDebug();
     const blockMode = modeRef.current === 'blocks';
     const fresh = blockMode ? blocks.current?.flush?.() : null;
     const runCode = blockMode ? (fresh?.code ?? blockCode.code) : textCode;
@@ -254,18 +341,30 @@ export default function PyBlocksStudio({active = true, onStatus}) {
   const step = delta => {const next = ALL[index + delta]; if (next) choose(next.id);};
 
   const switchToText = () => {
+    closeDebug();
     flushSave();
     setTextCode(blockCode.code); setMode('text');
     store.saveWork(activity.id, {mode: 'text', text: blockCode.code});
     setTab('code');
   };
+  // Build 21: back to blocks turns the Python text into blocks. Lines that cannot be blocks stay word for word in grey
+  // text-only blocks, so no edit is lost; Undo brings the text back.
   const switchToBlocks = () => {
-    if (textCode.trim() !== blockCode.code.trim() && !window.confirm(L('toBlocksConfirm'))) return;
-    flushSave();
-    setMode('blocks');
-    store.saveWork(activity.id, {mode: 'blocks', text: null});
+    closeDebug();
+    if (textCode.trim() === blockCode.code.trim()) {
+      flushSave();
+      setMode('blocks');
+      store.saveWork(activity.id, {mode: 'blocks', text: null});
+      return;
+    }
+    let parsed = null;
+    try {parsed = textToBlocks(textCode);} catch {parsed = null;}
+    if (!parsed) {setMessage({key: 'toBlocksFailed'}); return;}
+    replaceBlocks(parsed.state, 'text');
+    setMessage(parsed.textLines ? {key: 'toBlocksSome', values: {n: Math.max(0, parsed.lines - parsed.textLines), m: parsed.textLines}} : {key: 'toBlocksAll', values: {n: parsed.lines}});
   };
   const replaceBlocks = (state, kind) => {
+    closeDebug();
     flushSave();
     const before = {state: blocks.current?.save(), mode, text: textCode};
     stopAll();
@@ -333,6 +432,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
 
     <nav className="pyb-tabs" aria-label="Python Blocks views">
       {[['blocks', L('blocks'), Blocks], ['code', L('python'), Code2], ['stage', L('drawing'), Turtle]].map(([id, label, Icon]) => <button key={id} data-tab={id} aria-pressed={tab === id || (id === 'stage' && tab === 'blocks' && wideTabs)} onClick={() => setTab(id)}><Icon size={16}/>{label}</button>)}
+      {!busy && <button className="pyb-steps-tab" onClick={startDebug} disabled={!active} aria-label={L('debug')} title={L('debug')}><Footprints size={16}/><span>{L('debugShort')}</span></button>}
       {busy ? <button className="pyb-run is-stop" onClick={stopRun}><Square size={15}/>{L('stop')}</button> : <button className="pyb-run" onClick={run} disabled={!active}><Play size={16} fill="currentColor"/>{L('run')}</button>}
     </nav>
 
@@ -349,7 +449,7 @@ export default function PyBlocksStudio({active = true, onStatus}) {
         </div>
         {replaced && <div className="pyb-replaced" role="status">{L('replaced')} <button className="pyb-text-button" onClick={undoReplace}>{L('undoReplace')}</button><button className="pyb-icon-button" aria-label={L('close')} onClick={() => setReplaced(null)}><X size={15}/></button></div>}
         <div className={`pyb-blockly-wrap ${mode === 'text' ? 'is-text-mode' : ''}`}>
-          <BlocklyPane ref={blocks} locale={locale} initialState={saved.workspace || activity.starter} onChange={onBlocksChange} label={L('blocks')}/>
+          <BlocklyPane ref={blocks} locale={locale} initialState={saved.workspace || activity.starter} onChange={onBlocksChange} onSelect={pickBlock} label={L('blocks')}/>
           {mode === 'text' && <div className="pyb-text-mode-cover"><Type size={28}/><p>{L('textNote')}</p><button className="button secondary" onClick={switchToBlocks}><Blocks size={16}/> {L('toBlocks')}</button></div>}
         </div>
       </section>
@@ -365,20 +465,30 @@ export default function PyBlocksStudio({active = true, onStatus}) {
           </span>
         </div>
         <p className="pyb-code-note">{mode === 'blocks' ? L('liveNote') : <span id={ids.editorHelp}>{L('editorHelp')}</span>}</p>
-        <CodeView code={code} editable={mode === 'text'} onChange={value => {setTextCode(value); setProblem(null); saveSoon({mode: 'text', text: value});}} onRun={run}
+        <CodeView code={debug ? debug.code : code} editable={mode === 'text' && !debug} onChange={value => {setTextCode(value); setProblem(null); saveSoon({mode: 'text', text: value});}} onRun={run}
           runningLine={runningLine} errorLine={problem?.line || null} label={L('editorLabel')} helpId={ids.editorHelp}
-          onLineClick={line => blocks.current?.select(blockCode.lineBlocks[line])}/>
+          notes={debug ? lineNotes(debug.code, debug.steps[debug.index]) : null} here={debug?.here || null}
+          onLineClick={line => {
+            const map = debug ? debug.lineBlocks : blockCode.lineBlocks;
+            if (debug) pickHere(line);
+            if (map) blocks.current?.select(map[line]);
+          }}/>
       </section>
 
       <section className="pyb-pane pyb-pane-stage" aria-label={L('drawing')}>
         <div className="pyb-run-bar">
           {busy ? <button className="button primary pyb-run-main is-stop" onClick={stopRun}><Square size={15}/> {L('stop')}</button>
             : <button className="button primary pyb-run-main" onClick={run} disabled={!active}><Play size={16} fill="currentColor"/> {L('run')}</button>}
+          {!busy && <button className="pyb-small-button pyb-debug-start" onClick={debug ? closeDebug : startDebug} disabled={!active} aria-pressed={Boolean(debug)}><Footprints size={16}/> {debug ? L('stepExit') : L('debug')}</button>}
           {runState === 'animating' && <button className="pyb-small-button" onClick={() => stage.current?.finish()}><FastForward size={15}/> {L('finish')}</button>}
           <label className="pyb-speed" htmlFor={ids.speed}><span>{L('speed')}</span>
             <input id={ids.speed} type="range" min="1" max="10" step="1" value={progress.speed} onChange={event => store.setPrefs({speed: Number(event.target.value)})} aria-valuetext={progress.speed >= 10 ? L('instant') : String(progress.speed)}/>
             <b>{progress.speed >= 10 ? L('instant') : progress.speed}</b></label>
         </div>
+        {debug && <DebugPanel locale={locale} steps={debug.steps} index={debug.index} lineText={debug.lines[(debug.steps[debug.index].line || 1) - 1]} here={debug.here}
+          playing={debug.playing} limited={debug.limited ? L('stepLimit', {n: debug.limited}) : null} problem={Boolean(debug.problem)}
+          onFirst={() => goStep(0)} onBack={() => goStep(debug.index - 1)} onNext={() => goStep(debug.index + 1)}
+          onPlay={() => setDebug(value => value && {...value, playing: !value.playing})} onRunToHere={runToHere} onExit={closeDebug}/>}
         {result && <Result part="summary" result={result} activity={activity} locale={locale} showDiff={showDiff} onToggleDiff={() => setShowDiff(value => !value)} onNext={index < ALL.length - 1 ? () => step(1) : null}/>}
         <div className="pyb-stage-box">
           <TurtleStage ref={stage} targetEvents={target?.events} showTarget={progress.showTarget && Boolean(activity.solution)} showGrid={progress.showGrid} diff={diff} speed={progress.speed} label={L('canvasLabel')}/>
@@ -448,7 +558,8 @@ function Result({part, result, activity, locale, showDiff, onToggleDiff, onNext}
     if (picture.precision < threshold || picture.largestExtra > limit) items.push(<li key="extra" className="no">{L('extra')}</li>);
     if (!items.length && picture.colourOk === false) items.push(<li key="colour" className="no">{L('colours')}</li>);
     if (picture.textOk === false) items.push(<li key="text" className="no">{L('textWrong')}</li>);
-    if (!items.length) items.push(<li key="colour" className="no">{L('colours')}</li>);
+    if (picture.numbersOk === false) items.push(<li key="numbers" className="no">{L('numbersWrong')}</li>);
+    if (!items.length) items.push(<li key="colour" className="no">{L('colours')}</li>);   // (numbers: listed above)
   }
   return <div className={`pyb-result ${result.pass ? 'is-pass' : 'is-fail'}`}><ul>{items}</ul></div>;
 }

@@ -315,6 +315,23 @@ export function checkRules(rules, machine, code) {
   return {pass: results.every(result => result.ok), results};
 }
 
+// Build 21 (Data and AI level): the numbers a program prints, rounded to 2 places. Words around them may be in any
+// language; only the numbers are compared.
+export function printedNumbers(machine) {
+  const text = machine.output.filter(entry => entry.stream === 'out').map(entry => entry.text).join('\n');
+  return [...text.matchAll(/-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g)].map(match => Math.round(Number(match[0]) * 100) / 100).filter(Number.isFinite);
+}
+// Every number the target prints must be printed too (a number may appear more than once).
+export function numbersMatch(user, target) {
+  const left = [...user];
+  for (const value of target) {
+    const at = left.findIndex(item => Math.abs(item - value) < 0.006);
+    if (at < 0) return false;
+    left.splice(at, 1);
+  }
+  return true;
+}
+
 // ---------------------------------------------------------------------------
 // Everything together: pass/fail plus up to three stars.
 //   ★ the picture matches (or the rules pass)
@@ -335,6 +352,10 @@ export function evaluate({activity, events, targetEvents, code, size, solutionSi
       picture.textOk = gotText === wantText;
       // A target that only writes text has no lines to match: the text decides.
       picture.pass = (picture.noTargetInk ? true : picture.pass) && picture.textOk;
+    }
+    if (activity.check?.numbers) {
+      picture.numbersOk = numbersMatch(printedNumbers(machine), printedNumbers(target));
+      picture.pass = picture.pass && picture.numbersOk;
     }
   }
   const idea = usesIdea(code, activity.idea);
