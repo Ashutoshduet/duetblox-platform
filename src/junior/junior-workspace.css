@@ -291,3 +291,11 @@
 /* Build 28: Back is a labelled button (not only an arrow) */
 .junior-topbar .junior-home-button{display:flex;align-items:center;gap:5px;width:auto;flex:0 0 auto;padding:0 12px 0 8px;font-weight:700;font-size:13px}
 @media (max-width:480px){.junior-home-label{display:none}.junior-topbar .junior-home-button{padding:0;width:40px;justify-content:center}}
+/* Build 28: narrower laptops and phones turned sideways keep every top-bar button on screen (words give way to icons) */
+@media (min-width:801px) and (max-width:1100px){
+ .junior-brand>strong,.junior-mode-badge{display:none}
+ .junior-file-actions button>span{display:none}
+ .junior-project-heading{margin-left:6px;min-width:0}
+ .junior-project-heading>input{width:100%;min-width:90px}
+ .junior-topbar{gap:8px}
+}
