@@ -241,7 +241,7 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 /* Build 28: the Blocks editor (Scratch-based) gets every pixel the window has */
 .app.fit-screen .editor-panel.visible{min-height:0}
 /* Build 28.2: the tool rows above the editor are compact (the studio's tagline goes, "Find blocks" / "Add an example"
-   share the Run row on laptop widths), so Scratch's stage AND its sprite pane (sprite fields + a row of sprite tiles)
+   share the Run row from 950 px wide; the "Browser workspace" state pill steps aside below 1150 px), so Scratch's stage AND its sprite pane (sprite fields + a row of sprite tiles)
    fit inside the iframe; the editor's own stage-size rule (apps/scratch-editor/src/responsive-stage.js) picks the small
    stage when the iframe is too short for the large one. Below 420 px of height the panel scrolls instead of cutting
    Scratch's sprite pane (small stage 226 + sprite fields 110 + one tile row 72 + margin). */
@@ -251,7 +251,8 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 .app.fit-screen .editor-panel .block-startbar{padding:6px 12px}
 .app.fit-screen .editor-panel .block-startbar>span{display:none}
 .app.fit-screen .editor-panel .coding-toolbar{padding:6px 12px}
-@media (min-width:1150px){
+@media (min-width:950px) and (max-width:1149px){.app.fit-screen .editor-panel.visible>.studio-heading .studio-destination{display:none}}
+@media (min-width:950px){
  .app.fit-screen .editor-panel.visible{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
  .app.fit-screen .editor-panel.visible>.block-startbar{grid-area:1/1/2/2;flex-wrap:nowrap;background:#f8faf4;border-bottom-color:#d9e5d6;padding-right:4px}
  .app.fit-screen .editor-panel.visible>.studio-heading{grid-area:1/2/2/3;min-width:0}
