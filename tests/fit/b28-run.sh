@@ -19,7 +19,7 @@ B=$HOME/b28; T=/tmp/claude-0/b28; P=8994; BP=8993
 [ -n "${HOME:-}" ] && [ "$B" != "/b28" ] || { echo "no HOME"; exit 1; }
 export NODE_PATH=$HOME/b5env/node_modules LD_LIBRARY_PATH=$HOME/libs/usr/lib/aarch64-linux-gnu PLAYWRIGHT_BROWSERS_PATH=$HOME/b21/pw
 DL=$HOME/mnt/Downloads/DUET-Quest; OUT=$DL/b28-shots; DEP=$DL/b28-deploy
-R=$B/repo; RT=$HOME/b17/bx/live-rt; LIVESITE=$HOME/b21/site; LIVEPACK=$HOME/b21/site/duetblox/offline-manifest.json
+R=$B/repo; RT=${RT:-$HOME/b17/bx/live-rt}; LIVESITE=${LIVESITE:-$HOME/b21/site}; LIVEPACK=$LIVESITE/duetblox/offline-manifest.json
 mkdir -p $T $B/bx $B/shots
 links() { mkdir -p $1/public/python; rm -rf "$1/public/scratch" "$1/public/python/runtime"; ln -sfn $RT/scratch $1/public/scratch; ln -sfn $RT/python/runtime $1/public/python/runtime; }
 serve() {   # $1 root, $2 port, $3 log
