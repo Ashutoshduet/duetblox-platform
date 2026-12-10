@@ -66,6 +66,7 @@ PYEOF
     echo "[e2e $2 $3] ${SECONDS}s" ;;
   rebuild-a)
     cd $B/repo && ln -sfn $HOME/b21/repo/node_modules node_modules && mkdir -p public/scratch && cp $HOME/b21/site/duetblox/scratch/runtime-entry.json public/scratch/
+    [ -n "${SCRATCH_ADD:-}" ] && cp $SCRATCH_ADD/* public/scratch/ && echo "Scratch editor files added: $(ls $SCRATCH_ADD | tr '\n' ' ')"   # Build 28.2: rebuilt editor files
     rm -rf $T/dist && SECONDS=0 && DUETBLOX_TARGET=android DUETBLOX_BASE_PATH=/duetblox/ timeout 42 node node_modules/vite/bin/vite.js build --outDir $T/dist --emptyOutDir > $T/vite.log 2>&1; echo "vite (android): exit $? in ${SECONDS}s $(grep -m1 -o 'built in [0-9.]*s' $T/vite.log) · $(ls $T/dist/assets 2>/dev/null | wc -l) assets" ;;
   rebuild-b)
     curl -sS -m 30 -o $B/live-pack.json https://duetpower.in/duetblox/offline-manifest.json && cd $B/repo && SECONDS=0 && timeout 42 node tools/android/app-pack.mjs . $T/dist $HOME/b21/site $B/live-pack.json $B/vmpack > $T/pack.out 2>&1; echo "app-pack: exit $? in ${SECONDS}s"; grep -E '"(version|files|MiB|vendorFromLive)"' $T/pack.out | tr -d '\n '; echo
