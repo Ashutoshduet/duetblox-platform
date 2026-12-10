@@ -13,6 +13,9 @@
 // (A pane that is shown or hidden – a tab switch – is not a move; one that changes place or size while shown is.)
 //   CONTRAST=1 (with PART=fit): the words on the children's Back / Continue / Undo / Do it again pills and Titli's Back –
 //              text colour against the colour behind it (WCAG contrast, AA = 4.5 : 1) and the size a child sees.
+//   Build 28.2: the screens that show an iframe are also measured INSIDE it – Blocks (the Scratch-based editor): the
+//              sprite fields, the first sprite tile (fully visible, not covered, e.g. by the add-sprite button), the
+//              backdrop pane, the block palette and the code area; Titli Blocks: the stage picture inside its frame.
 // One part per run, each well under 45 s. Exit 1 when a check fails (STRICT=1).
 const {chromium} = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -134,6 +137,41 @@ function contrast() {
   return out;
 }
 
+// Build 28.2: inside the iframes (Scratch-based Blocks editor; Titli Blocks' stage)
+function insideFrame(kind) {
+  const W = innerWidth, H = innerHeight, mx = Math.max, mn = Math.min;
+  const seen = e => { // the part of e that can be seen: inside the frame and every clipping ancestor
+    if (!e) return null; const r = e.getBoundingClientRect(); if (!r.width || !r.height) return {f: 0, r};
+    let v = {l: mx(r.left, 0), t: mx(r.top, 0), r: mn(r.right, W), b: mn(r.bottom, H)};
+    for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); if (/(auto|scroll|hidden|clip)/.test(s.overflowX + s.overflowY)) { const q = a.getBoundingClientRect(); v = {l: mx(v.l, q.left), t: mx(v.t, q.top), r: mn(v.r, q.right), b: mn(v.b, q.bottom)}; } }
+    return {f: mx(0, v.r - v.l) * mx(0, v.b - v.t) / (r.width * r.height), r};
+  };
+  const sz = r => `${Math.round(r.width)}x${Math.round(r.height)}`;
+  const coveredBy = e => { const r = e.getBoundingClientRect(); for (const [x, y] of [[.5, .5], [.12, .12], [.88, .12], [.12, .88], [.88, .88]]) { const h = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); if (!h || !(h === e || e.contains(h))) return h ? (h.className.baseVal ?? h.className).toString().split(' ')[0].slice(0, 32) || h.tagName : 'nothing'; } return ''; };
+  const out = {W, H, bad: []};
+  if (kind === 'junior') {
+    const c = document.querySelector('canvas'); const v = seen(c);
+    out.text = `stage picture ${v ? (v.f >= .99 ? 'ok' : 'cut ' + Math.round(v.f * 100) + '%') + '(' + sz(v.r) + ')' : 'none'}`; if (!v || v.f < .99) out.bad.push('stage');
+    return out;
+  }
+  const q = s => document.querySelector(s);
+  const stage = seen(q("[class*='stage-wrapper_stage-wrapper_'] canvas"));
+  const fields = [...document.querySelectorAll("[class*='sprite-info_sprite-info_'] input")].map(seen);
+  const tileEl = q("[class*='sprite-selector-item_sprite-selector-item_']"); const tile = seen(tileEl); const cover = tileEl && tile.f >= .99 ? coveredBy(tileEl) : '';
+  const add = q("[class*='sprite-selector_add-button_']"); let overlap = false;
+  if (add && tileEl) { const a = add.getBoundingClientRect(), t = tileEl.getBoundingClientRect(); overlap = a.left < t.right - 2 && a.right > t.left + 2 && a.top < t.bottom - 2 && a.bottom > t.top + 2; }
+  const backdrop = seen(q("[class*='stage-selector_stage-selector_']"));
+  const flyout = seen(q('.blocklyFlyout')), code = seen(q('.blocklyMainBackground'));
+  const fieldsOk = fields.length > 0 && fields.every(v => v && v.f >= .95);
+  const tileOk = tile && tile.f >= .99 && !cover && !overlap;
+  const backOk = backdrop && backdrop.f >= .9;
+  const palOk = flyout && flyout.f > .5 && flyout.r.height * flyout.f >= 150;
+  const codeOk = code && code.r.width >= 250 && code.r.height * code.f >= 150;
+  if (!fieldsOk) out.bad.push('sprite fields'); if (!tileOk) out.bad.push('sprite tile'); if (!backOk) out.bad.push('backdrop'); if (!palOk) out.bad.push('palette'); if (!codeOk) out.bad.push('code');
+  out.text = `stage ${stage ? sz(stage.r) : 'none'} · sprite fields ${fields.length ? (fieldsOk ? 'ok' : fields.filter(v => !v || v.f < .95).length + '/' + fields.length + ' cut') : 'none'} · first tile ${!tile ? 'none' : tile.f < .99 ? 'cut ' + Math.round(tile.f * 100) + '% visible' : cover ? 'covered by ' + cover : overlap ? 'under the add button' : 'ok'}${tile ? '(' + sz(tile.r) + ')' : ''} · backdrop ${backOk ? 'ok' : backdrop ? Math.round(backdrop.f * 100) + '%' : 'none'} · palette ${flyout ? Math.round(flyout.r.height * flyout.f) + 'px' : 'none'} · code ${code ? Math.round(code.r.width) + 'x' + Math.round(code.r.height * code.f) : 'none'}`;
+  return out;
+}
+
 async function fit() {
   const sizes = (process.env.SIZES || '1470x690').split(','), routes = (process.env.ROUTES || 'pyblocks').split(',');
   let bad = 0;
@@ -148,6 +186,18 @@ async function fit() {
       const fail = m.page > 0 || m.hs > 0 || Object.values(m.keys).some(v => !v.startsWith('ok') && v !== 'none') || m.cut.length > 0;
       if (fail && !['home', 'learn'].includes(r)) bad++;
       console.log(`${fail ? 'FIT-' : 'FIT+'} ${s} ${r.padEnd(9)} page+${m.page} hs+${m.hs} | ${keyText} | cut ${m.cut.length}${m.cut.length ? ' ' + m.cut.join(', ') : ''}${m.clip.length ? ' | clip ' + m.clip.join(', ') : ''} | inner ${m.inner}`);
+      if (r === 'blocks' || r === 'junior') {
+        const fr = o.page.frames().find(f => /\/scratch\//.test(f.url()));
+        if (!fr) { console.log(`  INSIDE-  ${s} ${r.padEnd(9)} no editor frame`); bad++; }
+        else {
+          await fr.waitForSelector(r === 'blocks' ? "[class*='sprite-selector-item_sprite-selector-item_']" : 'canvas', {timeout: 20000}).catch(() => {});
+          await sleep(900);
+          const m2 = await fr.evaluate(insideFrame, r).catch(e => ({bad: ['crash'], text: e.message.slice(0, 120), W: 0, H: 0}));
+          if (m2.bad.length) bad++;
+          console.log(`  INSIDE${m2.bad.length ? '-' : '+'}  ${s} ${r.padEnd(9)} frame ${m2.W}x${m2.H} | ${m2.text}${m2.bad.length ? ' | FAILS: ' + m2.bad.join(', ') : ''}`);
+          if (SHOTS && r === 'blocks') await o.page.screenshot({path: path.join(SHOTS, `${TAG}-${s}-${r}.png`)});
+        }
+      }
       if (process.env.CONTRAST === '1') for (const c of await o.page.evaluate(contrast)) {
         if (c.icon) { console.log(`  CONTRAST  ${s} ${r.padEnd(9)} ${c.name}: picture only (no words at this size)`); continue; }
         const ok = c.ratio >= 4.5; if (!ok) bad++;
