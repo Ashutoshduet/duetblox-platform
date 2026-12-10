@@ -187,7 +187,7 @@ async function fit() {
       if (fail && !['home', 'learn'].includes(r)) bad++;
       console.log(`${fail ? 'FIT-' : 'FIT+'} ${s} ${r.padEnd(9)} page+${m.page} hs+${m.hs} | ${keyText} | cut ${m.cut.length}${m.cut.length ? ' ' + m.cut.join(', ') : ''}${m.clip.length ? ' | clip ' + m.clip.join(', ') : ''} | inner ${m.inner}`);
       if (r === 'blocks' || r === 'junior') {
-        const fr = o.page.frames().find(f => /\/scratch\//.test(f.url()));
+        const fr = o.page.frames().find(f => /\/scratch\//.test(f.url()) && /mode=stage/.test(f.url()) === (r === 'junior'));
         if (!fr) { console.log(`  INSIDE-  ${s} ${r.padEnd(9)} no editor frame`); bad++; }
         else {
           await fr.waitForSelector(r === 'blocks' ? "[class*='sprite-selector-item_sprite-selector-item_']" : 'canvas', {timeout: 20000}).catch(() => {});
