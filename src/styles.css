@@ -251,7 +251,7 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 .app.fit-screen .editor-panel .block-startbar{padding:6px 12px}
 .app.fit-screen .editor-panel .block-startbar>span{display:none}
 .app.fit-screen .editor-panel .coding-toolbar{padding:6px 12px}
-@media (min-width:950px) and (max-width:1149px){.app.fit-screen .editor-panel.visible>.studio-heading .studio-destination{display:none}}
+@media (min-width:950px) and (max-width:1149px){.app.fit-screen .editor-panel.visible>.studio-heading .studio-destination{display:none}.app.fit-screen .editor-panel .coding-toolbar{gap:6px}.app.fit-screen .editor-panel .coding-toolbar select{max-width:170px}}
 @media (min-width:950px){
  .app.fit-screen .editor-panel.visible{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
  .app.fit-screen .editor-panel.visible>.block-startbar{grid-area:1/1/2/2;flex-wrap:nowrap;background:#f8faf4;border-bottom-color:#d9e5d6;padding-right:4px}
