@@ -35,7 +35,7 @@ async function editor() {
     getLibraryAssetUrl: (id, format) => characters.getAssetURL(id, format) || editorAppPath(`scratch-media/${id}.${format}`)
   }};
   const state = new GUI.EditorState({locale: 'en', showTelemetryModal: false}, () => config);
-  const disposeResponsiveStage = createResponsiveStage(state, GUI.setStageSize);
+  const disposeResponsiveStage = createResponsiveStage(state, GUI.setStageSize, {menuHeight: () => menuVisible ? 48 : 0});
   const vm = state.store.getState().scratchGui.vm;
   let resolveReady;
   const ready = new Promise(resolve => { resolveReady = resolve; });
@@ -49,7 +49,7 @@ async function editor() {
     onSelectBlockCategory: toolbox.selectCategory,
     onAddExtension: categoryId => toolbox.selectCategory(categoryId, {waitForRegistration: true}),
     onSetEditorTab: tab => state.dispatch({type: 'scratch-gui/navigation/ACTIVATE_TAB', activeTabIndex: {code:0,costumes:1,sounds:2}[tab]}),
-    onSetEditorMenu: visible => { menuVisible = visible; renderEditor(); }});
+    onSetEditorMenu: visible => { menuVisible = visible; renderEditor(); disposeResponsiveStage.update(); }});
   const extensions = registerDuetExtensions(vm, bridge.rpc);
   GUI.setAppElement(mount);
   const root = GUI.createStandaloneRoot(state, mount);

@@ -240,14 +240,26 @@ a.lab-banner .banner-icon{background:#dceaf3;color:#3f7190}
 }
 /* Build 28: the Blocks editor (Scratch-based) gets every pixel the window has */
 .app.fit-screen .editor-panel.visible{min-height:0}
-.app.fit-screen .editor-panel.visible>iframe{min-height:200px}
-@media (max-height:560px){
- .app.fit-screen .editor-panel .studio-heading{padding:4px 12px}
- .app.fit-screen .editor-panel .studio-eyebrow,.app.fit-screen .editor-panel .studio-heading h1,.app.fit-screen .editor-panel .studio-heading h2{display:none}
- .app.fit-screen .editor-panel .block-startbar{padding:4px 12px}
- .app.fit-screen .editor-panel .block-startbar>span,.app.fit-screen .coding-live-label{display:none}
- .app.fit-screen .editor-panel.visible>iframe{min-height:150px}
+/* Build 28.2: the tool rows above the editor are compact (the studio's tagline goes, "Find blocks" / "Add an example"
+   share the Run row on laptop widths), so Scratch's stage AND its sprite pane (sprite fields + a row of sprite tiles)
+   fit inside the iframe; the editor's own stage-size rule (apps/scratch-editor/src/responsive-stage.js) picks the small
+   stage when the iframe is too short for the large one. Below 420 px of height the panel scrolls instead of cutting
+   Scratch's sprite pane (small stage 226 + sprite fields 110 + one tile row 72 + margin). */
+.app.fit-screen .editor-panel.visible>iframe{min-height:420px}
+.app.fit-screen .editor-panel .studio-heading{padding:6px 12px;gap:12px}
+.app.fit-screen .editor-panel .studio-heading>div:first-child{display:none}
+.app.fit-screen .editor-panel .block-startbar{padding:6px 12px}
+.app.fit-screen .editor-panel .block-startbar>span{display:none}
+.app.fit-screen .editor-panel .coding-toolbar{padding:6px 12px}
+@media (min-width:1150px){
+ .app.fit-screen .editor-panel.visible{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
+ .app.fit-screen .editor-panel.visible>.block-startbar{grid-area:1/1/2/2;flex-wrap:nowrap;background:#f8faf4;border-bottom-color:#d9e5d6;padding-right:4px}
+ .app.fit-screen .editor-panel.visible>.studio-heading{grid-area:1/2/2/3;min-width:0}
+ .app.fit-screen .editor-panel.visible>.coding-toolbar{grid-area:2/1/3/3}
+ .app.fit-screen .editor-panel.visible>.coding-inspector{grid-area:3/1/4/3}
+ .app.fit-screen .editor-panel.visible>iframe{grid-area:4/1/5/3;height:100%}
 }
+@media (max-height:560px){.app.fit-screen .coding-live-label{display:none}}
 /* Build 28: "Save project" ↔ "Saving…" does not shift the top bar */
 @media (min-width:601px){.topbar .topbar-actions>.button.primary{min-width:128px}}
 /* Build 28 (third pass): tablets (1024 × 600) and 600-px-high laptops */
